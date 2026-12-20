@@ -228,9 +228,6 @@
 
   .tag-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; }
   .tag-modal { background: #fff; border-radius: 16px; max-width: 780px; width: 100%; max-height: 90vh; overflow: auto; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
-  .dialog-modal { max-width: 420px; }
-  .dialog-msg { font-size: 0.86rem; color: var(--text); margin: 10px 0 12px; white-space: pre-line; }
-  .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
   .tag-preview-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
   .garment-tag-card { width: 50mm; min-height: 25mm; border: 1px dashed #334155; border-radius: 4px; padding: 2mm 2.5mm; background: #fff; display: flex; flex-direction: column; justify-content: space-between; font-family: system-ui, sans-serif; color: #0f172a; page-break-inside: avoid; break-inside: avoid; }
   .garment-tag-top { display: flex; justify-content: space-between; font-size: 7.5pt; font-weight: 800; }
@@ -693,7 +690,7 @@
                 <button class="btn-success" data-action="riderConsoleWA">💬 Send Live GPS to Customer WA</button>
                 <button class="btn-outline" data-action="riderConsoleDeliver">✅ Mark Order Delivered</button>
               </div>
-              <div id="rider-console-log" style="margin-top:10px;font-size:0.8rem;color:var(--muted);">Ready to broadcast GPS (10s throttle)...</div>
+              <div id="rider-console-log" style="margin-top:10px;font-size:0.8rem;color:var(--muted);">Ready to broadcast GPS...</div>
             </div>
             <div class="card">
               <h2><span>📍 Rider Live Navigation Map</span></h2>
@@ -777,7 +774,7 @@
             <div class="row" style="align-items:flex-end;">
               <div><label style="font-size:0.78rem;font-weight:700;">Logo Mode</label><select id="logo-type-select" style="margin:0;"><option value="svg">Default SVG</option><option value="emoji">Emoji</option><option value="image">Image</option></select></div>
               <div><label style="font-size:0.78rem;font-weight:700;">Emoji</label><input type="text" id="logo-emoji-input" maxlength="4" style="margin:0;"></div>
-              <div><label style="font-size:0.78rem;font-weight:700;">Upload Logo</label><input type="file" id="logo-file-input" accept="image/*" style="margin:0;padding:5px;"></div>
+              <div><label style="font-size:0.78rem;font-weight:700;">Upload Logo</label><input type="file" id="logo-file-input" accept="image/png,image/jpeg,image/webp,image/gif" style="margin:0;padding:5px;"></div>
               <button class="btn-primary" data-action="saveLogoSettings" style="flex:0.45;">Save Logo</button>
             </div>
           </div>
@@ -834,18 +831,6 @@
 </footer>
 <div id="print-area" class="print-area hidden"></div>
 
-<div id="async-dialog-modal" class="tag-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="async-dialog-title">
-  <div class="tag-modal dialog-modal">
-    <h3 id="async-dialog-title" style="margin:0;">Confirm</h3>
-    <p id="async-dialog-message" class="dialog-msg"></p>
-    <input type="text" id="async-dialog-input" class="hidden" autocomplete="off">
-    <div class="dialog-actions">
-      <button type="button" class="btn-outline btn-sm" id="async-dialog-cancel">Cancel</button>
-      <button type="button" class="btn-primary btn-sm" id="async-dialog-confirm">Confirm</button>
-    </div>
-  </div>
-</div>
-
 <div id="tag-print-modal" class="tag-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="tag-modal-title">
   <div class="tag-modal">
     <div class="tag-modal-toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:10px;">
@@ -889,16 +874,8 @@
   const FK_CAT_MAP = { daily:[1,2,3,4,5,24], ethnic:[6,7,8,9,10,11], winter:[12,13,14,15,16,17,18,19,20], extras:[21,22,23] };
   const STAGES = ["Booked","Picked Up","Washing","Steam Press","Out for Delivery","Delivered"];
   const MIN_ORDER_AMOUNT = 299;
-  const RIDER_GPS_THROTTLE_MS = 10000;
   const DEFAULT_FIREBASE_DB_URL = "https://dry-at-home-default-rtdb.asia-southeast1.firebasedatabase.app";
   const $ = id => document.getElementById(id);
-
-  const escapeHtml = v => String(v == null ? "" : v)
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
 
   const load = (k, d) => { try { const r = localStorage.getItem(k); return r === null ? d : JSON.parse(r); } catch { return d; } };
   const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
@@ -907,80 +884,9 @@
     const el = document.createElement("div"); el.className = `toast ${type}`; el.textContent = msg; wrap.appendChild(el);
     setTimeout(() => el.remove(), 3200);
   };
-
-  let activeDialogResolver = null;
-  function closeDialogModal(result) {
-    const backdrop = $("async-dialog-modal");
-    if (backdrop) backdrop.classList.add("hidden");
-    const resolve = activeDialogResolver;
-    activeDialogResolver = null;
-    if (resolve) resolve(result);
-  }
-  function openDialogModal({ type = "confirm", title = "Confirm", message = "", placeholder = "", defaultValue = "", inputType = "text", confirmText = "Confirm", cancelText = "Cancel", danger = false } = {}) {
-    if (activeDialogResolver) closeDialogModal(type === "prompt" ? null : false);
-    const backdrop = $("async-dialog-modal");
-    const titleEl = $("async-dialog-title");
-    const msgEl = $("async-dialog-message");
-    const inputEl = $("async-dialog-input");
-    const cancelBtn = $("async-dialog-cancel");
-    const confirmBtn = $("async-dialog-confirm");
-    if (!backdrop || !titleEl || !msgEl || !inputEl || !cancelBtn || !confirmBtn) {
-      return Promise.resolve(type === "prompt" ? "" : false);
-    }
-    titleEl.textContent = title;
-    msgEl.textContent = message;
-    cancelBtn.textContent = cancelText;
-    confirmBtn.textContent = confirmText;
-    confirmBtn.className = `${danger ? "btn-danger" : "btn-primary"} btn-sm`;
-    const isPrompt = type === "prompt";
-    inputEl.classList.toggle("hidden", !isPrompt);
-    inputEl.type = inputType;
-    inputEl.placeholder = placeholder;
-    inputEl.value = isPrompt ? String(defaultValue ?? "") : "";
-    backdrop.classList.remove("hidden");
-
-    return new Promise(resolve => {
-      activeDialogResolver = resolve;
-      const onCancel = () => { cleanup(); closeDialogModal(isPrompt ? null : false); };
-      const onConfirm = () => { const val = isPrompt ? inputEl.value : true; cleanup(); closeDialogModal(val); };
-      const onBackdrop = e => { if (e.target === backdrop) onCancel(); };
-      const onKey = e => {
-        if (e.key === "Escape") { e.preventDefault(); onCancel(); }
-        else if (e.key === "Enter") { e.preventDefault(); onConfirm(); }
-      };
-      const cleanup = () => {
-        cancelBtn.removeEventListener("click", onCancel);
-        confirmBtn.removeEventListener("click", onConfirm);
-        backdrop.removeEventListener("click", onBackdrop);
-        document.removeEventListener("keydown", onKey, true);
-      };
-      cancelBtn.addEventListener("click", onCancel);
-      confirmBtn.addEventListener("click", onConfirm);
-      backdrop.addEventListener("click", onBackdrop);
-      document.addEventListener("keydown", onKey, true);
-      setTimeout(() => {
-        if (isPrompt) {
-          inputEl.focus();
-          if (inputEl.value) inputEl.select();
-        } else {
-          confirmBtn.focus();
-        }
-      }, 10);
-    });
-  }
-  const asyncConfirm = (message, title = "Confirm", danger = false) => openDialogModal({ type: "confirm", title, message, confirmText: danger ? "Delete" : "Confirm", danger });
-  const asyncPrompt = (message, title = "Enter Value", placeholder = "", inputType = "text", defaultValue = "") => openDialogModal({ type: "prompt", title, message, placeholder, defaultValue, inputType, confirmText: "Submit" });
-
   const normalizePhoneKey = p => {
     const d = String(p || "").replace(/\D+/g, "");
     return d.length > 10 && (d.startsWith("91") || d.startsWith("0")) ? d.slice(-10) : d;
-  };
-  const normalizeIdKey = v => String(v || "").trim().toLowerCase();
-  const orderIdAliases = o => {
-    if (!o || typeof o !== "object") return [];
-    const list = [o.id, o.orderId, o.clientOrderId, o.intakeId, o.sourceBookingId, o.legacyId];
-    if (Array.isArray(o.aliases)) list.push(...o.aliases);
-    return [...new Set(list.map(normalizeIdKey).filter(Boolean))];
   };
   const parseRiderParts = str => {
     if (!str || str === "Unassigned") return { name:"Unassigned", phone:"", vehicle:"" };
@@ -1006,71 +912,10 @@
   };
 
   let quoteIndex = 0, unlockedHistoryPhoneKey = "", pendingRiderOtpChallenge = null, matchedSamePhoneCustomer = null;
-  let riderWatchId = null, lastRiderPushAt = 0, soloRiderWatchId = null, orderStreamSource = null, orderPollTimer = null, deferredPrompt = null, lastNotifiedDeliveredKey = "";
-  let activeStreamToken = "";
+  let riderWatchId = null, soloRiderWatchId = null, orderStreamSource = null, orderPollTimer = null, deferredPrompt = null, lastNotifiedDeliveredKey = "";
   let intakeBookings = {}, intakeSeenIds = new Set(), intakeInitialized = false, intakePollTimer = null;
-  const alertedCustomerSigs = new Set();
   const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("dah_v9_live_sync") : null;
   const broadcast = type => { if (syncChannel) try { syncChannel.postMessage({ type, ts:Date.now() }); } catch {} };
-
-  function initPwaManifestAndServiceWorker() {
-    try {
-      const iconSvg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#064e3b"/><path d="M96 34c0 0-14 6-14 18 0 7 7 12 14 12" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M48 82l48-24 48 24" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M54 82l-14 24 18 9 9-15v52h58v-52l9 15 18-9-14-24" stroke="#fff" stroke-width="8" stroke-linejoin="round" fill="none"/></svg>`);
-      const manifest = {
-        name: state.shop.name || "Dry at Home",
-        short_name: "Dry at Home",
-        start_url: "./",
-        scope: "./",
-        display: "standalone",
-        background_color: "#f1f5f9",
-        theme_color: "#0f766e",
-        icons: [
-          { src: `data:image/svg+xml,${iconSvg}`, sizes: "192x192", type: "image/svg+xml", purpose: "any" }
-        ]
-      };
-      const manifestLink = $("pwa-manifest");
-      if (manifestLink) {
-        const prevHref = manifestLink.dataset.blobUrl;
-        if (prevHref) URL.revokeObjectURL(prevHref);
-        const mUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
-        manifestLink.href = mUrl;
-        manifestLink.dataset.blobUrl = mUrl;
-      }
-    } catch {}
-
-    if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-      const swCode = `
-        const CACHE_NAME = "dah-v10-shell-v1";
-        self.addEventListener("install", event => {
-          event.waitUntil(self.skipWaiting());
-        });
-        self.addEventListener("activate", event => {
-          event.waitUntil(
-            caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())
-          );
-        });
-        self.addEventListener("fetch", event => {
-          const req = event.request;
-          if (req.method !== "GET") return;
-          const url = new URL(req.url);
-          if (url.origin !== self.location.origin) return;
-          event.respondWith(
-            caches.match(req).then(cached => cached || fetch(req).then(res => {
-              if (res && res.ok && res.type === "basic") {
-                const clone = res.clone();
-                caches.open(CACHE_NAME).then(c => c.put(req, clone)).catch(() => {});
-              }
-              return res;
-            }).catch(() => cached))
-          );
-        });
-      `;
-      try {
-        const swUrl = URL.createObjectURL(new Blob([swCode], { type: "application/javascript" }));
-        navigator.serviceWorker.register(swUrl, { scope: "./" }).catch(() => {});
-      } catch {}
-    }
-  }
 
   const isOrderAssignedToRider = (o, rStr) => {
     if (!o || !rStr || !o.rider || String(o.rider).toLowerCase() === "unassigned") return false;
@@ -1087,12 +932,12 @@
     return String(o.otp);
   };
 
-  const verifyOtpIfRequired = async (o, label) => {
+  const verifyOtpIfRequired = (o, label) => {
     if (!$("rider-require-otp") || !$("rider-require-otp").checked) return true;
     const exp = ensureOrderOtp(o);
-    const ent = await asyncPrompt(`Customer OTP dalein (${o.id} — ${o.name})`, "OTP Verification", "4-digit OTP", "tel");
+    const ent = prompt(`Customer OTP dalein (${o.id} — ${o.name})\n(OTP: ${exp})`);
     if (ent === null) return false;
-    if (ent.trim() !== exp) { showToast("Galat OTP", "error"); return false; }
+    if (ent.trim() !== exp) { showToast(`Galat OTP (${exp})`, "error"); return false; }
     showToast(`OTP verified for ${label}!`); return true;
   };
 
@@ -1132,11 +977,7 @@
     if (fbTokenRefreshTimer) { clearTimeout(fbTokenRefreshTimer); fbTokenRefreshTimer = null; }
     if (!firebaseAuthSession || !firebaseAuthSession.refreshToken) return;
     const msLeft = Math.max(15000, Number(firebaseAuthSession.expiresAt || 0) - Date.now() - 120000);
-    fbTokenRefreshTimer = setTimeout(() => {
-      refreshFirebaseIdToken()
-        .then(tok => { if (tok) reconnectEventStreamsIfNeeded(tok, true); })
-        .catch(() => {});
-    }, msLeft);
+    fbTokenRefreshTimer = setTimeout(() => { refreshFirebaseIdToken().catch(() => {}); }, msLeft);
   }
 
   async function signInFirebaseEmail(email, password, apiKey) {
@@ -1194,20 +1035,13 @@
   async function getValidFirebaseIdToken() {
     if (!firebaseAuthSession || !firebaseAuthSession.idToken) return "";
     if (Date.now() > Number(firebaseAuthSession.expiresAt || 0) - 60000 && firebaseAuthSession.refreshToken) {
-      try {
-        const tok = await refreshFirebaseIdToken();
-        if (tok) reconnectEventStreamsIfNeeded(tok, true);
-        return tok;
-      } catch {
-        return firebaseAuthSession.idToken;
-      }
+      try { return await refreshFirebaseIdToken(); } catch { return firebaseAuthSession.idToken; }
     }
     return firebaseAuthSession.idToken;
   }
 
   function signOutFirebaseAuth() {
     firebaseAuthSession = null;
-    activeStreamToken = "";
     localStorage.removeItem(FB_AUTH_KEY);
     if (fbTokenRefreshTimer) { clearTimeout(fbTokenRefreshTimer); fbTokenRefreshTimer = null; }
     syncFirebaseAuthUI();
@@ -1232,14 +1066,11 @@
       const r = await fetch(withAuthQuery(`${getFirebaseUrl()}/orders/${encodeURIComponent(safeId)}.json`, token), {
         method:"PUT",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({ ...ord, id: safeId, orderId: ord.orderId || ord.id, customer: ord.customer || ord.name || "Customer", status: ord.status || STAGES[Number(ord.stage||0)] || "Booked", createdAt: ord.createdAt || Date.now() })
+        body:JSON.stringify({ ...ord, id: safeId, customer: ord.customer || ord.name || "Customer", status: ord.status || STAGES[Number(ord.stage||0)] || "Booked", createdAt: ord.createdAt || Date.now() })
       });
       if (r.status === 401 && !retried) {
         token = await refreshFirebaseIdToken();
-        if (token) {
-          reconnectEventStreamsIfNeeded(token, true);
-          return pushOrderToFirebase(ord, true);
-        }
+        if (token) return pushOrderToFirebase(ord, true);
       }
       if (!r.ok) {
         const errTxt = await r.text().catch(() => "");
@@ -1254,42 +1085,10 @@
     }
   }
 
-  async function pushRiderLiveGpsToFirebase(ord, coords, updatedAt, retried = false) {
-    if (!ord || !ord.id || !navigator.onLine) return false;
-    const safeId = String(ord.id).replace(/[.#$[\]/]/g, "-");
-    let token = await getValidFirebaseIdToken();
-    if (!token) return false;
-    const payload = {
-      riderLiveGps: coords,
-      riderLiveGpsUpdatedAt: updatedAt,
-      riderLiveGpsUpdatedAtIso: new Date(updatedAt).toISOString(),
-      rider: ord.rider || "Unassigned"
-    };
-    try {
-      const r = await fetch(withAuthQuery(`${getFirebaseUrl()}/orders/${encodeURIComponent(safeId)}.json`, token), {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      if (r.status === 401 && !retried) {
-        token = await refreshFirebaseIdToken();
-        if (token) {
-          reconnectEventStreamsIfNeeded(token, true);
-          return pushRiderLiveGpsToFirebase(ord, coords, updatedAt, true);
-        }
-      }
-      return r.ok;
-    } catch {
-      return false;
-    }
-  }
-
-  async function pushIntakeBookingToFirebase(ord, retried = false, allowPublicFallback = false) {
+  async function pushIntakeBookingToFirebase(ord) {
     if (!ord || !ord.id || !navigator.onLine) return false;
     const safeId = String(ord.id).replace(/[.#$[\]/]/g, "-");
     const payload = {
-      orderId: String(ord.id).trim(),
-      clientOrderId: String(ord.id).trim(),
       customerName: String(ord.name || "Customer").trim(),
       phone: String(ord.phone || "").trim(),
       pickupSlot: String(ord.slot || "Standard"),
@@ -1305,34 +1104,13 @@
       createdAt: Date.now(),
       source: "customer-pwa"
     };
-    let token = await getValidFirebaseIdToken();
-    const targetUrl = withAuthQuery(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(safeId)}.json`, token);
     try {
-      const r = await fetch(targetUrl, {
+      const r = await fetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(safeId)}.json`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
-      if (r.status === 401 && token && !retried) {
-        token = await refreshFirebaseIdToken();
-        if (token) {
-          reconnectEventStreamsIfNeeded(token, true);
-          return pushIntakeBookingToFirebase(ord, true, allowPublicFallback);
-        }
-      }
-      if (!r.ok && token && allowPublicFallback) {
-        const pubRes = await fetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(safeId)}.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-        return pubRes.ok;
-      }
-      if (!r.ok) {
-        showToast(`Intake sync error (${r.status}) — POS mein DAH_SYNC ya WhatsApp use karein`, "warn");
-        return false;
-      }
-      return true;
+      return r.ok;
     } catch {
       return false;
     }
@@ -1357,7 +1135,7 @@
             intakeSeenIds.add(id);
             playAlertBeep(920, 0.25);
             showPosNewOrderAlert({
-              id: (b && (b.orderId || b.clientOrderId)) || id,
+              id,
               name: (b && b.customerName) || "Customer",
               locality: (b && b.locality) || "",
               total: Number((b && b.total) || 0),
@@ -1379,17 +1157,16 @@
     if (!entries.length) { listEl.innerHTML = ""; return; }
     listEl.innerHTML = entries.map(([id, b]) => {
       const itemsText = b.items || (Array.isArray(b.itemsList) ? b.itemsList.map(i => `${i.name}×${i.qty}`).join(", ") : "");
-      const dispId = b.orderId || b.clientOrderId || id;
       return `
         <div class="intake-item">
           <div style="min-width:0;flex:1;">
-            <strong>${escapeHtml(dispId)}</strong> — ${escapeHtml(b.customerName || "Customer")} (${escapeHtml(b.phone || "")})
-            <div style="color:var(--muted);font-size:0.78rem;">📍 ${escapeHtml(b.locality || "")} ${b.address ? "— "+escapeHtml(b.address) : ""} • Slot: ${escapeHtml(b.pickupSlot || "-")} • <strong>₹${Number(b.total || 0)}</strong></div>
-            ${itemsText ? `<div style="font-size:0.78rem;">🧺 ${escapeHtml(itemsText)}</div>` : ""}
+            <strong>${id}</strong> — ${b.customerName || "Customer"} (${b.phone || ""})
+            <div style="color:var(--muted);font-size:0.78rem;">📍 ${b.locality || ""} ${b.address ? "— "+b.address : ""} • Slot: ${b.pickupSlot || "-"} • <strong>₹${b.total || 0}</strong></div>
+            ${itemsText ? `<div style="font-size:0.78rem;">🧺 ${itemsText}</div>` : ""}
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn-success btn-sm" data-action="approveIntake" data-intake-id="${escapeHtml(id)}">✅ Approve to POS</button>
-            <button type="button" class="btn-danger btn-sm" data-action="rejectIntake" data-intake-id="${escapeHtml(id)}">🗑 Delete</button>
+            <button type="button" class="btn-success btn-sm" data-action="approveIntake" data-intake-id="${id}">✅ Approve to POS</button>
+            <button type="button" class="btn-danger btn-sm" data-action="rejectIntake" data-intake-id="${id}">🗑 Delete</button>
           </div>
         </div>`;
     }).join("");
@@ -1400,14 +1177,13 @@
     if (!b) return;
     const token = await getValidFirebaseIdToken();
     if (!token) return showToast("Pehle Firebase Sign-In karein.", "warn");
-    const preservedId = b.orderId || b.clientOrderId || intakeId;
+    const nextSeq = state.orderSeq + 1;
+    const ordId = `DAH-${nextSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
     const itemsList = Array.isArray(b.itemsList) && b.itemsList.length
       ? b.itemsList
       : (b.items ? [{ name: String(b.items), qty: 1, price: Number(b.total || 0) }] : []);
     const ord = {
-      id: preservedId,
-      orderId: preservedId,
-      clientOrderId: b.clientOrderId || preservedId,
+      id: ordId,
       intakeId,
       date: new Date().toLocaleDateString("en-IN"),
       name: b.customerName || "Customer",
@@ -1417,8 +1193,6 @@
       slot: b.pickupSlot || "Morning (9 AM - 12 PM)",
       gps: b.gps || "",
       riderLiveGps: "",
-      riderLiveGpsUpdatedAt: 0,
-      riderLiveGpsUpdatedAtIso: "",
       address: b.address || "",
       notes: b.notes || "",
       garmentNotes: b.garmentNotes || {},
@@ -1435,8 +1209,7 @@
     };
     const synced = await pushOrderToFirebase(ord);
     if (!synced) return;
-    const m = String(preservedId).match(/DAH-(\d+)/);
-    if (m) state.orderSeq = Math.max(state.orderSeq, Number(m[1]));
+    state.orderSeq = nextSeq;
     save("dah_v6_order_seq", state.orderSeq);
     state.orders.unshift(ord);
     save("dah_v6_orders", state.orders);
@@ -1448,14 +1221,13 @@
     renderIntakeBookings();
     renderPOS();
     broadcast("orders_updated");
-    showToast(`✅ Approved ${intakeId} → ${ord.id}`);
+    showToast(`✅ Approved ${intakeId} → ${ordId}`);
   }
 
   async function rejectIntakeBooking(intakeId) {
     const token = await getValidFirebaseIdToken();
     if (!token) return showToast("Pehle Firebase Sign-In karein.", "warn");
-    const ok = await asyncConfirm(`Delete pending booking ${intakeId}?`, "Delete Booking", true);
-    if (!ok) return;
+    if (!confirm(`Delete pending booking ${intakeId}?`)) return;
     try {
       await fetch(withAuthQuery(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(intakeId)}.json`, token), { method: "DELETE" });
       delete intakeBookings[intakeId];
@@ -1467,7 +1239,6 @@
   }
 
   function applyStreamSnapshot(path, data) {
-    const prevById = new Map(state.orders.map(o => [normalizeIdKey(o.orderId || o.id), o]));
     const clean = String(path||"/").replace(/^\/+|\/+$/g,"");
     if (!clean) {
       const arr = [];
@@ -1482,9 +1253,9 @@
       arr.sort((a,b) => Number((String(b.id).match(/DAH-(\d+)/)||[])[1]||0) - Number((String(a.id).match(/DAH-(\d+)/)||[])[1]||0));
       state.orders = arr;
     } else {
-      const seg = clean.split("/"), ord = state.orders.find(x => orderIdAliases(x).includes(normalizeIdKey(seg[0])));
+      const seg = clean.split("/"), ord = state.orders.find(x => x.id === seg[0]);
       if (seg.length === 1) {
-        const i = state.orders.findIndex(x => orderIdAliases(x).includes(normalizeIdKey(seg[0])));
+        const i = state.orders.findIndex(x => x.id === seg[0]);
         if (!data) { if (i > -1) state.orders.splice(i,1); }
         else if (i > -1) state.orders[i] = { ...data, id: data.id || seg[0] };
         else state.orders.unshift({ ...data, id: data.id || seg[0] });
@@ -1494,21 +1265,6 @@
       }
     }
     save("dah_v6_orders", state.orders); save("dah_v6_order_seq", state.orderSeq);
-    if (posAlertsInitialized && !state.role) {
-      for (const o of state.orders) {
-        const k = normalizeIdKey(o.orderId || o.id);
-        const old = prevById.get(k);
-        const sig = `${k}|${Number(o.stage || 0)}|${o.paid ? 1 : 0}`;
-        if (!old && !alertedCustomerSigs.has(sig)) {
-          alertedCustomerSigs.add(sig);
-          playAlertBeep(880, 0.22);
-        } else if (old && Number(old.stage || 0) !== Number(o.stage || 0) && !alertedCustomerSigs.has(sig)) {
-          alertedCustomerSigs.add(sig);
-          playAlertBeep(660, 0.18);
-          showToast(`🔔 Order ${o.orderId || o.id}: ${STAGES[Number(o.stage || 0)]}`);
-        }
-      }
-    }
     scanOrdersForAlerts(state.orders);
     renderTrackedOrder(false);
     if (unlockedHistoryPhoneKey) renderMyOrderHistory(unlockedHistoryPhoneKey, false);
@@ -1522,7 +1278,7 @@
   }
 
   async function pushConfigToFirebase(key, value) {
-    if (!navigator.onLine || !key) return;
+    if (!navigator.onLine || !key) return false;
     const token = await getValidFirebaseIdToken();
     try {
       const r = await fetch(withAuthQuery(`${getFirebaseUrl()}/config/${encodeURIComponent(key)}.json`, token), {
@@ -1530,8 +1286,14 @@
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify(value)
       });
-      if (!r.ok) showToast(`Config sync error (${r.status})`, "warn");
-    } catch {}
+      if (!r.ok) {
+        showToast(`Config sync error (${r.status})`, "warn");
+        return false;
+      }
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   function applyConfigSnapshot(cfg) {
@@ -1573,60 +1335,28 @@
   }
 
   let configStreamSource = null;
-  function closeEventStreams() {
-    if (orderStreamSource) { orderStreamSource.close(); orderStreamSource = null; }
-    if (configStreamSource) { configStreamSource.close(); configStreamSource = null; }
-  }
-
-  function reconnectEventStreamsIfNeeded(token, force = false) {
-    if (!navigator.onLine) { closeEventStreams(); return; }
-    const nextToken = String(token || "");
-    if (!force && orderStreamSource && configStreamSource && activeStreamToken === nextToken) return;
-    closeEventStreams();
-    activeStreamToken = nextToken;
-
-    const es = new EventSource(withAuthQuery(`${getFirebaseUrl()}/orders.json`, nextToken));
-    orderStreamSource = es;
-    const onEv = ev => { try { const p = JSON.parse(ev.data); applyStreamSnapshot(p.path, p.data); } catch {} };
-    es.addEventListener("put", onEv);
-    es.addEventListener("patch", onEv);
-    es.onerror = () => {
-      if (!navigator.onLine) { es.close(); return; }
-      refreshFirebaseIdToken()
-        .then(fresh => { if (fresh) reconnectEventStreamsIfNeeded(fresh, true); })
-        .catch(() => {});
-    };
-
-    const ces = new EventSource(withAuthQuery(`${getFirebaseUrl()}/config.json`, nextToken));
-    configStreamSource = ces;
-    const onCfgEv = () => { pullConfigFromFirebase(); };
-    ces.addEventListener("put", onCfgEv);
-    ces.addEventListener("patch", onCfgEv);
-    ces.onerror = () => {
-      if (!navigator.onLine) { ces.close(); return; }
-      refreshFirebaseIdToken()
-        .then(fresh => { if (fresh) reconnectEventStreamsIfNeeded(fresh, true); })
-        .catch(() => {});
-    };
-  }
-
   async function startFirebaseSync() {
     syncFirebaseAuthUI();
     pullOrdersFromFirebase();
     pullConfigFromFirebase();
     watchBookingsIntakeForPosAlert();
     if (orderPollTimer) clearInterval(orderPollTimer);
-    orderPollTimer = setInterval(async () => {
-      const tok = await getValidFirebaseIdToken();
-      reconnectEventStreamsIfNeeded(tok, false);
-      pullOrdersFromFirebase();
-      pullConfigFromFirebase();
-    }, 8000);
+    orderPollTimer = setInterval(() => { pullOrdersFromFirebase(); pullConfigFromFirebase(); }, 8000);
     if (intakePollTimer) clearInterval(intakePollTimer);
     intakePollTimer = setInterval(() => { watchBookingsIntakeForPosAlert(); }, 5000);
-    if (!navigator.onLine) { closeEventStreams(); return; }
+    if (orderStreamSource) { orderStreamSource.close(); orderStreamSource = null; }
+    if (configStreamSource) { configStreamSource.close(); configStreamSource = null; }
+    if (!navigator.onLine) return;
     const token = await getValidFirebaseIdToken();
-    reconnectEventStreamsIfNeeded(token, true);
+    const es = new EventSource(withAuthQuery(`${getFirebaseUrl()}/orders.json`, token));
+    orderStreamSource = es;
+    const onEv = ev => { try { const p = JSON.parse(ev.data); applyStreamSnapshot(p.path, p.data); } catch {} };
+    es.addEventListener("put", onEv); es.addEventListener("patch", onEv); es.onerror = () => { if (!navigator.onLine) es.close(); };
+
+    const ces = new EventSource(withAuthQuery(`${getFirebaseUrl()}/config.json`, token));
+    configStreamSource = ces;
+    const onCfgEv = () => { pullConfigFromFirebase(); };
+    ces.addEventListener("put", onCfgEv); ces.addEventListener("patch", onCfgEv); ces.onerror = () => { if (!navigator.onLine) ces.close(); };
   }
 
   function syncBottomNav() {
@@ -1642,7 +1372,7 @@
     $("header-shop-sub").textContent = state.shop.sub || "Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207";
     const w = $("brand-logo-wrap");
     if (state.logo.type === "emoji") {
-      w.textContent = state.logo.emoji || "👔";
+      w.innerHTML = `<span>${state.logo.emoji||"👔"}</span>`;
     } else if (state.logo.type === "image" && state.logo.dataUrl && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(state.logo.dataUrl)) {
       const img = document.createElement("img");
       img.src = state.logo.dataUrl;
@@ -1667,7 +1397,7 @@
     const list = (ids ? state.garments.filter(g => ids.includes(g.id)) : state.garments).filter(g => !q || g.en.toLowerCase().includes(q) || g.hi.toLowerCase().includes(q));
     $("garment-grid").innerHTML = list.length ? list.map(g => {
       const qty = (state.basket.find(b => b.id === g.id) || {}).qty || 0;
-      return `<div class="g-card ${qty?"has-qty":""}"><div class="g-icon">${escapeHtml(g.icon)}</div><div class="g-name">${escapeHtml(state.lang==="hi"?g.hi:g.en)}</div><div class="g-price">₹${Number(g.price||0)}</div><div class="qty-bar"><button class="qty-btn" data-action="dec" data-id="${Number(g.id)}">−</button><strong>${qty}</strong><button class="qty-btn" data-action="inc" data-id="${Number(g.id)}">+</button></div></div>`;
+      return `<div class="g-card ${qty?"has-qty":""}"><div class="g-icon">${g.icon}</div><div class="g-name">${state.lang==="hi"?g.hi:g.en}</div><div class="g-price">₹${g.price}</div><div class="qty-bar"><button class="qty-btn" data-action="dec" data-id="${g.id}">−</button><strong>${qty}</strong><button class="qty-btn" data-action="inc" data-id="${g.id}">+</button></div></div>`;
     }).join("") : `<p style="color:var(--muted);grid-column:1/-1;">No matching garments found.</p>`;
     syncBottomNav();
   }
@@ -1691,7 +1421,7 @@
   function renderBasket() {
     const prev = getDefectMap();
     $("basket-list").innerHTML = state.basket.length
-      ? state.basket.map(i => `<div class="summary-line"><span>${escapeHtml(i.name)} × ${Number(i.qty||1)}</span><strong>₹${Number(i.price||0)*Number(i.qty||1)}</strong></div>`).join("")
+      ? state.basket.map(i => `<div class="summary-line"><span>${i.name} × ${i.qty}</span><strong>₹${i.price*i.qty}</strong></div>`).join("")
       : `<p style="color:var(--muted);font-size:0.86rem;">Tap garments from catalog to add.</p>`;
     const b = calcBill(), rem = Math.max(0, MIN_ORDER_AMOUNT - b.total);
     $("bill-box").innerHTML = `
@@ -1711,7 +1441,7 @@
       state.basket.forEach(it => {
         for (let i=1;i<=Math.min(Number(it.qty||1),10);i++) {
           const k = `${it.name} #${i}`;
-          rows.push(`<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap;"><span style="font-size:0.75rem;font-weight:700;min-width:118px;">${escapeHtml(k)}</span><input type="text" class="garment-defect-inp" data-gkey="${escapeHtml(k)}" value="${escapeHtml(prev[k]||"")}" placeholder="Stain / tear / note..." style="margin:0;padding:5px 8px;font-size:0.78rem;flex:1;min-width:140px;"></div>`);
+          rows.push(`<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap;"><span style="font-size:0.75rem;font-weight:700;min-width:118px;">${k}</span><input type="text" class="garment-defect-inp" data-gkey="${k}" value="${(prev[k]||"").replace(/"/g,"&quot;")}" placeholder="Stain / tear / note..." style="margin:0;padding:5px 8px;font-size:0.78rem;flex:1;min-width:140px;"></div>`);
         }
       });
       wrap.innerHTML = rows.join("");
@@ -1731,29 +1461,26 @@
   }
 
   function renderTrackedOrder(showNotFound=false) {
-    const rawQ = $("track-input").value.trim();
-    const q = normalizeIdKey(rawQ);
-    if (!q) return;
-    const phoneKey = normalizePhoneKey(rawQ);
-    const matches = state.orders.filter(o => orderIdAliases(o).includes(q) || (phoneKey.length >= 10 && normalizePhoneKey(o.phone) === phoneKey));
+    const q = $("track-input").value.trim().toLowerCase(); if (!q) return;
+    const matches = state.orders.filter(o => o.id.toLowerCase()===q || normalizePhoneKey(o.phone)===normalizePhoneKey(q));
     if (!matches.length) {
       if (showNotFound) $("track-output").innerHTML = `<p style="color:var(--danger);margin-top:8px;font-size:0.86rem;">Order not found.</p>`;
       $("customer-upi-qr-box").classList.add("hidden"); return;
     }
     $("track-output").innerHTML = matches.map(ord => `
       <div style="margin-top:10px;padding:12px;background:var(--card-subtle);border-radius:11px;border:1px solid var(--border);">
-        <div class="summary-line"><strong>${escapeHtml(ord.orderId || ord.id)} — ${escapeHtml(ord.name)}</strong><div style="display:flex;gap:6px;flex-wrap:wrap;">${ord.paid?`<span class="badge badge-ok">PAID</span>`:`<a href="${escapeHtml(upiLinkForOrder(ord))}" class="badge badge-warn" style="text-decoration:none;">💳 Pay ₹${Number(ord.total||0)}</a>`}<span class="badge">${escapeHtml(STAGES[ord.stage]||"Booked")}</span></div></div>
-        <small>Rider: <strong>${escapeHtml(ord.rider)}</strong> | Slot: ${escapeHtml(ord.slot||"Standard")} | Total: ₹${Number(ord.total||0)}${ord.riderLiveGpsUpdatedAt?` | GPS Sync: ${escapeHtml(new Date(Number(ord.riderLiveGpsUpdatedAt)).toLocaleTimeString("en-IN"))}`:""}</small>
-        <div class="stage-bar">${STAGES.map((s,i)=>`<div class="stage-step ${i<=ord.stage?"done":""}">${escapeHtml(s)}</div>`).join("")}</div>
-        ${ord.garmentNotes && Object.keys(ord.garmentNotes).length ? `<div style="margin-top:6px;font-size:0.76rem;color:#92400e;">🏷️ ${Object.entries(ord.garmentNotes).map(([k,v])=>`${escapeHtml(k)}: ${escapeHtml(v)}`).join(" | ")}</div>` : ""}
+        <div class="summary-line"><strong>${ord.id} — ${ord.name}</strong><div style="display:flex;gap:6px;flex-wrap:wrap;">${ord.paid?`<span class="badge badge-ok">PAID</span>`:`<a href="${upiLinkForOrder(ord)}" class="badge badge-warn" style="text-decoration:none;">💳 Pay ₹${ord.total}</a>`}<span class="badge">${STAGES[ord.stage]}</span></div></div>
+        <small>Rider: <strong>${ord.rider}</strong> | Slot: ${ord.slot||"Standard"} | Total: ₹${ord.total}</small>
+        <div class="stage-bar">${STAGES.map((s,i)=>`<div class="stage-step ${i<=ord.stage?"done":""}">${s}</div>`).join("")}</div>
+        ${ord.garmentNotes && Object.keys(ord.garmentNotes).length ? `<div style="margin-top:6px;font-size:0.76rem;color:#92400e;">🏷️ ${Object.entries(ord.garmentNotes).map(([k,v])=>`${k}: ${v}`).join(" | ")}</div>` : ""}
       </div>`).join("");
     renderUpiQr(matches[0]);
     const coords = (matches[0].riderLiveGps && matches[0].riderLiveGps.includes(",")) ? matches[0].riderLiveGps : ((matches[0].gps && matches[0].gps.includes(",")) ? matches[0].gps : "22.8046, 86.1855");
     const clean = coords.replace(/\s+/g,"");
     $("customer-map-box").classList.remove("hidden");
-    $("customer-live-map").src = `https://maps.google.com/maps?q=${encodeURIComponent(clean)}&z=15&output=embed`;
+    $("customer-live-map").src = `https://maps.google.com/maps?q=${clean}&z=15&output=embed`;
     $("customer-map-caption").textContent = `Location: ${coords} (${matches[0].rider})`;
-    $("customer-ext-map").href = `https://www.google.com/maps?q=${encodeURIComponent(clean)}`;
+    $("customer-ext-map").href = `https://www.google.com/maps?q=${clean}`;
   }
 
   function renderMyOrderHistory(rawPhone, requireOtp=true) {
@@ -1762,7 +1489,7 @@
     const listEl = $("history-orders-list"), badgeEl = $("history-count-badge"), gate = $("history-otp-gate");
     if (!orders.length) {
       badgeEl.textContent = "0 Orders"; gate.classList.add("hidden");
-      listEl.innerHTML = `<p style="color:${pKey.length>=10?"var(--danger)":"var(--muted)"};font-size:0.8rem;">${pKey.length>=10?`Is number (${escapeHtml(pKey)}) se koi order nahi mila.`:`10-digit mobile number dalein.`}</p>`;
+      listEl.innerHTML = `<p style="color:${pKey.length>=10?"var(--danger)":"var(--muted)"};font-size:0.8rem;">${pKey.length>=10?`Is number (${pKey}) se koi order nahi mila.`:`10-digit mobile number dalein.`}</p>`;
       return;
     }
     if (requireOtp && orders[0].otp && unlockedHistoryPhoneKey !== pKey) {
@@ -1772,9 +1499,9 @@
     gate.classList.add("hidden"); badgeEl.textContent = `${orders.length} Order${orders.length>1?"s":""}`;
     listEl.innerHTML = orders.map((o,i) => `
       <div style="padding:10px 12px;margin-bottom:8px;background:var(--card-subtle);border:1px solid var(--border);border-radius:11px;">
-        <div class="summary-line"><div><strong>${escapeHtml(o.orderId || o.id)}</strong> <small style="color:var(--muted);">${escapeHtml(o.date||"")}</small></div><div style="display:flex;gap:6px;"><span class="badge ${o.paid?"badge-ok":"badge-warn"}">${o.paid?"PAID":"DUE"}</span><span class="badge">${escapeHtml(STAGES[o.stage]||"Booked")}</span></div></div>
-        <div style="font-size:0.8rem;">${(o.items||[]).map(x=>`${escapeHtml(x.name)}×${Number(x.qty||1)}`).join(", ")}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:0.8rem;"><strong>₹${Number(o.total||0)}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-action="trackSpecificHistoryOrder" data-order-id="${escapeHtml(o.orderId || o.id)}">📡 Track</button><button type="button" class="btn-primary btn-sm" data-action="reorderFromHistory" data-hist-phone="${escapeHtml(pKey)}" data-hist-idx="${i}">🔁 Reorder</button></div></div>
+        <div class="summary-line"><div><strong>${o.id}</strong> <small style="color:var(--muted);">${o.date||""}</small></div><div style="display:flex;gap:6px;"><span class="badge ${o.paid?"badge-ok":"badge-warn"}">${o.paid?"PAID":"DUE"}</span><span class="badge">${STAGES[o.stage]||"Booked"}</span></div></div>
+        <div style="font-size:0.8rem;">${(o.items||[]).map(x=>`${x.name}×${x.qty}`).join(", ")}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:0.8rem;"><strong>₹${o.total||0}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-action="trackSpecificHistoryOrder" data-order-id="${o.id}">📡 Track</button><button type="button" class="btn-primary btn-sm" data-action="reorderFromHistory" data-hist-phone="${pKey}" data-hist-idx="${i}">🔁 Reorder</button></div></div>
       </div>`).join("");
   }
 
@@ -1801,22 +1528,22 @@
       { l:"Delivered Today", v:delToday.length },
       { l:"COD Due Today", v:"₹"+delToday.filter(o=>!o.paid).reduce((s,o)=>s+Number(o.total||0),0) },
       { l:"Est. Earning", v:"₹"+delToday.reduce((s,o)=>s+Math.max(minPay,Math.round(Number(o.total||0)*pct)),0) }
-    ].map(k=>`<div class="rider-kpi"><span>${escapeHtml(k.l)}</span><strong>${escapeHtml(k.v)}</strong></div>`).join("");
+    ].map(k=>`<div class="rider-kpi"><span>${k.l}</span><strong>${k.v}</strong></div>`).join("");
     $("rider-last-sync-text").textContent = `Sync: ${new Date().toLocaleTimeString("en-IN")}`;
     $("rider-assigned-count").textContent = `${active.length} Active / ${mine.length} Total`;
     const sel = $("rider-solo-order"), prev = sel.value;
     const pool = active.length ? active : mine;
-    sel.innerHTML = pool.length ? pool.map(o=>`<option value="${escapeHtml(o.id)}">${escapeHtml(o.id)} — ${escapeHtml(o.name)} (${escapeHtml(o.locality)})</option>`).join("") : `<option value="">Koi Order Assign Nahi Hai</option>`;
+    sel.innerHTML = pool.length ? pool.map(o=>`<option value="${o.id}">${o.id} — ${o.name} (${o.locality})</option>`).join("") : `<option value="">Koi Order Assign Nahi Hai</option>`;
     if (prev && [...sel.options].some(x=>x.value===prev)) sel.value = prev;
     $("rider-assigned-orders-list").innerHTML = mine.length ? mine.map(o => `
       <div class="rider-order-card ${o.id===sel.value?"active-ord":""}">
-        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><strong>${escapeHtml(o.id)}</strong> — ${escapeHtml(o.name)} (${escapeHtml(o.phone)}) <span class="otp-pill">OTP: ${escapeHtml(ensureOrderOtp(o))}</span><span class="badge ${Number(o.stage)>=5?"badge-ok":""}">${escapeHtml(STAGES[o.stage]||"Booked")}</span></div>
-        <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">📍 ${escapeHtml(o.locality)} ${o.address?"— "+escapeHtml(o.address):""} • <strong>₹${Number(o.total||0)}</strong></div>
+        <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"><strong>${o.id}</strong> — ${o.name} (${o.phone}) <span class="otp-pill">OTP: ${ensureOrderOtp(o)}</span><span class="badge ${Number(o.stage)>=5?"badge-ok":""}">${STAGES[o.stage]||"Booked"}</span></div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">📍 ${o.locality} ${o.address?"— "+o.address:""} • <strong>₹${o.total}</strong></div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-          <button class="btn-outline btn-sm" data-action="selectRiderOrder" data-order-id="${escapeHtml(o.id)}">🎯 Select GPS</button>
-          <a href="${escapeHtml(mapUrlForOrder(o))}" target="_blank" class="btn-accent btn-sm" style="text-decoration:none;">🗺️ Map</a>
-          ${Number(o.stage||0)<1?`<button class="btn-outline btn-sm" data-action="markOrderPickedUp" data-order-id="${escapeHtml(o.id)}">📦 Picked Up</button>`:""}
-          ${Number(o.stage||0)<5?`<button class="btn-primary btn-sm" data-action="markSpecificOrderDelivered" data-order-id="${escapeHtml(o.id)}">✅ Delivered</button>`:""}
+          <button class="btn-outline btn-sm" data-action="selectRiderOrder" data-order-id="${o.id}">🎯 Select GPS</button>
+          <a href="${mapUrlForOrder(o)}" target="_blank" class="btn-accent btn-sm" style="text-decoration:none;">🗺️ Map</a>
+          ${Number(o.stage||0)<1?`<button class="btn-outline btn-sm" data-action="markOrderPickedUp" data-order-id="${o.id}">📦 Picked Up</button>`:""}
+          ${Number(o.stage||0)<5?`<button class="btn-primary btn-sm" data-action="markSpecificOrderDelivered" data-order-id="${o.id}">✅ Delivered</button>`:""}
         </div>
       </div>`).join("") : `<p style="color:var(--muted);font-size:0.84rem;">Abhi koi order assign nahi hai.</p>`;
   }
@@ -1844,11 +1571,11 @@
         const code = `${ord.id}-${itemIdx + 1}/${qty}`;
         cards.push(`
           <div class="garment-tag-card">
-            <div class="garment-tag-top"><span>${escapeHtml(ord.id)}</span><span>OTP:${escapeHtml(ensureOrderOtp(ord))}</span></div>
-            <div class="garment-tag-name"><strong>${escapeHtml(it.name)}</strong> (${c}/${qty})</div>
-            ${note ? `<div class="garment-tag-note">Note: ${escapeHtml(note)}</div>` : ""}
+            <div class="garment-tag-top"><span>${ord.id}</span><span>OTP:${ensureOrderOtp(ord)}</span></div>
+            <div class="garment-tag-name"><strong>${it.name}</strong> (${c}/${qty})</div>
+            ${note ? `<div class="garment-tag-note">Note: ${note}</div>` : ""}
             <div class="garment-tag-bars">${buildTagBarcode(code)}</div>
-            <div class="garment-tag-bot"><span>${escapeHtml(ord.locality || "")}</span><span>₹${Number(it.price || 0)}</span></div>
+            <div class="garment-tag-bot"><span>${ord.locality || ""}</span><span>₹${it.price || 0}</span></div>
           </div>
         `);
       }
@@ -2006,7 +1733,7 @@
     const rev = state.orders.reduce((s,o)=>s+Number(o.total||0),0), paid = state.orders.filter(o=>o.paid).reduce((s,o)=>s+Number(o.total||0),0), exp = state.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
     const kpis = [{l:"Orders",v:state.orders.length},{l:"Sales",v:"₹"+rev},{l:"Paid / Due",v:`₹${paid} / ₹${rev-paid}`},{l:"Active",v:state.orders.filter(o=>o.stage<5).length}];
     if (isOwner) { kpis.push({l:"Expenses",v:"₹"+exp},{l:"Net Profit",v:"₹"+(rev-exp)}); }
-    $("pos-kpis").innerHTML = kpis.map(k=>`<div class="kpi"><span>${escapeHtml(k.l)}</span><strong>${escapeHtml(k.v)}</strong></div>`).join("");
+    $("pos-kpis").innerHTML = kpis.map(k=>`<div class="kpi"><span>${k.l}</span><strong>${k.v}</strong></div>`).join("");
 
     const sq = state.orderSearch.trim().toLowerCase();
     const rows = state.orders.map((o,idx)=>({o,idx})).filter(({o}) => {
@@ -2015,50 +1742,46 @@
       if (state.orderFilter==="delivered" && o.stage<5) return false;
       return !sq || `${o.id} ${o.name} ${o.phone} ${o.locality}`.toLowerCase().includes(sq);
     });
-    $("pos-orders-tbody").innerHTML = rows.length ? rows.map(({o,idx}) => {
-      const gpsTs = Number(o.riderLiveGpsUpdatedAt || 0);
-      const gpsTsHtml = gpsTs
-        ? `<br><small style="color:var(--muted);" title="${escapeHtml(new Date(gpsTs).toISOString())}">🕒 ${escapeHtml(new Date(gpsTs).toLocaleTimeString("en-IN"))}${o.riderLiveGps ? ` • ${escapeHtml(o.riderLiveGps)}` : ""}</small>`
-        : `<br><small style="color:var(--muted);">🕒 No live GPS yet</small>`;
-      return `
+    $("pos-orders-tbody").innerHTML = rows.length ? rows.map(({o,idx}) => `
       <tr>
-        <td><strong>${escapeHtml(o.id)}</strong> <span class="otp-pill">OTP:${escapeHtml(ensureOrderOtp(o))}</span><br><small>${escapeHtml(o.date)}</small></td>
-        <td><strong>${escapeHtml(o.name)}</strong> (${escapeHtml(o.phone)})<br><span class="badge">${escapeHtml(o.locality)}</span>${o.address?`<br><small>${escapeHtml(o.address)}</small>`:""}</td>
-        <td>${(o.items||[]).map(i=>`${escapeHtml(i.name)}×${Number(i.qty||1)}`).join(", ")}<br><strong>₹${Number(o.total||0)}</strong> ${o.paid?`<span class="badge badge-ok">PAID</span>`:`<span class="badge badge-danger">DUE</span>`}<br><button class="btn-outline btn-sm" style="margin-top:4px;" data-action="togglePaid" data-idx="${idx}">${o.paid?"Mark Unpaid":"✔ Mark Paid"}</button></td>
-        <td><select data-change="stage" data-idx="${idx}" style="margin:0;padding:5px;">${STAGES.map((s,si)=>`<option value="${si}" ${o.stage===si?"selected":""}>${si+1}. ${escapeHtml(s)}</option>`).join("")}</select></td>
-        <td><select data-change="rider" data-idx="${idx}" style="margin:0;padding:5px;"><option value="Unassigned">Unassigned</option>${state.riders.map(r=>`<option value="${escapeHtml(r)}" ${o.rider===r?"selected":""}>${escapeHtml(r)}</option>`).join("")}</select><br><a href="${escapeHtml(mapUrlForOrder(o))}" target="_blank" class="gps-link">🗺️ Map</a>${gpsTsHtml}</td>
+        <td><strong>${o.id}</strong> <span class="otp-pill">OTP:${ensureOrderOtp(o)}</span><br><small>${o.date}</small></td>
+        <td><strong>${o.name}</strong> (${o.phone})<br><span class="badge">${o.locality}</span>${o.address?`<br><small>${o.address}</small>`:""}</td>
+        <td>${(o.items||[]).map(i=>`${i.name}×${i.qty}`).join(", ")}<br><strong>₹${o.total}</strong> ${o.paid?`<span class="badge badge-ok">PAID</span>`:`<span class="badge badge-danger">DUE</span>`}<br><button class="btn-outline btn-sm" style="margin-top:4px;" data-action="togglePaid" data-idx="${idx}">${o.paid?"Mark Unpaid":"✔ Mark Paid"}</button></td>
+        <td><select data-change="stage" data-idx="${idx}" style="margin:0;padding:5px;">${STAGES.map((s,si)=>`<option value="${si}" ${o.stage===si?"selected":""}>${si+1}. ${s}</option>`).join("")}</select></td>
+        <td><select data-change="rider" data-idx="${idx}" style="margin:0;padding:5px;"><option value="Unassigned">Unassigned</option>${state.riders.map(r=>`<option value="${r}" ${o.rider===r?"selected":""}>${r}</option>`).join("")}</select><br><a href="${mapUrlForOrder(o)}" target="_blank" class="gps-link">🗺️ Map</a></td>
         <td><button class="btn-outline btn-sm" data-action="notifyCustWA" data-idx="${idx}">💬 WA</button> <button class="btn-outline btn-sm" data-action="printTags" data-idx="${idx}">🏷️ Tags</button> <button class="btn-outline btn-sm" data-action="printReceipt" data-idx="${idx}">🧾</button> ${isOwner?`<button class="btn-danger btn-sm" data-action="delOrder" data-idx="${idx}">✕</button>`:""}</td>
-      </tr>`;
-    }).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No orders.</td></tr>`;
+      </tr>`).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No orders.</td></tr>`;
 
     const dMap = {};
     const ensureD = d => dMap[d] = dMap[d] || { date:d, count:0, sales:0, collected:0, due:0, expenses:0 };
     state.orders.forEach(o => { const r = ensureD(o.date); r.count++; r.sales+=Number(o.total||0); if(o.paid) r.collected+=Number(o.total||0); else r.due+=Number(o.total||0); });
     state.expenses.forEach(e => { const r = ensureD(e.date); r.expenses+=Number(e.amount||0); });
     const dRows = Object.values(dMap);
-    $("finance-kpis").innerHTML = [{l:"Gross Sales",v:"₹"+rev},{l:"Collected",v:"₹"+paid},{l:"Due",v:"₹"+(rev-paid)},{l:"Expenses",v:"₹"+exp},{l:"Net Profit",v:"₹"+(rev-exp)}].map(k=>`<div class="kpi"><span>${escapeHtml(k.l)}</span><strong>${escapeHtml(k.v)}</strong></div>`).join("");
-    $("daily-profit-tbody").innerHTML = dRows.length ? dRows.map(d=>`<tr><td><strong>${escapeHtml(d.date)}</strong></td><td>${d.count}</td><td>₹${d.sales}</td><td>₹${d.collected}</td><td>₹${d.due}</td><td>₹${d.expenses}</td><td><strong>₹${d.sales-d.expenses}</strong></td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No records.</td></tr>`;
-    $("exp-tbody").innerHTML = state.expenses.map((e,i)=>`<tr><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.desc)}</td><td>${escapeHtml(e.cat)}</td><td>₹${Number(e.amount||0)}</td><td><button class="btn-danger btn-sm" data-action="delExp" data-idx="${i}">✕</button></td></tr>`).join("");
+    $("finance-kpis").innerHTML = [{l:"Gross Sales",v:"₹"+rev},{l:"Collected",v:"₹"+paid},{l:"Due",v:"₹"+(rev-paid)},{l:"Expenses",v:"₹"+exp},{l:"Net Profit",v:"₹"+(rev-exp)}].map(k=>`<div class="kpi"><span>${k.l}</span><strong>${k.v}</strong></div>`).join("");
+    $("daily-profit-tbody").innerHTML = dRows.length ? dRows.map(d=>`<tr><td><strong>${d.date}</strong></td><td>${d.count}</td><td>₹${d.sales}</td><td>₹${d.collected}</td><td>₹${d.due}</td><td>₹${d.expenses}</td><td><strong>₹${d.sales-d.expenses}</strong></td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No records.</td></tr>`;
+    $("exp-tbody").innerHTML = state.expenses.map((e,i)=>`<tr><td>${e.date}</td><td>${e.desc}</td><td>${e.cat}</td><td>₹${e.amount}</td><td><button class="btn-danger btn-sm" data-action="delExp" data-idx="${i}">✕</button></td></tr>`).join("");
 
     const pct = Number(state.shop.commPct??10)/100, minPay = Number(state.shop.commMin??15);
     $("rider-payout-rate-badge").textContent = `${state.shop.commPct??10}% (Min ₹${minPay})`;
     $("rider-payout-tbody").innerHTML = state.riders.map(rk => {
       const a = state.orders.filter(o=>isOrderAssignedToRider(o,rk)), del = a.filter(o=>Number(o.stage)>=5), val = del.reduce((s,o)=>s+Number(o.total||0),0);
       const earned = del.reduce((s,o)=>s+Math.max(minPay,Math.round(Number(o.total||0)*pct)),0), settled = Number(state.riderSettlements[rk]||0), pend = Math.max(0, earned-settled);
-      return `<tr><td><strong>${escapeHtml(parseRiderParts(rk).name)}</strong></td><td>${a.length}</td><td>${del.length}</td><td>₹${val}</td><td>₹${earned}</td><td>₹${settled}</td><td>₹${pend}</td><td>${pend>0?`<button class="btn-success btn-sm" data-action="settleRiderPayout" data-rider-key="${encodeURIComponent(rk)}" data-pending="${pend}">Settle ₹${pend}</button>`:`<span class="badge badge-ok">Settled</span>`}</td></tr>`;
+      return `<tr><td><strong>${parseRiderParts(rk).name}</strong></td><td>${a.length}</td><td>${del.length}</td><td>₹${val}</td><td>₹${earned}</td><td>₹${settled}</td><td>₹${pend}</td><td>${pend>0?`<button class="btn-success btn-sm" data-action="settleRiderPayout" data-rider-key="${encodeURIComponent(rk)}" data-pending="${pend}">Settle ₹${pend}</button>`:`<span class="badge badge-ok">Settled</span>`}</td></tr>`;
     }).join("");
 
-    const qHtml = qAct => state.quotes.map((q,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:0.82rem;"><div><strong>“${escapeHtml(q.text)}”</strong> <small style="color:var(--muted);">— ${escapeHtml(q.author||"Dry at Home")}</small></div><button type="button" class="btn-danger btn-sm" data-action="${qAct}" data-idx="${i}">🗑 Delete</button></div>`).join("");
+    const qHtml = qAct => state.quotes.map((q,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:0.82rem;"><div><strong>“${q.text}”</strong> <small style="color:var(--muted);">— ${q.author||"Dry at Home"}</small></div><button type="button" class="btn-danger btn-sm" data-action="${qAct}" data-idx="${i}">🗑 Delete</button></div>`).join("");
     $("pos-quotes-list").innerHTML = qHtml("delQuoteEntry");
     $("owner-quotes-list").innerHTML = qHtml("delQuoteEntry");
-    $("rider-console-select").innerHTML = state.riders.map(r=>`<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
-    $("rider-order-select").innerHTML = state.orders.map(o=>`<option value="${escapeHtml(o.id)}">${escapeHtml(o.id)} — ${escapeHtml(o.name)}</option>`).join("");
+    $("rider-console-select").innerHTML = state.riders.map(r=>`<option value="${r}">${r}</option>`).join("");
+    $("rider-order-select").innerHTML = state.orders.map(o=>`<option value="${o.id}">${o.id} — ${o.name}</option>`).join("");
     if (isOwner) {
       $("cfg-firebase-url").value = getFirebaseUrl(); $("cfg-shop-name").value = state.shop.name; $("cfg-shop-sub").value = state.shop.sub;
       $("cfg-upi-id").value = state.shop.upi; $("cfg-comm-pct").value = state.shop.commPct??10; $("cfg-comm-min").value = state.shop.commMin??15;
       $("cfg-staff-pin").value = state.pins.staff; $("cfg-owner-pin").value = state.pins.owner;
-      $("owner-riders-list").innerHTML = state.riders.map((r,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:0.82rem;"><span>${escapeHtml(r)}</span><button class="btn-danger btn-sm" data-action="delRiderEntry" data-idx="${i}">Remove</button></div>`).join("");
-      $("owner-rate-grid").innerHTML = state.garments.map(g=>`<div class="rate-item"><span>${escapeHtml(g.icon)} ${escapeHtml(g.en)}</span><input type="number" class="owner-rate-inp" data-gid="${Number(g.id)}" value="${Number(g.price||0)}" min="1"></div>`).join("");
+      $("logo-type-select").value = state.logo.type || "svg";
+      $("logo-emoji-input").value = state.logo.emoji || "👔";
+      $("owner-riders-list").innerHTML = state.riders.map((r,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:0.82rem;"><span>${r}</span><button class="btn-danger btn-sm" data-action="delRiderEntry" data-idx="${i}">Remove</button></div>`).join("");
+      $("owner-rate-grid").innerHTML = state.garments.map(g=>`<div class="rate-item"><span>${g.icon} ${g.en}</span><input type="number" class="owner-rate-inp" data-gid="${g.id}" value="${g.price}" min="1"></div>`).join("");
     }
   }
 
@@ -2114,44 +1837,21 @@
       if (b.total<MIN_ORDER_AMOUNT) return showToast(`Min order ₹${MIN_ORDER_AMOUNT} zaroori hai.`,"error");
       if (!name||!phone) return showToast("Name aur Phone dalein.","warn");
       state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
-      const oid = `DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
-      const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, riderLiveGpsUpdatedAtIso:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
+      const ord = { id:`DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
       state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders);
       getValidFirebaseIdToken().then(tok => { if (tok) pushOrderToFirebase(ord); else pushIntakeBookingToFirebase(ord); });
       broadcast("orders_updated");
-      knownOrderIds.add(ord.id); alertedCustomerSigs.add(`${normalizeIdKey(oid)}|0|0`);
-      $("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden");
-      playAlertBeep(880, 0.22);
-      showToast(`✅ Order ${ord.id} booked!`);
-      if (act==="bookWhatsApp") {
-        const itemsText = (ord.items || []).map(i => `${i.name} × ${i.qty}`).join(", ") || "Custom";
-        const defectsText = ord.garmentNotes && Object.keys(ord.garmentNotes).length
-          ? Object.entries(ord.garmentNotes).map(([k,v]) => `${k}: ${v}`).join(" | ")
-          : "";
-        const lines = [
-          `*${state.shop.name || "Dry at Home"} — Pickup Request*`,
-          `Order ID: ${ord.id}`,
-          `Name: ${name} (${phone})`,
-          `Area: ${ord.locality || "Jamshedpur"} • Slot: ${ord.slot || "Standard"}`,
-          ord.address ? `Address: ${ord.address}` : "",
-          ord.gps ? `GPS: ${ord.gps}` : "",
-          `Items: ${itemsText}`,
-          ord.notes ? `Notes: ${ord.notes}` : "",
-          defectsText ? `Garment Notes: ${defectsText}` : "",
-          `Speed: ${ord.express ? "Express 24-Hr" : "Standard"} | Total: ₹${ord.total} (DUE)`,
-          `Pay via UPI: ${upiLinkForOrder(ord)}`
-        ].filter(Boolean);
-        window.open(`https://wa.me/919097037207?text=${encodeURIComponent(lines.join("\n"))}`,"_blank");
-      }
+      knownOrderIds.add(ord.id); $("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden"); showToast(`✅ Order ${ord.id} booked!`);
+      if (act==="bookWhatsApp") { const code="DAH_SYNC:"+btoa(unescape(encodeURIComponent(JSON.stringify(ord)))); window.open(`https://wa.me/919097037207?text=${encodeURIComponent(`*Dry at Home (${ord.id})*\n${name} (${phone}) • ₹${ord.total}\n${code}`)}`,"_blank"); }
       state.basket=[]; $("cust-notes").value=""; renderCatalog(); renderBasket();
     } else if (act==="approveIntake") {
-      await approveIntakeBooking(btn.dataset.intakeId);
+      approveIntakeBooking(btn.dataset.intakeId);
     } else if (act==="rejectIntake") {
-      await rejectIntakeBooking(btn.dataset.intakeId);
+      rejectIntakeBooking(btn.dataset.intakeId);
     } else if (act==="copyLastSync") {
       const ord=state.lastOrderForSync||state.orders[0]; if(!ord) return;
       const code="DAH_SYNC:"+btoa(unescape(encodeURIComponent(JSON.stringify(ord))));
-      navigator.clipboard?.writeText(code).then(()=>showToast("Sync code copied!")).catch(()=>openDialogModal({type:"prompt",title:"Sync Code",message:"Copy code below:",defaultValue:code,confirmText:"Done"}));
+      navigator.clipboard?.writeText(code).then(()=>showToast("Sync code copied!")).catch(()=>prompt("Copy:",code));
     } else if (act==="copyUpiId") navigator.clipboard?.writeText(state.shop.upi||"9097037207@upi").then(()=>showToast("UPI copied!"));
     else if (act==="trackOrder") renderTrackedOrder(true);
     else if (act==="trackSpecificHistoryOrder") { $("track-input").value=btn.dataset.orderId; renderTrackedOrder(true); $("track-input").scrollIntoView({behavior:"smooth"}); }
@@ -2178,7 +1878,7 @@
       if (!r) return showToast("Rider registered nahi hai.","error");
       pendingRiderOtpChallenge={rider:r,otp:String(Math.floor(1000+Math.random()*9000))};
       $("rider-otp-step-box").classList.remove("hidden");
-      $("rider-otp-sent-msg").textContent=`OTP generated for ${parseRiderParts(r).name}. Send via SMS/WhatsApp below.`;
+      $("rider-otp-sent-msg").textContent=`OTP for ${parseRiderParts(r).name}: ${pendingRiderOtpChallenge.otp}`;
       $("rider-otp-sms-link").href=`sms:${d}?body=${encodeURIComponent("Rider OTP: "+pendingRiderOtpChallenge.otp)}`;
       $("rider-otp-wa-link").href=`https://wa.me/91${d}?text=${encodeURIComponent("Rider OTP: "+pendingRiderOtpChallenge.otp)}`;
     } else if (act==="verifyRiderLoginOtp") {
@@ -2190,77 +1890,20 @@
     else if (act==="toggleRiderDuty") { const b=$("rider-duty-status-text"), off=b.textContent.includes("Off"); b.textContent=off?"On Duty":"Off Duty"; b.className=off?"badge badge-ok":"badge badge-warn"; }
     else if (act==="markOrderPickedUp"||act==="markSpecificOrderDelivered") {
       const o=state.orders.find(x=>x.id===btn.dataset.orderId); if(!o) return;
-      const isDel=act==="markSpecificOrderDelivered"; if(!await verifyOtpIfRequired(o,isDel?"Delivery":"Pickup")) return;
+      const isDel=act==="markSpecificOrderDelivered"; if(!verifyOtpIfRequired(o,isDel?"Delivery":"Pickup")) return;
       o.stage=isDel?5:1; o.status=STAGES[o.stage]; if(state.loggedRider&&o.rider==="Unassigned") o.rider=state.loggedRider;
       save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderRiderDuty(); if(state.role) renderPOS();
     } else if (act==="soloRiderDeliver") {
-      const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(!o||!await verifyOtpIfRequired(o,"Delivery")) return;
+      const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(!o||!verifyOtpIfRequired(o,"Delivery")) return;
       o.stage=5; o.status=STAGES[5]; save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderRiderDuty(); if(state.role) renderPOS();
     } else if (act==="sendOtpWA") {
       const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(!o) return;
       window.open(`https://wa.me/91${normalizePhoneKey(o.phone)}?text=${encodeURIComponent(`Order ${o.id} OTP: *${ensureOrderOtp(o)}*`)}`,"_blank");
     } else if (act==="startSoloRiderWatch") {
       if(!navigator.geolocation) return; $("btn-rider-solo-start").disabled=true; $("btn-rider-solo-stop").disabled=false;
-      soloRiderWatchId=navigator.geolocation.watchPosition(p=>{ const c=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; $("rider-solo-coords").value=c; $("rider-solo-map").src=`https://maps.google.com/maps?q=${encodeURIComponent(c.replace(/\s+/g,""))}&z=16&output=embed`; const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(o){const now=Date.now();o.riderLiveGps=c;o.riderLiveGpsUpdatedAt=now;o.riderLiveGpsUpdatedAtIso=new Date(now).toISOString();save("dah_v6_orders",state.orders);pushRiderLiveGpsToFirebase(o,c,now);} });
+      soloRiderWatchId=navigator.geolocation.watchPosition(p=>{ const c=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; $("rider-solo-coords").value=c; $("rider-solo-map").src=`https://maps.google.com/maps?q=${c.replace(/\s+/g,"")}&z=16&output=embed`; const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(o){o.riderLiveGps=c;save("dah_v6_orders",state.orders);pushOrderToFirebase(o);} });
     } else if (act==="stopSoloRiderWatch") { if(soloRiderWatchId!==null) navigator.geolocation.clearWatch(soloRiderWatchId); soloRiderWatchId=null; $("btn-rider-solo-start").disabled=false; $("btn-rider-solo-stop").disabled=true; }
     else if (act==="soloRiderWA") window.open(`https://wa.me/?text=${encodeURIComponent("Live GPS: https://www.google.com/maps?q="+$("rider-solo-coords").value.replace(/\s+/g,""))}`,"_blank");
-    else if (act==="startRiderWatch") {
-      if (riderWatchId!==null) { navigator.geolocation.clearWatch(riderWatchId); riderWatchId=null; }
-      lastRiderPushAt = 0;
-      $("btn-rider-start").disabled=true; $("btn-rider-stop").disabled=false;
-      $("rider-gps-badge").textContent="Live"; $("rider-gps-badge").className="badge badge-ok";
-      const pushCoords = (c, opts = {}) => {
-        const force = Boolean(opts.force);
-        const now = Date.now();
-        $("rider-console-coords").value=c;
-        $("rider-console-map").src=`https://maps.google.com/maps?q=${encodeURIComponent(c.replace(/\s+/g,""))}&z=16&output=embed`;
-        const o=state.orders.find(x=>x.id===$("rider-order-select").value);
-        if (!force && lastRiderPushAt && (now - lastRiderPushAt) < RIDER_GPS_THROTTLE_MS) {
-          const remSec = Math.ceil((RIDER_GPS_THROTTLE_MS - (now - lastRiderPushAt)) / 1000);
-          $("rider-console-log").textContent=`Coords ${c} (throttled — next Firebase push in ${remSec}s)`;
-          return;
-        }
-        lastRiderPushAt = now;
-        const iso = new Date(now).toISOString();
-        const timeLabel = new Date(now).toLocaleTimeString("en-IN");
-        if (o) {
-          o.riderLiveGps=c;
-          o.riderLiveGpsUpdatedAt=now;
-          o.riderLiveGpsUpdatedAtIso=iso;
-          o.rider=$("rider-console-select").value||o.rider;
-          save("dah_v6_orders",state.orders);
-          pushRiderLiveGpsToFirebase(o,c,now);
-          broadcast("orders_updated");
-        }
-        $("rider-console-log").textContent=`Broadcasting ${c} at ${timeLabel} (10s throttle)`;
-      };
-      const preset = $("rider-preset-select").value;
-      if (preset) pushCoords(preset, { force:true });
-      else pushCoords($("rider-console-coords").value || "22.8046, 86.1855", { force:true });
-      if (navigator.geolocation) {
-        riderWatchId = navigator.geolocation.watchPosition(
-          p => pushCoords(`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`),
-          err => { $("rider-console-log").textContent=`GPS watch error: ${err.message || "unavailable"}`; },
-          { enableHighAccuracy:true }
-        );
-      }
-    } else if (act==="stopRiderWatch") {
-      if (riderWatchId!==null) { navigator.geolocation.clearWatch(riderWatchId); riderWatchId=null; }
-      lastRiderPushAt = 0;
-      $("btn-rider-start").disabled=false; $("btn-rider-stop").disabled=true;
-      $("rider-gps-badge").textContent="Standby"; $("rider-gps-badge").className="badge badge-warn";
-      $("rider-console-log").textContent="GPS stopped.";
-    } else if (act==="riderConsoleWA") {
-      const o=state.orders.find(x=>x.id===$("rider-order-select").value);
-      const c=$("rider-console-coords").value.replace(/\s+/g,"");
-      const ph=normalizePhoneKey(o&&o.phone);
-      const msg=`Dry at Home Live GPS (${o?o.id:"Order"}): https://www.google.com/maps?q=${c}`;
-      window.open(ph?`https://wa.me/91${ph}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,"_blank");
-    } else if (act==="riderConsoleDeliver") {
-      const o=state.orders.find(x=>x.id===$("rider-order-select").value); if(!o) return;
-      o.stage=5; o.status=STAGES[5]; o.rider=$("rider-console-select").value||o.rider;
-      save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderPOS(); showToast(`Delivered ${o.id}`);
-    }
     else if (act==="firebaseSignIn") {
       const email = ($("fb-auth-email") && $("fb-auth-email").value || "").trim();
       const pass = ($("fb-auth-password") && $("fb-auth-password").value || "");
@@ -2274,30 +1917,67 @@
     else if (act==="unlockPOS") {
       const p=$("pos-pin-input").value.trim(); if(p===state.pins.owner) state.role="owner"; else if(p===state.pins.staff) state.role="staff"; else return showToast("Galat PIN","error");
       $("pos-pin-input").value=""; if("Notification" in window && Notification.permission==="default"){Notification.requestPermission().catch(()=>{});} $("pos-gate").classList.add("hidden"); $("pos-dashboard").classList.remove("hidden"); renderPOS();
-    } else if (act==="switchToOwner") {
-      const p=await asyncPrompt("Owner PIN dalein:", "Owner Access", "Enter Owner PIN", "password");
-      if(p===null) return;
-      if(p===state.pins.owner){state.role="owner";renderPOS();showToast("Switched to Owner");}
-      else showToast("Galat Owner PIN","error");
-    } else if (act==="lockPOS") { state.role=null; $("pos-gate").classList.remove("hidden"); $("pos-dashboard").classList.add("hidden"); }
+    } else if (act==="switchToOwner") { const p=prompt("Owner PIN:"); if(p===state.pins.owner){state.role="owner";renderPOS();} }
+    else if (act==="lockPOS") { state.role=null; $("pos-gate").classList.remove("hidden"); $("pos-dashboard").classList.add("hidden"); }
     else if (act==="posSubTab") { ["orders","quotes","sync","rider","finance","settings"].forEach(k=>{ $("pos-sub-"+k).classList.toggle("hidden",k!==btn.dataset.sub); $("subbtn-"+k).classList.toggle("active",k===btn.dataset.sub); }); }
     else if (act==="filterOrders") { state.orderFilter=btn.dataset.filter; document.querySelectorAll(".filter-pill").forEach(p=>p.classList.toggle("active",p.dataset.filter===state.orderFilter)); renderPOS(); }
     else if (act==="togglePaid") { const o=state.orders[Number(btn.dataset.idx)]; o.paid=!o.paid; o.payMode=o.paid?"UPI":""; save("dah_v6_orders",state.orders); pushOrderToFirebase(o); renderPOS(); }
     else if (act==="notifyCustWA") { const o=state.orders[Number(btn.dataset.idx)]; window.open(`https://wa.me/91${normalizePhoneKey(o.phone)}?text=${encodeURIComponent(`Order ${o.id} Stage: *${STAGES[o.stage]}* | Total: ₹${o.total}`)}`,"_blank"); }
-    else if (act==="delOrder") {
-      const idx=Number(btn.dataset.idx), target=state.orders[idx];
-      const ok=await asyncConfirm(`Delete order ${target ? target.id : ""}?`, "Delete Order", true);
-      if(!ok) return;
-      const o=state.orders.splice(idx,1)[0]; save("dah_v6_orders",state.orders); if(o&&navigator.onLine) getValidFirebaseIdToken().then(t=>fetch(withAuthQuery(`${getFirebaseUrl()}/orders/${encodeURIComponent(o.id)}.json`,t),{method:"DELETE"}).catch(()=>{})); renderPOS();
-    }
+    else if (act==="delOrder") { if(!confirm("Delete?")) return; const o=state.orders.splice(Number(btn.dataset.idx),1)[0]; save("dah_v6_orders",state.orders); if(o&&navigator.onLine) getValidFirebaseIdToken().then(t=>fetch(withAuthQuery(`${getFirebaseUrl()}/orders/${encodeURIComponent(o.id)}.json`,t),{method:"DELETE"}).catch(()=>{})); renderPOS(); }
     else if (act==="addExpense") { const d=$("exp-desc").value.trim(), a=Number($("exp-amt").value); if(!d||a<=0) return; const raw=$("exp-date").value; const date=raw?raw.split("-").reverse().map(Number).join("/"):new Date().toLocaleDateString("en-IN"); state.expenses.unshift({date,desc:d,cat:$("exp-cat").value,amount:a}); save("dah_v6_expenses",state.expenses); $("exp-desc").value=""; $("exp-amt").value=""; renderPOS(); }
     else if (act==="delExp") { state.expenses.splice(Number(btn.dataset.idx),1); save("dah_v6_expenses",state.expenses); renderPOS(); }
     else if (act==="settleRiderPayout") { const rk=decodeURIComponent(btn.dataset.riderKey), amt=Number(btn.dataset.pending); state.riderSettlements[rk]=Number(state.riderSettlements[rk]||0)+amt; save("dah_v6_rider_settlements",state.riderSettlements); state.expenses.unshift({date:new Date().toLocaleDateString("en-IN"),desc:"Rider Payout — "+parseRiderParts(rk).name,cat:"Staff & Misc",amount:amt}); save("dah_v6_expenses",state.expenses); renderPOS(); }
     else if (act==="addPosQuoteEntry"||act==="addQuoteEntry") { const t=($("pos-new-quote-text").value||$("new-quote-text").value).trim(); if(!t) return; state.quotes.push({text:t,author:($("pos-new-quote-author").value||$("new-quote-author").value).trim()||"Dry at Home • Jamshedpur"}); save("dah_v7_quotes",state.quotes); pushConfigToFirebase("quotes",state.quotes); broadcast("config_updated"); $("pos-new-quote-text").value=""; $("new-quote-text").value=""; quoteIndex=state.quotes.length-1; renderQuotesWidget(); renderPOS(); }
     else if (act==="delQuoteEntry") { state.quotes.splice(Number(btn.dataset.idx),1); save("dah_v7_quotes",state.quotes); pushConfigToFirebase("quotes",state.quotes); broadcast("config_updated"); quoteIndex=0; renderQuotesWidget(); renderPOS(); }
     else if (act==="saveFirebaseUrl") { const norm=normalizeFirebaseUrl($("cfg-firebase-url").value); localStorage.setItem("dah_v6_firebase_url",norm); $("cfg-firebase-url").value=norm; startFirebaseSync(); showToast("Firebase saved!"); }
-    else if (act==="saveShopProfile") { state.shop={name:$("cfg-shop-name").value.trim()||state.shop.name,sub:$("cfg-shop-sub").value.trim()||state.shop.sub,upi:$("cfg-upi-id").value.trim()||state.shop.upi,commPct:Number($("cfg-comm-pct").value||10),commMin:Number($("cfg-comm-min").value||15)}; save("dah_v6_shop",state.shop); pushConfigToFirebase("shop",state.shop); broadcast("config_updated"); renderHeader(); initPwaManifestAndServiceWorker(); showToast("Saved & synced!"); }
-    else if (act==="saveLogoSettings") { const t=$("logo-type-select").value, em=$("logo-emoji-input").value.trim()||"👔", f=$("logo-file-input").files[0]; if(t==="image"&&f){const r=new FileReader();r.onload=()=>{state.logo={type:"image",emoji:em,dataUrl:r.result};save("dah_v6_logo",state.logo);pushConfigToFirebase("logo",state.logo);broadcast("config_updated");renderHeader();showToast("Logo synced!");};r.readAsDataURL(f);}else{state.logo={type:t,emoji:em,dataUrl:state.logo.dataUrl};save("dah_v6_logo",state.logo);pushConfigToFirebase("logo",state.logo);broadcast("config_updated");renderHeader();showToast("Logo synced!");} }
+    else if (act==="saveShopProfile") { state.shop={name:$("cfg-shop-name").value.trim()||state.shop.name,sub:$("cfg-shop-sub").value.trim()||state.shop.sub,upi:$("cfg-upi-id").value.trim()||state.shop.upi,commPct:Number($("cfg-comm-pct").value||10),commMin:Number($("cfg-comm-min").value||15)}; save("dah_v6_shop",state.shop); pushConfigToFirebase("shop",state.shop); broadcast("config_updated"); renderHeader(); showToast("Saved & synced!"); }
+    else if (act==="saveLogoSettings") {
+      const sel = $("logo-type-select");
+      const em = ($("logo-emoji-input").value || "").trim() || "👔";
+      const fileInp = $("logo-file-input");
+      const f = fileInp && fileInp.files ? fileInp.files[0] : null;
+      const t = f ? "image" : sel.value;
+      sel.value = t;
+      const commitLogo = async (logoObj) => {
+        state.logo = logoObj;
+        const okLocal = save("dah_v6_logo", state.logo);
+        if (!okLocal) {
+          showToast("Logo bahut bada hai — local storage mein save nahi hua.", "error");
+          return;
+        }
+        broadcast("config_updated");
+        renderHeader();
+        const synced = await pushConfigToFirebase("logo", state.logo);
+        if (fileInp) fileInp.value = "";
+        showToast(synced ? "Logo updated & synced!" : "Logo updated locally (check Firebase auth/rules).");
+      };
+      if (t === "image" && f) {
+        if (!/^image\/(png|jpe?g|gif|webp)$/i.test(f.type)) {
+          return showToast("Sirf PNG, JPG, GIF ya WebP image chunein.", "warn");
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxSide = 256;
+            const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            commitLogo({ type:"image", emoji:em, dataUrl:canvas.toDataURL("image/png") });
+          };
+          img.onerror = () => showToast("Image load nahi ho saki.", "error");
+          img.src = reader.result;
+        };
+        reader.onerror = () => showToast("File read error.", "error");
+        reader.readAsDataURL(f);
+      } else {
+        await commitLogo({ type:t, emoji:em, dataUrl:t==="image" ? (state.logo && state.logo.dataUrl ? state.logo.dataUrl : "") : "" });
+      }
+    }
     else if (act==="addCatalogGarment") {
       const en = ($("new-garment-en").value || "").trim();
       const hi = ($("new-garment-hi").value || "").trim() || en;
@@ -2391,7 +2071,7 @@
       setTimeout(() => document.body.classList.remove("printing-tags"), 400);
     } else if (act==="printReceipt") {
       const o=state.orders[Number(btn.dataset.idx)];
-      $("print-area").innerHTML=`<div style="text-align:center;"><strong>${escapeHtml(state.shop.name)}</strong><br>${escapeHtml(o.id)} | ${escapeHtml(o.date)}</div><hr>${escapeHtml(o.name)} (${escapeHtml(o.phone)})<br>${(o.items||[]).map(i=>`${escapeHtml(i.name)}×${Number(i.qty||1)}=₹${Number(i.price||0)*Number(i.qty||1)}`).join("<br>")}<hr><strong>TOTAL: ₹${Number(o.total||0)}</strong>`;
+      $("print-area").innerHTML=`<div style="text-align:center;"><strong>${state.shop.name}</strong><br>${o.id} | ${o.date}</div><hr>${o.name} (${o.phone})<br>${(o.items||[]).map(i=>`${i.name}×${i.qty}=₹${i.price*i.qty}`).join("<br>")}<hr><strong>TOTAL: ₹${o.total}</strong>`;
       window.print();
     } else if (act==="dismissNewOrderAlert") { $("pos-new-order-banner").classList.add("hidden"); }
     else if (act==="dismissDeliveredAlert") { const b = $("pos-delivered-banner"); const id = String((b && b.dataset.orderId) || ""); if (id) { dismissedDeliveredIds.add(id); knownDeliveredIds.add(id); deliveredAlertShowCounts[id] = MAX_DELIVERED_ALERT_SHOWS; save("dah_v9_del_alert_dismissed", [...dismissedDeliveredIds]); save("dah_v9_known_delivered_ids", [...knownDeliveredIds]); save("dah_v9_del_alert_counts", deliveredAlertShowCounts); } hideDeliveredBanner(); }
@@ -2406,56 +2086,31 @@
   });
   document.addEventListener("change", e => {
     const el=e.target;
+    if (el.id==="logo-file-input" && el.files && el.files[0]) {
+      $("logo-type-select").value = "image";
+      const previewReader = new FileReader();
+      previewReader.onload = () => {
+        const wrap = $("brand-logo-wrap");
+        if (wrap && typeof previewReader.result === "string" && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(previewReader.result)) {
+          const img = document.createElement("img");
+          img.src = previewReader.result;
+          img.alt = "Logo Preview";
+          wrap.replaceChildren(img);
+        }
+      };
+      previewReader.readAsDataURL(el.files[0]);
+    }
     if (el.id==="service-speed"||el.id==="gst-mode") renderBasket();
     if (el.id==="rider-solo-order") renderRiderDuty();
     if (el.id==="rider-solo-preset"&&el.value) $("rider-solo-coords").value=el.value;
-    if (el.id==="rider-preset-select"&&el.value) {
-      $("rider-console-coords").value=el.value;
-      $("rider-console-map").src=`https://maps.google.com/maps?q=${encodeURIComponent(el.value.replace(/\s+/g,""))}&z=16&output=embed`;
-    }
+    if (el.id==="rider-preset-select"&&el.value) $("rider-console-coords").value=el.value;
     if (el.dataset.change==="stage") { const o=state.orders[Number(el.dataset.idx)]; o.stage=Number(el.value); o.status=STAGES[o.stage]; if(o.stage>=5 && !dismissedDeliveredIds.has(String(o.id))){knownDeliveredIds.add(String(o.id));save("dah_v9_known_delivered_ids",[...knownDeliveredIds]);showPosDeliveredAlert(o);} save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderPOS(); }
     if (el.dataset.change==="rider") { const o=state.orders[Number(el.dataset.idx)]; o.rider=el.value; save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); }
-    if (el.id==="restore-json-file"&&el.files[0]) {
-      const r=new FileReader();
-      r.onload=()=>{
-        try{
-          const data=JSON.parse(r.result);
-          if(!data||typeof data!=="object") return showToast("Invalid JSON","error");
-          const preservedRole=state.role, preservedRider=state.loggedRider, preservedBasket=state.basket, preservedLastSync=state.lastOrderForSync;
-          if(data.shop && typeof data.shop==="object") state.shop={...state.shop,...data.shop};
-          if(Array.isArray(data.garments) && data.garments.length) state.garments=data.garments;
-          if(Array.isArray(data.quotes) && data.quotes.length) state.quotes=data.quotes;
-          if(data.logo && typeof data.logo==="object") state.logo={...state.logo,...data.logo};
-          if(data.pins && typeof data.pins==="object") state.pins={...state.pins,...data.pins};
-          if(Array.isArray(data.riders)) state.riders=data.riders;
-          if(Array.isArray(data.orders)) state.orders=data.orders;
-          if(Array.isArray(data.expenses)) state.expenses=data.expenses;
-          if(data.riderSettlements && typeof data.riderSettlements==="object") state.riderSettlements=data.riderSettlements;
-          if(Number.isFinite(Number(data.orderSeq))) state.orderSeq=Number(data.orderSeq);
-          state.role=preservedRole; state.loggedRider=preservedRider; state.basket=preservedBasket; state.lastOrderForSync=preservedLastSync;
-          save("dah_v6_shop",state.shop); save("dah_v7_garments",state.garments); save("dah_v7_quotes",state.quotes);
-          save("dah_v6_logo",state.logo); save("dah_v6_pins",state.pins); save("dah_v6_riders",state.riders);
-          save("dah_v6_orders",state.orders); save("dah_v6_expenses",state.expenses); save("dah_v6_rider_settlements",state.riderSettlements);
-          save("dah_v6_order_seq",state.orderSeq);
-          renderHeader();renderQuotesWidget();renderCatalog();renderBasket();
-          if(state.role)renderPOS();
-          if(state.loggedRider)renderRiderDuty();
-          showToast("Restored!");
-        }catch{showToast("Invalid JSON","error");}
-      };
-      r.readAsText(el.files[0]);
-      el.value="";
-    }
+    if (el.id==="restore-json-file"&&el.files[0]) { const r=new FileReader(); r.onload=()=>{try{Object.assign(state,JSON.parse(r.result));save("dah_v6_orders",state.orders);renderHeader();renderQuotesWidget();renderCatalog();renderBasket();renderPOS();showToast("Restored!");}catch{showToast("Invalid JSON","error");}}; r.readAsText(el.files[0]); }
   });
 
-  async function revealPOS(skip=false) {
-    if (!skip) {
-      const p=await asyncPrompt("Staff/Owner PIN dalein:", "POS Access", "Enter PIN", "password");
-      if(p===null)return;
-      if(p===state.pins.owner)state.role="owner";
-      else if(p===state.pins.staff)state.role="staff";
-      else return showToast("Galat PIN","error");
-    }
+  function revealPOS(skip=false) {
+    if (!skip) { const p=prompt("Staff/Owner PIN:"); if(p===null)return; if(p===state.pins.owner)state.role="owner"; else if(p===state.pins.staff)state.role="staff"; else return showToast("Galat PIN","error"); }
     $("nav-pos").classList.remove("hidden");
     const unlocked = Boolean(state.role);
     $("pos-gate").classList.toggle("hidden", unlocked);
@@ -2493,10 +2148,9 @@
   if (syncChannel) syncChannel.onmessage=(ev)=>{ const type=ev&&ev.data&&ev.data.type; if(type==="config_updated"){ state.shop=load("dah_v6_shop",state.shop); state.garments=load("dah_v7_garments",state.garments); state.quotes=load("dah_v7_quotes",state.quotes); state.logo=load("dah_v6_logo",state.logo); state.riders=load("dah_v6_riders",state.riders); state.pins=load("dah_v6_pins",state.pins); renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); } state.orders=load("dah_v6_orders",state.orders); scanOrdersForAlerts(state.orders); if(state.role)renderPOS(); if(state.loggedRider)renderRiderDuty(); if(unlockedHistoryPhoneKey)renderMyOrderHistory(unlockedHistoryPhoneKey,false); };
   window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("btn-install-app").classList.remove("hidden");});
   const updNet=()=>{ $("net-status").classList.toggle("offline",!navigator.onLine); $("net-status-text").textContent=navigator.onLine?"Online":"Offline Mode"; };
-  updNet(); window.addEventListener("online",()=>{updNet();startFirebaseSync();}); window.addEventListener("offline",()=>{updNet();closeEventStreams();});
+  updNet(); window.addEventListener("online",()=>{updNet();startFirebaseSync();}); window.addEventListener("offline",updNet);
 
   localStorage.setItem("dah_v6_firebase_url", getFirebaseUrl());
-  initPwaManifestAndServiceWorker();
   syncFirebaseAuthUI();
   scheduleFirebaseTokenRefresh();
   renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); renderRepeatedCustomer(); scanOrdersForAlerts(state.orders); startFirebaseSync();
