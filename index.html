@@ -251,12 +251,12 @@
       </div>
       <div style="flex:1;min-width:220px;">
         <div style="font-size:0.86rem;margin-bottom:4px;">
-          <strong>Active Order:</strong> <span id="qr-order-summary">Basket / Latest Order</span>
+          <strong>Customer Direct Entry:</strong> <span id="qr-order-summary">Dry at Home • Jamshedpur</span>
         </div>
         <div style="font-size:0.78rem;color:var(--muted);">
-          Camera se scan karne par yeh link browser mein khulega aur order ko POS transfer queue / Firebase intake mein bhej dega.
+          Scan karte hi direct customer service open hogi — koi lamba URL ya code screen par nahi dikhega.
         </div>
-        <div class="qr-url-box" id="qr-scan-url">Generate or confirm an order to create scan URL.</div>
+        <div class="qr-url-box hidden" id="qr-scan-url"></div>
         <div class="row">
           <button type="button" class="btn-primary btn-sm" data-action="refreshOrderQR">🔄 Generate QR from Basket/Order</button>
           <a id="qr-open-link" href="#" target="_blank" class="btn-success btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">🌐 Open Scan Link</a>
@@ -530,19 +530,19 @@
     } catch { return null; }
   }
 
+  function getHostedBaseUrl() {
+    const savedBase = (load("dah_public_base_url", "") || "").trim().replace(/\/+$/, "");
+    if (/^https?:\/\//i.test(savedBase)) return savedBase;
+    if (/^https?:\/\//i.test(location.origin) && !location.origin.includes("null")) {
+      return `${location.origin}${location.pathname}`;
+    }
+    return "";
+  }
+
   function buildBrowserScanUrl(ord) {
-    const base = `${location.origin}${location.pathname}`;
-    const payload = encodeOrderSync({
-      id: ord.id, orderId: ord.id, date: ord.date,
-      name: ord.name, customer: ord.name, phone: ord.phone,
-      locality: ord.locality, slot: ord.slot, gps: ord.gps || "",
-      address: ord.address || "", notes: ord.notes || "",
-      garmentNotes: ord.garmentNotes || {}, express: Boolean(ord.express),
-      paid: false, items: ord.items || [], total: Number(ord.total || 0),
-      otp: ord.otp || "", stage: 0, status: STAGES[0], createdAt: ord.createdAt || Date.now(),
-      transferTarget: "POS"
-    });
-    return `${base}?dah_qr=${encodeURIComponent(payload)}`;
+    const base = getHostedBaseUrl();
+    if (!base) return "https://sanjeev123jsr.github.io/Dry.athome/";
+    return base.endsWith("/") ? base : `${base}/`;
   }
 
   function drawFallbackQrCanvas(text) {
@@ -596,8 +596,9 @@
     };
     const scanUrl = buildBrowserScanUrl(targetOrd);
     state.lastScanUrl = scanUrl;
-    $("qr-order-summary").textContent = `${targetOrd.id} • ${targetOrd.name} • ₹${Number(targetOrd.total || 0)}`;
-    $("qr-scan-url").textContent = scanUrl;
+    $("qr-order-summary").textContent = targetOrd && targetOrd.id && !String(targetOrd.id).startsWith("PREVIEW")
+      ? `Order ${targetOrd.id} Confirmed • POS Synced`
+      : "Dry at Home • Direct Customer Service";
     $("qr-open-link").href = scanUrl;
 
     drawFallbackQrCanvas(scanUrl);
@@ -607,6 +608,7 @@
     img.onload = () => { img.classList.remove("hidden"); canvas.classList.add("hidden"); };
     img.onerror = () => { img.classList.add("hidden"); canvas.classList.remove("hidden"); };
     img.src = qrApiUrl;
+    $("qr-transfer-status").textContent = "Direct Ready";
     if (logMsg) $("qr-transfer-log").textContent = logMsg;
   }
 
@@ -652,7 +654,17 @@
       showToast("QR payload read nahi ho paya.", "warn");
       return;
     }
-    const ord = { ...decoded, orderId: decoded.id, stage: 0, status: STAGES[0], rider: "Unassigned" };
+    const normalized = decoded.id ? decoded : {
+      id: decoded.i,
+      name: decoded.n || "Customer",
+      phone: decoded.p || "",
+      locality: decoded.l || "",
+      slot: decoded.s || "",
+      total: Number(decoded.t || 0),
+      otp: decoded.o || "",
+      items: Array.isArray(decoded.k) ? decoded.k.map(x => ({ name: x[0], qty: x[1], price: x[2] })) : []
+    };
+    const ord = { ...normalized, orderId: normalized.id, stage: 0, status: STAGES[0], rider: "Unassigned" };
     state.lastOrderForSync = ord;
     await transferOrderToPOS(ord);
     $("track-input").value = ord.id;
