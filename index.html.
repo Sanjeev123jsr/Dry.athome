@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f766e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link id="pwa-manifest" rel="manifest">
+<title>Dry at Home — Customer & QR Order Transfer (Jamshedpur)</title>
+<style>
+  :root {
+    --primary: #059669;
+    --primary-dark: #064e3b;
+    --primary-soft: #d1fae5;
+    --accent: #ea580c;
+    --bg: radial-gradient(circle at top left, #fff7ed 0%, #f1f5f9 48%, #ecfdf5 100%);
+    --card: rgba(255, 255, 255, 0.96);
+    --card-subtle: #fffbf5;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #e11d48;
+    --success: #059669;
+    --warn: #d97706;
+    --radius: 18px;
+    --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+  html, body {
+    background: var(--bg);
+    background-attachment: fixed;
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+    max-width: 100%;
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  header {
+    background: linear-gradient(120deg, #064e3b 0%, #059669 52%, #ea580c 115%);
+    color: #fff;
+    padding: 15px 22px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 8px 24px rgba(6, 78, 59, 0.24);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    width: 100%;
+    max-width: 100vw;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 260px; }
+  .brand > div:last-child { min-width: 0; flex: 1; }
+  #brand-logo-wrap {
+    width: 46px; height: 46px; border-radius: 13px;
+    background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.28);
+    display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-size: 1.55rem;
+  }
+  #brand-logo-wrap svg, #brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+  .brand h1 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
+  .brand p { font-size: 0.78rem; opacity: 0.94; margin-top: 2px; overflow-wrap: anywhere; }
+
+  .net-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+    font-size: 0.7rem; font-weight: 700; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  .net-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
+  .net-pill.offline .net-dot { background: #fbbf24; }
+
+  .nav-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-width: 0; }
+  button {
+    cursor: pointer; border: none; border-radius: 9px; padding: 8px 14px; font-weight: 600; font-size: 0.85rem;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+    max-width: 100%;
+  }
+  button:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 7px; }
+
+  .container { max-width: 1280px; width: 100%; margin: 18px auto 32px; padding: 0 14px; min-width: 0; }
+  .grid-2 { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; width: 100%; min-width: 0; }
+  .grid-2 > div { min-width: 0; max-width: 100%; }
+  @media (max-width: 920px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+
+  .card {
+    background: var(--card); border-radius: var(--radius); padding: 16px;
+    border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 16px;
+    width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden;
+  }
+  .card h2, .card h3, .card h4 { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
+  .card h2 { font-size: 1.05rem; }
+  .card h3 { font-size: 0.98rem; }
+
+  .garment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; width: 100%; min-width: 0; }
+  .g-card {
+    background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 10px; text-align: center; user-select: none; min-width: 0;
+  }
+  .g-card.has-qty { border-color: var(--primary); background: linear-gradient(160deg, #f0fdfa 0%, #ffffff 100%); }
+  .g-icon {
+    width: 46px; height: 46px; margin: 0 auto 8px; border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary-soft), #e0f2fe); display: flex; align-items: center; justify-content: center; font-size: 1.45rem;
+  }
+  .g-name { font-weight: 700; font-size: 0.83rem; margin-bottom: 3px; min-height: 2.3em; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
+  .g-price { color: var(--primary-dark); font-weight: 800; font-size: 0.92rem; margin-bottom: 8px; }
+  .qty-bar { display: flex; justify-content: center; align-items: center; gap: 9px; }
+  .qty-btn { width: 27px; height: 27px; padding: 0; border-radius: 7px; background: var(--primary); color: #fff; font-weight: 700; }
+
+  input, select, textarea {
+    width: 100%; max-width: 100%; min-width: 0; padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px;
+    font-size: 0.86rem; margin-bottom: 8px; background: #fff; color: var(--text);
+  }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%; min-width: 0; }
+  .row > * { flex: 1 1 140px; min-width: 0; max-width: 100%; }
+
+  .summary-line { display: flex; justify-content: space-between; gap: 8px; font-size: 0.88rem; padding: 4px 0; min-width: 0; }
+  .summary-total { font-size: 1.1rem; font-weight: 800; color: var(--primary-dark); border-top: 2px dashed var(--border); padding-top: 8px; margin-top: 6px; }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: #e0f2fe; color: #0369a1; max-width: 100%; }
+  .badge-ok { background: #dcfce7; color: #15803d; }
+  .badge-warn { background: #fef3c7; color: #b45309; }
+  .badge-danger { background: #fee2e2; color: #b91c1c; }
+  .hidden { display: none !important; }
+
+  .stage-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0 2px; }
+  @media (max-width: 640px) { .stage-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .stage-step { padding: 7px 4px; text-align: center; border-radius: 8px; font-size: 0.72rem; font-weight: 700; background: #e2e8f0; color: #475569; overflow-wrap: anywhere; }
+  .stage-step.done { background: var(--primary); color: #fff; }
+
+  .map-wrapper { position: relative; width: 100%; max-width: 100%; height: 270px; border-radius: 12px; overflow: hidden; border: 2px solid var(--primary); background: #e2e8f0; margin-top: 10px; }
+  .map-wrapper iframe { width: 100%; max-width: 100%; height: 100%; border: 0; display: block; }
+  .pulse-dot { display: inline-block; width: 9px; height: 9px; background: #22c55e; border-radius: 50%; margin-right: 5px; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
+
+  .toast-wrap { position: fixed; bottom: 18px; right: 14px; left: 14px; z-index: 120; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+  .toast { background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; border-left: 4px solid var(--primary); max-width: 340px; pointer-events: auto; }
+  .toast.warn { border-left-color: var(--warn); }
+  .toast.error { border-left-color: var(--danger); }
+
+  .quote-strip {
+    background: linear-gradient(120deg, #fff7ed 0%, #ecfdf5 100%); border: 1px solid #fed7aa; border-left: 5px solid var(--accent);
+    border-radius: 16px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; max-width: 100%; min-width: 0;
+  }
+  .quote-text-box { flex: 1 1 220px; min-width: 0; }
+  .quote-text { font-size: 0.86rem; font-weight: 700; color: var(--text); font-style: italic; overflow-wrap: anywhere; }
+  .quote-author { font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+  .quote-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+  .fk-promo-strip {
+    background: linear-gradient(90deg, #eff6ff 0%, #f0fdfa 100%); border: 1px solid #bfdbfe; border-radius: 12px;
+    padding: 9px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.82rem; max-width: 100%; min-width: 0;
+  }
+  .fk-cat-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; max-width: 100%; -webkit-overflow-scrolling: touch; }
+  .fk-cat-chip { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+  .fk-cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .qr-transfer-card {
+    background: linear-gradient(135deg, #f0fdfa 0%, #fff7ed 100%);
+    border: 1.5px solid var(--primary);
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .qr-box-layout { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .qr-frame {
+    width: 192px; height: 192px; border-radius: 14px; background: #fff; border: 1px solid var(--border);
+    padding: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .qr-frame img, .qr-frame canvas { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+  .qr-url-box {
+    width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem;
+    background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; color: #0f172a;
+    word-break: break-all; margin: 8px 0;
+  }
+
+  .fk-bottom-nav {
+    display: none; position: fixed; bottom: 0; left: 0; right: 0; width: 100%; max-width: 100vw; background: #fff; border-top: 1px solid var(--border);
+    z-index: 60; padding: 6px 6px; justify-content: space-around; align-items: center;
+  }
+  .fk-bnav-btn { background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px; font-size: 0.68rem; font-weight: 700; border-radius: 8px; position: relative; min-width: 0; }
+  .fk-bnav-btn.active { color: var(--primary-dark); background: #f0fdfa; }
+  .fk-bnav-badge { position: absolute; top: 0; right: 2px; background: var(--danger); color: #fff; font-size: 0.62rem; min-width: 16px; height: 16px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+  @media (max-width: 780px) {
+    body { padding-bottom: 78px; }
+    header { padding: 12px 14px; }
+    .brand { flex: 1 1 100%; }
+    .nav-controls { width: 100%; }
+    .row > * { flex: 1 1 100%; }
+    .fk-bottom-nav { display: flex; }
+    .toast-wrap { bottom: 78px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div id="brand-logo-wrap"></div>
+    <div>
+      <h1>
+        <span id="header-shop-name">Dry at Home</span>
+        <span id="net-status" class="net-pill"><span class="net-dot"></span><span id="net-status-text">Offline Ready</span></span>
+      </h1>
+      <p id="header-shop-sub">Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207</p>
+    </div>
+  </div>
+  <div class="nav-controls">
+    <button class="btn-outline btn-sm hidden" id="btn-install-app" data-action="installPWA">📲 Install App</button>
+    <button class="btn-outline btn-sm" data-action="focusQR">📷 Order QR</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="quote-strip">
+    <div class="quote-text-box">
+      <div class="quote-text" id="active-quote-text">“Jamshedpur walo, thand bht badh gayi hai! Aap rajai ke andar raho, kapde hum wash karke le aayenge!”</div>
+      <div class="quote-author" id="active-quote-author">— Dry at Home • Jamshedpur</div>
+    </div>
+    <div class="quote-actions">
+      <button type="button" class="btn-outline btn-sm" data-action="prevQuote">‹</button>
+      <button type="button" class="btn-outline btn-sm" data-action="nextQuote">›</button>
+      <button type="button" class="btn-outline btn-sm" data-action="copyQuote">📋 Copy</button>
+    </div>
+  </div>
+
+  <div class="fk-promo-strip">
+    <div><strong>⚡ Express 24-Hr & Free Doorstep Pickup (Min. Order ₹299)</strong> in Kadma, Bistupur, Sakchi, Sonari & across Jamshedpur</div>
+    <span class="badge badge-ok">Code: FIRST20 (20% OFF)</span>
+  </div>
+
+  <!-- QR ORDER TRANSFER CARD (Opens in browser on scan & transfers order to POS) -->
+  <div class="card qr-transfer-card" id="qr-transfer-section">
+    <h2>
+      <span>📲 Scan QR to Open in Browser & Transfer Order to POS</span>
+      <span class="badge badge-ok" id="qr-transfer-status">Ready</span>
+    </h2>
+    <div class="qr-box-layout">
+      <div class="qr-frame">
+        <img id="order-qr-img" alt="Order Transfer QR Code" class="hidden">
+        <canvas id="order-qr-canvas" width="176" height="176"></canvas>
+      </div>
+      <div style="flex:1;min-width:220px;">
+        <div style="font-size:0.86rem;margin-bottom:4px;">
+          <strong>Active Order:</strong> <span id="qr-order-summary">Basket / Latest Order</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);">
+          Camera se scan karne par yeh link browser mein khulega aur order ko POS transfer queue / Firebase intake mein bhej dega.
+        </div>
+        <div class="qr-url-box" id="qr-scan-url">Generate or confirm an order to create scan URL.</div>
+        <div class="row">
+          <button type="button" class="btn-primary btn-sm" data-action="refreshOrderQR">🔄 Generate QR from Basket/Order</button>
+          <a id="qr-open-link" href="#" target="_blank" class="btn-success btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">🌐 Open Scan Link</a>
+          <button type="button" class="btn-outline btn-sm" data-action="copyScanLink">📋 Copy Scan Link</button>
+          <button type="button" class="btn-accent btn-sm" data-action="copyLastSync">⚡ Copy DAH_SYNC</button>
+        </div>
+        <div id="qr-transfer-log" style="margin-top:8px;font-size:0.78rem;color:var(--primary-dark);font-weight:600;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Order Tracking -->
+  <div class="card" id="track-card">
+    <h2>
+      <span>📡 Live Order Tracking</span>
+      <span class="badge badge-ok">● LIVE + OFFLINE</span>
+    </h2>
+    <div class="row">
+      <input type="text" id="track-input" placeholder="Enter Order ID (e.g. DAH-1001) or Mobile Number" style="margin:0;">
+      <button class="btn-primary" data-action="trackOrder" style="flex:0.35;">Track Order</button>
+    </div>
+    <div id="track-output"></div>
+
+    <div id="customer-upi-qr-box" class="hidden" style="margin-top:12px;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:12px;">
+      <div class="summary-line" style="margin-bottom:6px;">
+        <strong>📱 Instant UPI Scan & Pay</strong>
+        <span class="badge badge-ok" id="upi-qr-id-badge">UPI</span>
+      </div>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+        <img id="upi-qr-img" alt="UPI QR Code" style="width:138px;height:138px;border-radius:10px;border:1px solid var(--border);background:#fff;padding:4px;">
+        <div style="flex:1;min-width:190px;font-size:0.82rem;">
+          <div><strong>Payee:</strong> <span id="upi-qr-payee">Dry at Home</span></div>
+          <div><strong>UPI ID:</strong> <code id="upi-qr-vpa">9097037207@upi</code></div>
+          <div><strong>Amount:</strong> <strong id="upi-qr-amt" style="color:var(--primary-dark);">₹0</strong></div>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+            <a id="upi-qr-intent-link" href="#" class="btn-primary btn-sm" style="text-decoration:none;">💳 Open UPI App</a>
+            <button type="button" class="btn-outline btn-sm" data-action="copyUpiId">📋 Copy UPI ID</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="customer-history-box" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
+      <div class="summary-line" style="margin-bottom:8px;">
+        <strong>📜 My Order History</strong>
+        <span class="badge" id="history-count-badge">0 Orders</span>
+      </div>
+      <div class="row" style="margin-bottom:6px;">
+        <input type="tel" id="history-phone-input" maxlength="14" placeholder="Apna 10-digit Mobile Number dalein" style="margin:0;">
+        <button type="button" class="btn-outline" data-action="loadMyOrderHistory" style="flex:0.45;">🔍 View My Orders</button>
+        <button type="button" class="btn-outline btn-sm" data-action="hideMyOrderHistory" style="flex:0.25;">Hide</button>
+      </div>
+      <div id="history-otp-gate" class="hidden" style="margin-bottom:8px;padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;">
+        <div style="font-size:0.78rem;font-weight:700;color:#92400e;margin-bottom:6px;">
+          🔒 Privacy Check: Latest order ka 4-digit OTP dalein (ya <button type="button" class="btn-outline btn-sm" data-action="sendHistoryOtpWA" style="padding:2px 7px;">📲 WhatsApp OTP</button>)
+        </div>
+        <div class="row" style="margin:0;">
+          <input type="tel" id="history-otp-input" maxlength="6" placeholder="4-digit OTP" style="margin:0;">
+          <button type="button" class="btn-primary btn-sm" data-action="verifyHistoryOtp" style="flex:0.45;">Unlock History</button>
+        </div>
+      </div>
+      <div id="history-orders-list"></div>
+    </div>
+
+    <div id="customer-map-box" class="hidden" style="margin-top:12px;">
+      <div class="summary-line">
+        <strong>🗺️ Live Location Map (Jamshedpur)</strong>
+        <span class="badge badge-ok"><span class="pulse-dot"></span>Live</span>
+      </div>
+      <div class="map-wrapper">
+        <iframe id="customer-live-map" src="https://maps.google.com/maps?q=22.8046,86.1855&z=15&output=embed" loading="lazy"></iframe>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px;font-size:0.8rem;">
+        <span id="customer-map-caption" style="color:var(--muted);">Coords: 22.8046, 86.1855</span>
+        <a id="customer-ext-map" href="https://www.google.com/maps?q=22.8046,86.1855" target="_blank" class="btn-outline btn-sm" style="text-decoration:none;">Open Google Maps ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div>
+      <div class="card">
+        <h2>
+          <span>👔 Garment Dry Clean Catalog</span>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+            <input type="search" id="catalog-search" placeholder="Search garment..." style="margin:0;padding:5px 9px;width:155px;max-width:100%;font-size:0.8rem;">
+            <button class="btn-outline btn-sm" data-action="toggleLang">हिंदी / Hinglish</button>
+          </div>
+        </h2>
+        <div class="fk-cat-chips" id="fk-cat-chips">
+          <button class="fk-cat-chip active" data-action="fkCat" data-cat="all">All</button>
+          <button class="fk-cat-chip" data-action="fkCat" data-cat="daily">Daily & Formal</button>
+          <button class="fk-cat-chip" data-action="fkCat" data-cat="ethnic">Ethnic & Bridal</button>
+          <button class="fk-cat-chip" data-action="fkCat" data-cat="winter">Winter & Home</button>
+          <button class="fk-cat-chip" data-action="fkCat" data-cat="extras">Footwear & Bags</button>
+        </div>
+        <div class="garment-grid" id="garment-grid"></div>
+      </div>
+
+      <div class="card">
+        <h3>➕ Add Custom / Unlisted Garment</h3>
+        <div class="row">
+          <input type="text" id="custom-name" placeholder="Garment Name (e.g. Bridal Saree)" style="margin:0;">
+          <input type="number" id="custom-price" placeholder="Price (₹)" min="1" style="margin:0;">
+          <button class="btn-accent" data-action="addCustom" style="flex:0.35;">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card" id="basket-card">
+        <h2>
+          <span>🧺 Pickup Basket</span>
+          <button class="btn-outline btn-sm" data-action="clearBasket">Clear</button>
+        </h2>
+        <div id="basket-list"><p style="color:var(--muted);font-size:0.86rem;">Tap garments from catalog to add.</p></div>
+        <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">
+        <div class="row" style="margin-bottom:4px;">
+          <div>
+            <label style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:4px;">Service Speed</label>
+            <select id="service-speed" style="margin:0;">
+              <option value="standard">Standard (48–72 Hrs • ₹0)</option>
+              <option value="express">Express 24-Hr (+25%)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:4px;">GST (5%)</label>
+            <select id="gst-mode" style="margin:0;">
+              <option value="none">No GST (₹0)</option>
+              <option value="gst5">Include 5% GST (2.5% CGST + 2.5% SGST)</option>
+            </select>
+          </div>
+        </div>
+        <label style="font-size:0.8rem;font-weight:700;display:block;margin-top:4px;margin-bottom:4px;">Promo Code</label>
+        <div class="row">
+          <input type="text" id="promo-code" value="FIRST20" placeholder="Enter Promo Code" style="margin:0;">
+          <button class="btn-outline" data-action="applyPromo" style="flex:0.35;">Apply</button>
+        </div>
+        <div id="bill-box" style="margin-top:8px;"></div>
+
+        <h4 style="margin-top:14px;">📍 Jamshedpur Doorstep Pickup Details</h4>
+        <input type="tel" id="cust-phone" placeholder="Mobile Number (10 digits) *">
+        <div id="repeat-cust-wrap" class="hidden" style="margin-bottom:8px;padding:8px 10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="same-no-autofill-label" style="font-size:0.78rem;font-weight:700;color:#115e59;">✅ Same Mobile Number Found</span>
+            <button type="button" class="btn-primary btn-sm" data-action="applySamePhoneMatch">⚡ Auto-Fill Customer</button>
+          </div>
+        </div>
+        <input type="text" id="cust-name" placeholder="Customer Name *">
+        <div class="row">
+          <select id="cust-locality" style="margin:0;">
+            <option value="Kadma">Kadma</option><option value="Shastrinagar">Shastrinagar</option>
+            <option value="Bistupur">Bistupur</option><option value="Sonari">Sonari</option>
+            <option value="Sakchi">Sakchi</option><option value="Bagbera">Bagbera</option>
+            <option value="Telco / Golmuri">Telco / Golmuri</option><option value="Mango">Mango</option>
+            <option value="Adityapur">Adityapur</option>
+          </select>
+          <select id="cust-slot" style="margin:0;">
+            <option value="Morning (9 AM - 12 PM)">Morning (9 AM – 12 PM)</option>
+            <option value="Afternoon (12 PM - 4 PM)">Afternoon (12 PM – 4 PM)</option>
+            <option value="Evening (4 PM - 8 PM)">Evening (4 PM – 8 PM)</option>
+          </select>
+        </div>
+        <div class="row" style="margin-top:8px;">
+          <input type="text" id="cust-gps" placeholder="GPS Pin Location" readonly style="margin:0;">
+          <button class="btn-outline" data-action="pinGPS" style="flex:0.55;">📍 Pin My GPS</button>
+        </div>
+        <input type="text" id="cust-address" placeholder="House / Flat / Landmark Address" style="margin-top:8px;">
+        <input type="text" id="cust-notes" placeholder="Fabric / Stain Notes (e.g. Oil stain on collar, delicate zari)">
+        <div id="garment-defect-box" class="hidden" style="margin-top:6px;margin-bottom:6px;padding:9px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;">
+          <div style="font-size:0.78rem;font-weight:700;color:#92400e;margin-bottom:6px;">🏷️ Per-Garment Stain / Tear / Special Note</div>
+          <div id="garment-defect-rows"></div>
+        </div>
+        <div class="row" style="margin-top:6px;">
+          <button class="btn-primary" data-action="confirmPickup">✅ Confirm & Generate QR</button>
+          <button class="btn-success" data-action="bookWhatsApp">💬 Book via WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="fk-bottom-nav">
+  <button class="fk-bnav-btn active" data-action="fkJumpTop"><span>🏠</span><span>Home</span></button>
+  <button class="fk-bnav-btn" data-action="fkJumpBasket"><span>🧺</span><span>Basket</span><span class="fk-bnav-badge hidden" id="bnav-basket-count">0</span></button>
+  <button class="fk-bnav-btn" data-action="focusQR"><span>📲</span><span>QR</span></button>
+  <button class="fk-bnav-btn" data-action="fkJumpTrack"><span>📡</span><span>Track</span></button>
+</nav>
+
+<div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+<footer style="text-align:center;padding:12px 16px 24px;font-size:0.75rem;color:var(--muted);">
+  Dry at Home • Jamshedpur (QR Order Transfer Enabled)
+</footer>
+
+<script>
+(() => {
+  const DEFAULT_SVG = `<svg viewBox="0 0 64 64" fill="none"><path d="M32 10C32 10 27 12 27 16C27 18.5 29.5 20 32 20" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M16 27L32 19L48 27" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 27L13 35L19 38L22 33V50H42V33L45 38L51 35L46 27" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 31C32 31 26 38 26 42C26 45.3 28.7 48 32 48C35.3 48 38 45.3 38 42C38 38 32 31 32 31Z" fill="#38bdf8"/></svg>`;
+  const DEFAULT_GARMENTS = [
+    { id:1, en:"Shirt / T-Shirt", hi:"शर्ट / टी-शर्ट", price:60, icon:"👕" }, { id:2, en:"Trousers / Jeans", hi:"पैंट / जींस", price:70, icon:"👖" },
+    { id:3, en:"2-Piece Suit", hi:"2-पीस सूट", price:240, icon:"🤵" }, { id:4, en:"3-Piece Suit", hi:"3-पीस सूट", price:300, icon:"🕴️" },
+    { id:5, en:"Blazer / Coat", hi:"ब्लेज़र / कोट", price:180, icon:"🧥" }, { id:6, en:"Silk Saree", hi:"सिल्क साड़ी", price:160, icon:"🥻" },
+    { id:7, en:"Cotton / Fancy Saree", hi:"कॉटन / फैंसी साड़ी", price:120, icon:"👘" }, { id:8, en:"Lehenga (Heavy)", hi:"भारी लहंगा", price:350, icon:"👗" },
+    { id:9, en:"Kurta Pajama Set", hi:"कुर्ता पजामा सेट", price:130, icon:"🕌" }, { id:10, en:"Salwar Kameez", hi:"सलवार कमीज़", price:120, icon:"👚" },
+    { id:11, en:"Sherwani", hi:"शेरवानी", price:280, icon:"👑" }, { id:12, en:"Winter Jacket", hi:"विंटर जैकेट", price:190, icon:"🧤" },
+    { id:13, en:"Sweater / Cardigan", hi:"स्वेटर / कार्डिगन", price:110, icon:"🧶" }, { id:14, en:"Shawl / Stole", hi:"शॉल / स्टोल", price:100, icon:"🧣" },
+    { id:15, en:"Single Blanket", hi:"सिंगल कंबल", price:200, icon:"🛏️" }, { id:16, en:"Double Blanket", hi:"डबल कंबल", price:300, icon:"🛌" },
+    { id:17, en:"Quilt / Razai", hi:"रजाई", price:320, icon:"🛋️" }, { id:18, en:"Bedsheet Set", hi:"बेडशीट सेट", price:120, icon:"🪟" },
+    { id:19, en:"Curtain (Per Panel)", hi:"पर्दा (प्रति पैनल)", price:110, icon:"🚪" }, { id:20, en:"Sofa Cover (Per Seat)", hi:"सोफा कवर", price:90, icon:"🪑" },
+    { id:21, en:"Shoes / Sneakers", hi:"जूते / स्नीकर्स", price:150, icon:"👟" }, { id:22, en:"Handbag / Backpack", hi:"हैंडबैग / बैग", price:140, icon:"🎒" },
+    { id:23, en:"Soft Toy (Medium)", hi:"सॉफ्ट टॉय", price:120, icon:"🧸" }, { id:24, en:"Tie / Scarf", hi:"टाई / स्कार्फ", price:40, icon:"👔" }
+  ];
+  const DEFAULT_QUOTES = [
+    { text:"Jamshedpur walo, thand bht badh gayi hai! Itni thand mein kaha jaoge? Aap rajai ke andar raho, kapde hum wash karke le aayenge!", author:"Dry at Home • Jamshedpur" },
+    { text:"Jugsalai, Kadma, Sakchi sab thand se thithur rahe hain! Bahar nikal ke freeze hone se achha hai rajai mein pack ho jao, kapdon ki chinta hum par chhod do.", author:"Dry at Home Care" },
+    { text:"Bahar nikaloge toh kulfi ban jaoge Jamshedpur walo! Rajai mein raho, kapde hum dho-press karke la denge.", author:"Daily Fun Quote" }
+  ];
+  const FK_CAT_MAP = { daily:[1,2,3,4,5,24], ethnic:[6,7,8,9,10,11], winter:[12,13,14,15,16,17,18,19,20], extras:[21,22,23] };
+  const STAGES = ["Booked","Picked Up","Washing","Steam Press","Out for Delivery","Delivered"];
+  const MIN_ORDER_AMOUNT = 299;
+  const DEFAULT_FIREBASE_DB_URL = "https://dry-at-home-default-rtdb.asia-southeast1.firebasedatabase.app";
+  const TRANSFER_QUEUE_KEY = "dah_v10_pos_transfer_queue";
+  const $ = id => document.getElementById(id);
+
+  const escapeHtml = v => String(v == null ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  const load = (k, d) => { try { const r = localStorage.getItem(k); return r === null ? d : JSON.parse(r); } catch { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+  const showToast = (msg, type="info") => {
+    const wrap = $("toast-wrap"); if (!wrap) return;
+    const el = document.createElement("div"); el.className = `toast ${type}`; el.textContent = msg; wrap.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  };
+  const normalizePhoneKey = p => {
+    const d = String(p || "").replace(/\D+/g, "");
+    return d.length > 10 && (d.startsWith("91") || d.startsWith("0")) ? d.slice(-10) : d;
+  };
+  const normalizeIdKey = v => String(v || "").trim().toLowerCase();
+  const orderIdAliases = o => {
+    if (!o || typeof o !== "object") return [];
+    const list = [o.id, o.orderId, o.clientOrderId, o.intakeId, o.sourceBookingId, o.legacyId];
+    return [...new Set(list.map(normalizeIdKey).filter(Boolean))];
+  };
+  const upiLinkForOrder = o => `upi://pay?pa=${encodeURIComponent(state.shop.upi||"9097037207@upi")}&pn=${encodeURIComponent(state.shop.name||"Dry at Home")}&am=${o.total}&cu=INR&tn=${encodeURIComponent("Order "+o.id)}`;
+
+  const initialOrders = load("dah_v6_orders", []);
+  const maxSeq = initialOrders.reduce((m, o) => { const mm = String(o.id||"").match(/DAH-(\d+)/); return mm ? Math.max(m, Number(mm[1])) : m; }, 1000);
+
+  let state = {
+    lang:"en", fkCat:"all", promoApplied:false, catalogQuery:"",
+    shop: load("dah_v6_shop", { name:"Dry at Home", sub:"Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207", upi:"9097037207@upi" }),
+    garments: (() => { const g = load("dah_v7_garments", DEFAULT_GARMENTS); return Array.isArray(g) && g.length ? g : DEFAULT_GARMENTS.slice(); })(),
+    quotes: (() => { const q = load("dah_v7_quotes", DEFAULT_QUOTES); return Array.isArray(q) && q.length ? q : DEFAULT_QUOTES.slice(); })(),
+    logo: load("dah_v6_logo", { type:"svg", emoji:"👔", dataUrl:"" }),
+    orders: initialOrders, orderSeq: load("dah_v6_order_seq", maxSeq),
+    basket:[], lastOrderForSync:null, lastScanUrl:""
+  };
+
+  let quoteIndex = 0, unlockedHistoryPhoneKey = "", matchedSamePhoneCustomer = null, deferredPrompt = null;
+  const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("dah_v9_live_sync") : null;
+  const broadcast = type => { if (syncChannel) try { syncChannel.postMessage({ type, ts:Date.now() }); } catch {} };
+
+  function encodeOrderSync(ord) {
+    return "DAH_SYNC:" + btoa(unescape(encodeURIComponent(JSON.stringify(ord))));
+  }
+  function decodeOrderSync(raw) {
+    const m = String(raw || "").match(/DAH_SYNC:([A-Za-z0-9+/=_-]+)/);
+    if (!m) return null;
+    try {
+      const b64 = m[1].replace(/-/g, "+").replace(/_/g, "/");
+      return JSON.parse(decodeURIComponent(escape(atob(b64))));
+    } catch { return null; }
+  }
+
+  function buildBrowserScanUrl(ord) {
+    const base = `${location.origin}${location.pathname}`;
+    const payload = encodeOrderSync({
+      id: ord.id, orderId: ord.id, date: ord.date,
+      name: ord.name, customer: ord.name, phone: ord.phone,
+      locality: ord.locality, slot: ord.slot, gps: ord.gps || "",
+      address: ord.address || "", notes: ord.notes || "",
+      garmentNotes: ord.garmentNotes || {}, express: Boolean(ord.express),
+      paid: false, items: ord.items || [], total: Number(ord.total || 0),
+      otp: ord.otp || "", stage: 0, status: STAGES[0], createdAt: ord.createdAt || Date.now(),
+      transferTarget: "POS"
+    });
+    return `${base}?dah_qr=${encodeURIComponent(payload)}`;
+  }
+
+  function drawFallbackQrCanvas(text) {
+    const canvas = $("order-qr-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const size = canvas.width;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, size, size);
+    const cells = 25;
+    const cell = Math.floor(size / cells);
+    let hash = 2166136261;
+    for (let i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    ctx.fillStyle = "#0f172a";
+    const drawFinder = (r, c) => {
+      ctx.fillRect(c * cell, r * cell, 7 * cell, 7 * cell);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect((c + 1) * cell, (r + 1) * cell, 5 * cell, 5 * cell);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect((c + 2) * cell, (r + 2) * cell, 3 * cell, 3 * cell);
+    };
+    drawFinder(0, 0); drawFinder(0, cells - 7); drawFinder(cells - 7, 0);
+    for (let r = 0; r < cells; r++) {
+      for (let c = 0; c < cells; c++) {
+        if ((r < 8 && c < 8) || (r < 8 && c >= cells - 8) || (r >= cells - 8 && c < 8)) continue;
+        const bit = ((hash >>> ((r * cells + c) % 24)) ^ (r * 31 + c * 17 + text.charCodeAt((r + c) % text.length))) & 1;
+        if (bit) ctx.fillRect(c * cell, r * cell, cell - 1, cell - 1);
+      }
+    }
+  }
+
+  function renderOrderQR(ord, logMsg = "") {
+    const targetOrd = ord || state.lastOrderForSync || {
+      id: "PREVIEW-" + (state.orderSeq + 1),
+      date: new Date().toLocaleDateString("en-IN"),
+      name: $("cust-name").value.trim() || "Walk-in Customer",
+      phone: $("cust-phone").value.trim() || "",
+      locality: $("cust-locality").value,
+      slot: $("cust-slot").value,
+      gps: $("cust-gps").value,
+      address: $("cust-address").value.trim(),
+      notes: $("cust-notes").value.trim(),
+      garmentNotes: getDefectMap(),
+      items: state.basket.map(i => ({ name: i.name, qty: i.qty, price: i.price })),
+      total: calcBill().total,
+      otp: String(Math.floor(1000 + Math.random() * 9000)),
+      createdAt: Date.now()
+    };
+    const scanUrl = buildBrowserScanUrl(targetOrd);
+    state.lastScanUrl = scanUrl;
+    $("qr-order-summary").textContent = `${targetOrd.id} • ${targetOrd.name} • ₹${Number(targetOrd.total || 0)}`;
+    $("qr-scan-url").textContent = scanUrl;
+    $("qr-open-link").href = scanUrl;
+
+    drawFallbackQrCanvas(scanUrl);
+    const img = $("order-qr-img");
+    const canvas = $("order-qr-canvas");
+    const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=6&data=${encodeURIComponent(scanUrl)}`;
+    img.onload = () => { img.classList.remove("hidden"); canvas.classList.add("hidden"); };
+    img.onerror = () => { img.classList.add("hidden"); canvas.classList.remove("hidden"); };
+    img.src = qrApiUrl;
+    if (logMsg) $("qr-transfer-log").textContent = logMsg;
+  }
+
+  async function transferOrderToPOS(ord) {
+    if (!ord || !ord.id) return false;
+    const queue = load(TRANSFER_QUEUE_KEY, []);
+    if (!queue.some(x => x.id === ord.id)) {
+      queue.unshift({ ...ord, transferredAt: Date.now(), transferTarget: "POS" });
+      save(TRANSFER_QUEUE_KEY, queue.slice(0, 100));
+    }
+    if (!state.orders.some(x => orderIdAliases(x).includes(normalizeIdKey(ord.id)))) {
+      state.orders.unshift(ord);
+      save("dah_v6_orders", state.orders);
+    }
+    broadcast("pos_order_transfer");
+
+    if (navigator.onLine) {
+      const safeId = String(ord.id).replace(/[.#$[\]/]/g, "-");
+      const intakePayload = {
+        orderId: ord.id, clientOrderId: ord.id, customerName: ord.name || "Customer",
+        phone: ord.phone || "", pickupSlot: ord.slot || "Standard",
+        locality: ord.locality || "", address: ord.address || "", gps: ord.gps || "",
+        notes: ord.notes || "", garmentNotes: ord.garmentNotes || {},
+        items: (ord.items || []).map(i => `${i.name}x${i.qty}`).join(", "),
+        itemsList: ord.items || [], total: Number(ord.total || 0),
+        express: Boolean(ord.express), createdAt: Date.now(), source: "qr-browser-scan"
+      };
+      try {
+        await fetch(`${DEFAULT_FIREBASE_DB_URL}/bookings_intake/${encodeURIComponent(safeId)}.json`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(intakePayload)
+        });
+      } catch {}
+    }
+    return true;
+  }
+
+  async function handleScannedQrParamOnLoad() {
+    const params = new URLSearchParams(location.search);
+    const rawQr = params.get("dah_qr") || params.get("dah_sync") || "";
+    if (!rawQr) return;
+    const decoded = decodeOrderSync(rawQr);
+    if (!decoded || !decoded.id) {
+      showToast("QR payload read nahi ho paya.", "warn");
+      return;
+    }
+    const ord = { ...decoded, orderId: decoded.id, stage: 0, status: STAGES[0], rider: "Unassigned" };
+    state.lastOrderForSync = ord;
+    await transferOrderToPOS(ord);
+    $("track-input").value = ord.id;
+    renderTrackedOrder(false);
+    renderOrderQR(ord, `✅ Scanned & transferred ${ord.id} to POS queue!`);
+    $("qr-transfer-status").textContent = "Transferred to POS";
+    showToast(`✅ Order ${ord.id} POS mein transfer ho gaya!`);
+  }
+
+  function renderHeader() {
+    $("header-shop-name").textContent = state.shop.name || "Dry at Home";
+    $("header-shop-sub").textContent = state.shop.sub || "Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207";
+    const w = $("brand-logo-wrap");
+    if (state.logo.type === "emoji") w.textContent = state.logo.emoji || "👔";
+    else if (state.logo.type === "image" && state.logo.dataUrl && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(state.logo.dataUrl)) {
+      const img = document.createElement("img"); img.src = state.logo.dataUrl; img.alt = "Logo"; w.replaceChildren(img);
+    } else w.innerHTML = DEFAULT_SVG;
+  }
+
+  function renderQuotesWidget() {
+    if (!state.quotes.length) state.quotes = DEFAULT_QUOTES.slice();
+    quoteIndex = ((quoteIndex % state.quotes.length) + state.quotes.length) % state.quotes.length;
+    const q = state.quotes[quoteIndex];
+    $("active-quote-text").textContent = `“${q.text}”`;
+    $("active-quote-author").textContent = `— ${q.author || "Dry at Home • Jamshedpur"}`;
+  }
+
+  function syncBottomNav() {
+    const qty = state.basket.reduce((s,i)=>s+i.qty,0);
+    if ($("bnav-basket-count")) { $("bnav-basket-count").textContent = String(qty); $("bnav-basket-count").classList.toggle("hidden", qty<=0); }
+  }
+
+  function renderCatalog() {
+    const q = state.catalogQuery.trim().toLowerCase();
+    const ids = state.fkCat !== "all" ? (FK_CAT_MAP[state.fkCat] || []) : null;
+    const list = (ids ? state.garments.filter(g => ids.includes(g.id)) : state.garments).filter(g => !q || g.en.toLowerCase().includes(q) || g.hi.toLowerCase().includes(q));
+    $("garment-grid").innerHTML = list.length ? list.map(g => {
+      const qty = (state.basket.find(b => b.id === g.id) || {}).qty || 0;
+      return `<div class="g-card ${qty?"has-qty":""}"><div class="g-icon">${escapeHtml(g.icon)}</div><div class="g-name">${escapeHtml(state.lang==="hi"?g.hi:g.en)}</div><div class="g-price">₹${Number(g.price||0)}</div><div class="qty-bar"><button class="qty-btn" data-action="dec" data-id="${Number(g.id)}">−</button><strong>${qty}</strong><button class="qty-btn" data-action="inc" data-id="${Number(g.id)}">+</button></div></div>`;
+    }).join("") : `<p style="color:var(--muted);grid-column:1/-1;">No matching garments found.</p>`;
+    syncBottomNav();
+  }
+
+  function calcBill() {
+    const baseSub = state.basket.reduce((s,i)=>s+i.price*i.qty,0);
+    const isExpress = $("service-speed").value === "express";
+    const expressFee = isExpress ? Math.round(baseSub*0.25) : 0;
+    const sub = baseSub + expressFee;
+    const disc = state.promoApplied ? Math.round(sub*0.20) : 0;
+    const gst = $("gst-mode").value === "gst5" ? Math.round((sub-disc)*0.05) : 0;
+    return { baseSub, expressFee, sub, disc, gst, total:sub-disc+gst, isExpress };
+  }
+
+  function getDefectMap() {
+    const m = {};
+    document.querySelectorAll(".garment-defect-inp").forEach(i => { if (i.dataset.gkey && i.value.trim()) m[i.dataset.gkey] = i.value.trim(); });
+    return m;
+  }
+
+  function renderBasket() {
+    const prev = getDefectMap();
+    $("basket-list").innerHTML = state.basket.length
+      ? state.basket.map(i => `<div class="summary-line"><span>${escapeHtml(i.name)} × ${Number(i.qty||1)}</span><strong>₹${Number(i.price||0)*Number(i.qty||1)}</strong></div>`).join("")
+      : `<p style="color:var(--muted);font-size:0.86rem;">Tap garments from catalog to add.</p>`;
+    const b = calcBill(), rem = Math.max(0, MIN_ORDER_AMOUNT - b.total);
+    $("bill-box").innerHTML = `
+      <div class="summary-line"><span>Garment Subtotal</span><span>₹${b.baseSub}</span></div>
+      ${b.expressFee?`<div class="summary-line" style="color:var(--accent);"><span>Express 24-Hr (+25%)</span><span>+₹${b.expressFee}</span></div>`:""}
+      ${b.disc?`<div class="summary-line" style="color:var(--success);"><span>FIRST20 (20%)</span><span>−₹${b.disc}</span></div>`:""}
+      <div class="summary-line"><span>GST (5%)</span><span>₹${b.gst}</span></div>
+      <div class="summary-line summary-total"><span>Total Payable</span><span>₹${b.total}</span></div>
+      <div style="margin-top:8px;padding:6px 10px;border-radius:9px;font-size:0.78rem;font-weight:700;${rem>0?"background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;":"background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;"}">
+        ${rem>0?`⚠️ Minimum order ₹${MIN_ORDER_AMOUNT} hai (₹${rem} aur add karein).`:`✅ Minimum order ₹${MIN_ORDER_AMOUNT} complete!`}
+      </div>`;
+    const box = $("garment-defect-box"), wrap = $("garment-defect-rows");
+    if (!state.basket.length) { box.classList.add("hidden"); wrap.innerHTML = ""; }
+    else {
+      box.classList.remove("hidden");
+      const rows = [];
+      state.basket.forEach(it => {
+        for (let i=1;i<=Math.min(Number(it.qty||1),10);i++) {
+          const k = `${it.name} #${i}`;
+          rows.push(`<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap;"><span style="font-size:0.75rem;font-weight:700;min-width:118px;">${escapeHtml(k)}</span><input type="text" class="garment-defect-inp" data-gkey="${escapeHtml(k)}" value="${escapeHtml(prev[k]||"")}" placeholder="Stain / tear / note..." style="margin:0;padding:5px 8px;font-size:0.78rem;flex:1;min-width:140px;"></div>`);
+        }
+      });
+      wrap.innerHTML = rows.join("");
+    }
+    syncBottomNav();
+  }
+
+  function renderUpiQr(ord) {
+    const box = $("customer-upi-qr-box");
+    if (!ord || ord.paid) { box.classList.add("hidden"); return; }
+    const vpa = (state.shop.upi || "9097037207@upi").trim(), payee = (state.shop.name || "Dry at Home").trim();
+    const link = `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${encodeURIComponent(payee)}&am=${encodeURIComponent(ord.total)}&cu=INR&tn=${encodeURIComponent("Order "+ord.id)}`;
+    box.classList.remove("hidden");
+    $("upi-qr-id-badge").textContent = ord.id; $("upi-qr-payee").textContent = payee; $("upi-qr-vpa").textContent = vpa;
+    $("upi-qr-amt").textContent = `₹${ord.total}`; $("upi-qr-intent-link").href = link;
+    $("upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}`;
+  }
+
+  function renderTrackedOrder(showNotFound=false) {
+    const rawQ = $("track-input").value.trim(), q = normalizeIdKey(rawQ);
+    if (!q) return;
+    const phoneKey = normalizePhoneKey(rawQ);
+    const matches = state.orders.filter(o => orderIdAliases(o).includes(q) || (phoneKey.length >= 10 && normalizePhoneKey(o.phone) === phoneKey));
+    if (!matches.length) {
+      if (showNotFound) $("track-output").innerHTML = `<p style="color:var(--danger);margin-top:8px;font-size:0.86rem;">Order not found.</p>`;
+      $("customer-upi-qr-box").classList.add("hidden"); return;
+    }
+    $("track-output").innerHTML = matches.map(ord => `
+      <div style="margin-top:10px;padding:12px;background:var(--card-subtle);border-radius:11px;border:1px solid var(--border);">
+        <div class="summary-line"><strong>${escapeHtml(ord.orderId || ord.id)} — ${escapeHtml(ord.name)}</strong><div style="display:flex;gap:6px;flex-wrap:wrap;">${ord.paid?`<span class="badge badge-ok">PAID</span>`:`<a href="${escapeHtml(upiLinkForOrder(ord))}" class="badge badge-warn" style="text-decoration:none;">💳 Pay ₹${Number(ord.total||0)}</a>`}<span class="badge">${escapeHtml(STAGES[ord.stage]||"Booked")}</span></div></div>
+        <small>Slot: ${escapeHtml(ord.slot||"Standard")} | Total: ₹${Number(ord.total||0)}</small>
+        <div class="stage-bar">${STAGES.map((s,i)=>`<div class="stage-step ${i<=ord.stage?"done":""}">${escapeHtml(s)}</div>`).join("")}</div>
+      </div>`).join("");
+    renderUpiQr(matches[0]);
+    const coords = (matches[0].gps && matches[0].gps.includes(",")) ? matches[0].gps : "22.8046, 86.1855";
+    const clean = coords.replace(/\s+/g,"");
+    $("customer-map-box").classList.remove("hidden");
+    $("customer-live-map").src = `https://maps.google.com/maps?q=${encodeURIComponent(clean)}&z=15&output=embed`;
+    $("customer-map-caption").textContent = `Location: ${coords}`;
+    $("customer-ext-map").href = `https://www.google.com/maps?q=${encodeURIComponent(clean)}`;
+  }
+
+  function renderMyOrderHistory(rawPhone, requireOtp=true) {
+    const pKey = normalizePhoneKey(rawPhone);
+    const orders = pKey.length>=10 ? state.orders.filter(o => normalizePhoneKey(o.phone)===pKey) : [];
+    const listEl = $("history-orders-list"), badgeEl = $("history-count-badge"), gate = $("history-otp-gate");
+    if (!orders.length) {
+      badgeEl.textContent = "0 Orders"; gate.classList.add("hidden");
+      listEl.innerHTML = `<p style="color:${pKey.length>=10?"var(--danger)":"var(--muted)"};font-size:0.8rem;">${pKey.length>=10?`Is number (${escapeHtml(pKey)}) se koi order nahi mila.`:`10-digit mobile number dalein.`}</p>`;
+      return;
+    }
+    if (requireOtp && orders[0].otp && unlockedHistoryPhoneKey !== pKey) {
+      badgeEl.textContent = `${orders.length} Found (Locked)`; gate.classList.remove("hidden");
+      listEl.innerHTML = `<p style="color:var(--muted);font-size:0.8rem;">Privacy ke liye OTP verify karein.</p>`; return;
+    }
+    gate.classList.add("hidden"); badgeEl.textContent = `${orders.length} Order${orders.length>1?"s":""}`;
+    listEl.innerHTML = orders.map((o,i) => `
+      <div style="padding:10px 12px;margin-bottom:8px;background:var(--card-subtle);border:1px solid var(--border);border-radius:11px;">
+        <div class="summary-line"><div><strong>${escapeHtml(o.orderId || o.id)}</strong> <small style="color:var(--muted);">${escapeHtml(o.date||"")}</small></div><span class="badge">${escapeHtml(STAGES[o.stage]||"Booked")}</span></div>
+        <div style="font-size:0.8rem;">${(o.items||[]).map(x=>`${escapeHtml(x.name)}×${Number(x.qty||1)}`).join(", ")}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:0.8rem;"><strong>₹${Number(o.total||0)}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-action="trackSpecificHistoryOrder" data-order-id="${escapeHtml(o.orderId || o.id)}">📡 Track</button><button type="button" class="btn-primary btn-sm" data-action="reorderFromHistory" data-hist-phone="${escapeHtml(pKey)}" data-hist-idx="${i}">🔁 Reorder</button></div></div>
+      </div>`).join("");
+  }
+
+  function renderRepeatedCustomer() {
+    const pKey = normalizePhoneKey($("cust-phone").value);
+    const match = pKey.length>=10 ? state.orders.find(o => normalizePhoneKey(o.phone)===pKey) : null;
+    matchedSamePhoneCustomer = match || null;
+    $("repeat-cust-wrap").classList.toggle("hidden", !match);
+    if (match) $("same-no-autofill-label").textContent = `✅ Same Mobile Found: ${match.name} (${match.phone}) • ${match.locality}`;
+  }
+
+  document.addEventListener("click", async e => {
+    const btn = e.target.closest("[data-action]"); if (!btn) return;
+    const act = btn.dataset.action;
+    if (act==="fkJumpTop") window.scrollTo({top:0,behavior:"smooth"});
+    else if (act==="fkJumpBasket") $("basket-card").scrollIntoView({behavior:"smooth"});
+    else if (act==="focusQR") { renderOrderQR(state.lastOrderForSync); $("qr-transfer-section").scrollIntoView({behavior:"smooth"}); }
+    else if (act==="refreshOrderQR") { renderOrderQR(null, "QR updated from current basket/details."); showToast("QR updated!"); }
+    else if (act==="copyScanLink") {
+      const link = state.lastScanUrl || buildBrowserScanUrl(state.lastOrderForSync || { id:"PREVIEW", name:"Customer", total:calcBill().total });
+      navigator.clipboard?.writeText(link).then(()=>showToast("Scan URL copied!"));
+    } else if (act==="fkCat") { state.fkCat=btn.dataset.cat||"all"; document.querySelectorAll(".fk-cat-chip").forEach(c=>c.classList.toggle("active",c.dataset.cat===state.fkCat)); renderCatalog(); }
+    else if (act==="toggleLang") { state.lang=state.lang==="en"?"hi":"en"; renderCatalog(); }
+    else if (act==="inc"||act==="dec") {
+      const id=Number(btn.dataset.id), g=state.garments.find(x=>x.id===id), idx=state.basket.findIndex(x=>x.id===id);
+      if (!g) return;
+      if (act==="inc") idx>-1?state.basket[idx].qty++:state.basket.push({id:g.id,name:g.en,price:g.price,qty:1});
+      else if (idx>-1) { state.basket[idx].qty--; if (state.basket[idx].qty<=0) state.basket.splice(idx,1); }
+      renderCatalog(); renderBasket();
+    } else if (act==="addCustom") {
+      const name=$("custom-name").value.trim(), price=Number($("custom-price").value);
+      if (!name||price<=0) return showToast("Name & price dalein.","warn");
+      state.basket.push({id:Date.now(),name,price,qty:1}); $("custom-name").value=""; $("custom-price").value=""; renderBasket();
+    } else if (act==="clearBasket") { state.basket=[]; state.promoApplied=false; renderCatalog(); renderBasket(); }
+    else if (act==="applyPromo") { state.promoApplied=$("promo-code").value.trim().toUpperCase()==="FIRST20"; showToast(state.promoApplied?"FIRST20 applied!":"Invalid code",state.promoApplied?"info":"warn"); renderBasket(); }
+    else if (act==="pinGPS") navigator.geolocation && navigator.geolocation.getCurrentPosition(p=>$("cust-gps").value=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`);
+    else if (act==="applySamePhoneMatch" && matchedSamePhoneCustomer) {
+      const m=matchedSamePhoneCustomer; $("cust-name").value=m.name||""; $("cust-address").value=m.address||""; $("cust-gps").value=m.gps||"";
+      if (m.locality) $("cust-locality").value=m.locality; if (m.slot) $("cust-slot").value=m.slot;
+    } else if (act==="confirmPickup"||act==="bookWhatsApp") {
+      const b=calcBill(), name=$("cust-name").value.trim(), phone=$("cust-phone").value.trim();
+      if (!state.basket.length) return showToast("Basket khali hai.","warn");
+      if (b.total<MIN_ORDER_AMOUNT) return showToast(`Min order ₹${MIN_ORDER_AMOUNT} zaroori hai.`,"error");
+      if (!name||!phone) return showToast("Name aur Phone dalein.","warn");
+      state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
+      const oid = `DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+      const ord = { id:oid, orderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), express:b.isExpress, paid:false, items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], createdAt:Date.now() };
+      state.lastOrderForSync=ord;
+      await transferOrderToPOS(ord);
+      $("track-input").value=ord.id; renderTrackedOrder(false);
+      renderOrderQR(ord, `✅ ${ord.id} ready — scan QR to open in browser & transfer to POS.`);
+      $("qr-transfer-status").textContent = "QR Ready";
+      showToast(`✅ Order ${ord.id} QR generated!`);
+      if (act==="bookWhatsApp") {
+        const itemsText = (ord.items || []).map(i => `${i.name} × ${i.qty}`).join(", ") || "Custom";
+        const lines = [
+          `*${state.shop.name || "Dry at Home"} — Pickup Request*`,
+          `Order ID: ${ord.id}`, `Name: ${name} (${phone})`, `Area: ${ord.locality} • Slot: ${ord.slot}`,
+          `Items: ${itemsText}`, `Total: ₹${ord.total} (DUE)`, `Scan/Open POS Link: ${buildBrowserScanUrl(ord)}`
+        ];
+        window.open(`https://wa.me/919097037207?text=${encodeURIComponent(lines.join("\n"))}`,"_blank");
+      }
+      state.basket=[]; $("cust-notes").value=""; renderCatalog(); renderBasket();
+    } else if (act==="copyLastSync") {
+      const ord=state.lastOrderForSync||state.orders[0]; if(!ord) return showToast("Pehle order banayein.","warn");
+      navigator.clipboard?.writeText(encodeOrderSync(ord)).then(()=>showToast("DAH_SYNC copied!"));
+    } else if (act==="copyUpiId") navigator.clipboard?.writeText(state.shop.upi||"9097037207@upi").then(()=>showToast("UPI copied!"));
+    else if (act==="trackOrder") renderTrackedOrder(true);
+    else if (act==="trackSpecificHistoryOrder") { $("track-input").value=btn.dataset.orderId; renderTrackedOrder(true); $("track-input").scrollIntoView({behavior:"smooth"}); }
+    else if (act==="loadMyOrderHistory") renderMyOrderHistory($("history-phone-input").value||$("cust-phone").value, true);
+    else if (act==="hideMyOrderHistory") { $("history-orders-list").innerHTML=""; $("history-otp-gate").classList.add("hidden"); $("history-count-badge").textContent="0 Orders"; }
+    else if (act==="sendHistoryOtpWA") {
+      const pKey=normalizePhoneKey($("history-phone-input").value), ord=state.orders.find(o=>normalizePhoneKey(o.phone)===pKey);
+      if (!ord) return showToast("Order nahi mila.","warn");
+      window.open(`https://wa.me/91${pKey}?text=${encodeURIComponent(`Dry at Home OTP for ${ord.id}: *${ord.otp}*`)}`,"_blank");
+    } else if (act==="verifyHistoryOtp") {
+      const pKey=normalizePhoneKey($("history-phone-input").value), ord=state.orders.find(o=>normalizePhoneKey(o.phone)===pKey);
+      if (!ord || $("history-otp-input").value.trim()!==String(ord.otp)) return showToast("Galat OTP","error");
+      unlockedHistoryPhoneKey=pKey; $("history-otp-input").value=""; renderMyOrderHistory(pKey,false); showToast("History unlocked!");
+    } else if (act==="reorderFromHistory") {
+      const pKey=btn.dataset.histPhone, idx=Number(btn.dataset.histIdx), ord=state.orders.filter(o=>normalizePhoneKey(o.phone)===pKey)[idx];
+      if (!ord) return;
+      state.basket=(ord.items||[]).map((it,i)=>{ const m=state.garments.find(g=>g.en.toLowerCase()===it.name.toLowerCase()); return {id:m?m.id:Date.now()+i,name:it.name,price:m?m.price:it.price,qty:it.qty}; });
+      renderCatalog(); renderBasket(); showToast("Items basket mein add ho gaye!");
+    } else if (act==="prevQuote") { quoteIndex--; renderQuotesWidget(); }
+    else if (act==="nextQuote") { quoteIndex++; renderQuotesWidget(); }
+    else if (act==="copyQuote") { const q=state.quotes[quoteIndex]||DEFAULT_QUOTES[0]; navigator.clipboard?.writeText(`“${q.text}” — ${q.author}`).then(()=>showToast("Quote copied!")); }
+    else if (act==="installPWA" && deferredPrompt) { deferredPrompt.prompt(); deferredPrompt=null; }
+  });
+
+  document.addEventListener("input", e => {
+    if (e.target.id==="cust-phone") renderRepeatedCustomer();
+    if (e.target.id==="catalog-search") { state.catalogQuery=e.target.value; renderCatalog(); }
+  });
+  document.addEventListener("change", e => {
+    if (e.target.id==="service-speed"||e.target.id==="gst-mode") renderBasket();
+  });
+
+  if (syncChannel) syncChannel.onmessage = () => { state.orders = load("dah_v6_orders", state.orders); renderTrackedOrder(false); };
+  window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt=e; $("btn-install-app").classList.remove("hidden"); });
+  const updNet = () => { $("net-status").classList.toggle("offline",!navigator.onLine); $("net-status-text").textContent=navigator.onLine?"Online":"Offline Mode"; };
+  updNet(); window.addEventListener("online",updNet); window.addEventListener("offline",updNet);
+
+  renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); renderRepeatedCustomer(); renderOrderQR(state.orders[0] || null);
+  handleScannedQrParamOnLoad();
+  setInterval(()=>{ if(state.quotes.length>1){quoteIndex++;renderQuotesWidget();} },7000);
+})();
+</script>
+</body>
+</html>
