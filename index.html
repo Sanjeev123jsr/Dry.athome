@@ -172,19 +172,10 @@
   }
   .qr-box-layout { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
   .qr-frame {
-    position: relative;
     width: 192px; height: 192px; border-radius: 14px; background: #fff; border: 1px solid var(--border);
     padding: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .qr-frame img, .qr-frame canvas { width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
-  .qr-logo-badge {
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 44px; height: 44px; border-radius: 11px; background: #ffffff;
-    border: 2px solid var(--primary); box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
-    display: flex; align-items: center; justify-content: center; overflow: hidden;
-    pointer-events: none; font-size: 1.4rem;
-  }
-  .qr-logo-badge img, .qr-logo-badge svg { width: 100%; height: 100%; object-fit: cover; }
   .qr-url-box {
     width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.75rem;
     background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; color: #0f172a;
@@ -257,7 +248,6 @@
       <div class="qr-frame">
         <img id="order-qr-img" alt="Dry at Home QR Code" class="hidden">
         <canvas id="order-qr-canvas" width="176" height="176"></canvas>
-        <div id="qr-logo-badge" class="qr-logo-badge" aria-hidden="true"></div>
       </div>
       <div style="flex:1;min-width:220px;">
         <div id="qr-order-summary" class="hidden"></div>
@@ -611,28 +601,8 @@
     img.onload = () => { img.classList.remove("hidden"); canvas.classList.add("hidden"); };
     img.onerror = () => { img.classList.add("hidden"); canvas.classList.remove("hidden"); };
     img.src = qrApiUrl;
-    renderQrLogoOverlay();
     $("qr-transfer-status").textContent = "Direct Ready";
     if (logMsg) $("qr-transfer-log").textContent = logMsg;
-  }
-
-  function applyLogoToElement(el, logoCfg) {
-    if (!el) return;
-    const cfg = logoCfg || state.logo || { type: "svg", emoji: "👔", dataUrl: "" };
-    if (cfg.type === "emoji") {
-      el.textContent = cfg.emoji || "👔";
-    } else if (cfg.type === "image" && cfg.dataUrl && /^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/i.test(cfg.dataUrl)) {
-      const img = document.createElement("img");
-      img.src = cfg.dataUrl;
-      img.alt = "Dry at Home Logo";
-      el.replaceChildren(img);
-    } else {
-      el.innerHTML = `<div style="width:100%;height:100%;background:linear-gradient(135deg,#064e3b,#059669);display:flex;align-items:center;justify-content:center;padding:4px;">${DEFAULT_SVG}</div>`;
-    }
-  }
-
-  function renderQrLogoOverlay() {
-    applyLogoToElement($("qr-logo-badge"), state.logo);
   }
 
   async function transferOrderToPOS(ord) {
@@ -701,8 +671,10 @@
     $("header-shop-name").textContent = state.shop.name || "Dry at Home";
     $("header-shop-sub").textContent = state.shop.sub || "Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207";
     const w = $("brand-logo-wrap");
-    applyLogoToElement(w, state.logo);
-    renderQrLogoOverlay();
+    if (state.logo.type === "emoji") w.textContent = state.logo.emoji || "👔";
+    else if (state.logo.type === "image" && state.logo.dataUrl && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(state.logo.dataUrl)) {
+      const img = document.createElement("img"); img.src = state.logo.dataUrl; img.alt = "Logo"; w.replaceChildren(img);
+    } else w.innerHTML = DEFAULT_SVG;
   }
 
   function renderQuotesWidget() {
@@ -1030,33 +1002,7 @@
       } catch {}
     }
     if (collected.length) mergeOrdersFromRemote(collected);
-    for (const cfgPath of ["branding/logo", "shop_config/logo", "settings/logo"]) {
-      try {
-        const r = await fetch(`${DEFAULT_FIREBASE_DB_URL}/${cfgPath}.json`, { cache: "no-store" });
-        if (!r.ok) continue;
-        const logoData = await r.json();
-        if (logoData && typeof logoData === "object" && (logoData.type || logoData.dataUrl || logoData.emoji)) {
-          const prev = JSON.stringify(state.logo);
-          const next = JSON.stringify(logoData);
-          if (prev !== next) {
-            state.logo = logoData;
-            save("dah_v6_logo", state.logo);
-            renderHeader();
-            renderOrderQR(state.orders[0] || null);
-          }
-          break;
-        }
-      } catch {}
-    }
   }
-
-  window.addEventListener("storage", e => {
-    if (e.key === "dah_v6_logo" || e.key === "dah_v7_logo") {
-      state.logo = load("dah_v6_logo", load("dah_v7_logo", state.logo));
-      renderHeader();
-      renderOrderQR(state.orders[0] || null);
-    }
-  });
 
   renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); renderRepeatedCustomer(); renderOrderQR(state.orders[0] || null);
   handleScannedQrParamOnLoad();
