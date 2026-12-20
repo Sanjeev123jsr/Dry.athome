@@ -673,12 +673,14 @@
       source: "customer-pwa"
     };
     const baseUrl = `${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(safeId)}.json`;
+    const body = JSON.stringify(payload);
     let token = await getValidFirebaseIdToken();
     try {
       const r = await fetch(withAuthQuery(baseUrl, token), {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body,
+        keepalive: true
       });
       if (r.ok) return true;
       if (r.status === 401 && token && !retried) {
@@ -693,14 +695,24 @@
         const pubRes = await fetch(baseUrl, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
+          body,
+          keepalive: true
         });
         if (pubRes.ok) return true;
+        console.warn("bookings_intake public fallback failed:", pubRes.status);
+        if (!skipQueue) showToast(`POS sync pending (${pubRes.status}) — queued`, "warn");
+      } else {
+        console.warn("bookings_intake PUT failed:", r.status);
+        if (!skipQueue) showToast(`POS sync pending (${r.status}) — queued`, "warn");
       }
       if (!skipQueue) enqueueFirebasePush({ kind: "intake", id: ord.id, order: ord });
       return false;
-    } catch {
-      if (!skipQueue) enqueueFirebasePush({ kind: "intake", id: ord.id, order: ord });
+    } catch (err) {
+      console.warn("bookings_intake PUT error:", err);
+      if (!skipQueue) {
+        enqueueFirebasePush({ kind: "intake", id: ord.id, order: ord });
+        showToast("Network issue — order queued for POS sync", "warn");
+      }
       return false;
     }
   }
@@ -1059,10 +1071,10 @@
       const oid = `DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
       const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
       state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders);
-      pushIntakeBookingToFirebase(ord);
+      const synced = await pushIntakeBookingToFirebase(ord);
       broadcast("orders_updated");
       $("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden");
-      showToast(`✅ Order ${ord.id} booked!`);
+      showToast(synced ? `✅ Order ${ord.id} POS intake mein bhej diya gaya!` : `✅ Order ${ord.id} saved (queue pending)`);
       if (act==="bookWhatsApp") {
         const itemsText = (ord.items || []).map(i => `${i.name} × ${i.qty}`).join(", ") || "Custom";
         const lines = [
