@@ -202,7 +202,7 @@
     </div>
   </div>
   <div class="nav-controls">
-    <button class="btn-outline btn-sm hidden" id="btn-install-app" data-action="installPWA">📲 Install App</button>
+    <button class="btn-outline btn-sm" id="btn-install-app" data-action="installPWA">📲 Install App</button>
     <a href="tel:9097037207" class="btn-outline btn-sm" style="text-decoration:none;">📞 Call Shop</a>
   </div>
 </header>
@@ -842,6 +842,42 @@
   };
   const upiLinkForOrder = o => `upi://pay?pa=${encodeURIComponent(state.shop.upi||"9097037207@upi")}&pn=${encodeURIComponent(state.shop.name||"Dry at Home")}&am=${o.total}&cu=INR&tn=${encodeURIComponent("Order "+o.id)}`;
 
+  function setupCustomerPwaManifest() {
+    const manifestLink = $("pwa-manifest");
+    if (!manifestLink || manifestLink.href) return;
+    const svgIcon = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#059669"/><text x="96" y="122" font-size="88" text-anchor="middle">👔</text></svg>`);
+    const manifest = {
+      name: state.shop.name || "Dry at Home",
+      short_name: "Dry at Home",
+      start_url: "./",
+      scope: "./",
+      display: "standalone",
+      background_color: "#064e3b",
+      theme_color: "#0f766e",
+      icons: [{ src: `data:image/svg+xml,${svgIcon}`, sizes: "192x192", type: "image/svg+xml", purpose: "any" }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+    manifestLink.href = URL.createObjectURL(blob);
+  }
+
+  function showInstallGuideModal() {
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+    const msg = isStandalone
+      ? "App already installed / standalone mode mein chal raha hai."
+      : isIos
+        ? "iPhone/iPad (Safari): Share button (↑) tap karein → 'Add to Home Screen' chunein.\nAgar QR scanner mein khula hai to pehle 'Open in Safari' karein."
+        : "Android/Browser: Top-right menu (⋮) → 'Install app' ya 'Add to Home screen' tap karein.\nAgar QR scanner ke andar khula hai to pehle 'Open in Chrome' karein.";
+    openDialogModal({
+      title: "Install Dry at Home App",
+      message: msg,
+      defaultValue: window.location.href,
+      confirmText: "Copy Link"
+    }).then(val => {
+      if (val !== null) navigator.clipboard?.writeText(window.location.href).then(() => showToast("App link copied!"));
+    });
+  }
+
   function syncBottomNav() {
     const qty = state.basket.reduce((s,i)=>s+i.qty,0);
     if ($("bnav-basket-count")) { $("bnav-basket-count").textContent = String(qty); $("bnav-basket-count").classList.toggle("hidden", qty<=0); }
@@ -1068,7 +1104,15 @@
     } else if (act==="prevQuote") { quoteIndex--; renderQuotesWidget(); }
     else if (act==="nextQuote") { quoteIndex++; renderQuotesWidget(); }
     else if (act==="copyQuote") { const q=state.quotes[quoteIndex]||DEFAULT_QUOTES[0]; navigator.clipboard?.writeText(`“${q.text}” — ${q.author}`).then(()=>showToast("Quote copied!")); }
-    else if (act==="installPWA" && deferredPrompt) { deferredPrompt.prompt(); deferredPrompt=null; }
+    else if (act==="installPWA") {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice.catch(() => {});
+        deferredPrompt = null;
+      } else {
+        showInstallGuideModal();
+      }
+    }
   });
 
   document.addEventListener("input", e => {
@@ -1091,6 +1135,7 @@
   window.addEventListener("offline", () => { updNet(); closeEventStreams(); });
 
   localStorage.setItem("dah_v6_firebase_url", getFirebaseUrl());
+  setupCustomerPwaManifest();
   scheduleFirebaseTokenRefresh();
   renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); renderRepeatedCustomer(); startFirebaseSync();
   setInterval(() => { if (state.quotes.length > 1) { quoteIndex++; renderQuotesWidget(); } }, 7000);
