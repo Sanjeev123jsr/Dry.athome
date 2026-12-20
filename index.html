@@ -238,32 +238,25 @@
     <span class="badge badge-ok">Code: FIRST20 (20% OFF)</span>
   </div>
 
-  <!-- QR ORDER TRANSFER CARD (Opens in browser on scan & transfers order to POS) -->
+  <!-- CLEAN CUSTOMER QR CARD (No internal POS/URL clutter) -->
   <div class="card qr-transfer-card" id="qr-transfer-section">
     <h2>
-      <span>📲 Scan QR to Open in Browser & Transfer Order to POS</span>
+      <span>📲 Dry at Home QR</span>
       <span class="badge badge-ok" id="qr-transfer-status">Ready</span>
     </h2>
     <div class="qr-box-layout">
       <div class="qr-frame">
-        <img id="order-qr-img" alt="Order Transfer QR Code" class="hidden">
+        <img id="order-qr-img" alt="Dry at Home QR Code" class="hidden">
         <canvas id="order-qr-canvas" width="176" height="176"></canvas>
       </div>
       <div style="flex:1;min-width:220px;">
-        <div style="font-size:0.86rem;margin-bottom:4px;">
-          <strong>Customer Direct Entry:</strong> <span id="qr-order-summary">Dry at Home • Jamshedpur</span>
-        </div>
-        <div style="font-size:0.78rem;color:var(--muted);">
-          Scan karte hi direct customer service open hogi — koi lamba URL ya code screen par nahi dikhega.
-        </div>
+        <div id="qr-order-summary" class="hidden"></div>
         <div class="qr-url-box hidden" id="qr-scan-url"></div>
         <div class="row">
-          <button type="button" class="btn-primary btn-sm" data-action="refreshOrderQR">🔄 Generate QR from Basket/Order</button>
-          <a id="qr-open-link" href="#" target="_blank" class="btn-success btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">🌐 Open Scan Link</a>
-          <button type="button" class="btn-outline btn-sm" data-action="copyScanLink">📋 Copy Scan Link</button>
-          <button type="button" class="btn-accent btn-sm" data-action="copyLastSync">⚡ Copy DAH_SYNC</button>
+          <button type="button" class="btn-outline btn-sm" data-action="copyScanLink">📋 Copy Link</button>
+          <a id="qr-open-link" href="#" target="_blank" class="btn-success btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;">🌐 Open</a>
         </div>
-        <div id="qr-transfer-log" style="margin-top:8px;font-size:0.78rem;color:var(--primary-dark);font-weight:600;"></div>
+        <div id="qr-transfer-log" class="hidden"></div>
       </div>
     </div>
   </div>
@@ -912,8 +905,109 @@
   const updNet = () => { $("net-status").classList.toggle("offline",!navigator.onLine); $("net-status-text").textContent=navigator.onLine?"Online":"Offline Mode"; };
   updNet(); window.addEventListener("online",updNet); window.addEventListener("offline",updNet);
 
+  const STAGE_TO_INDEX = {
+    "booked": 0, "picked up": 1, "pickup": 1, "washing": 2, "wash": 2,
+    "steam press": 3, "pressing": 3, "ironing": 3,
+    "out for delivery": 4, "delivery": 4, "delivered": 5, "completed": 5
+  };
+
+  function normalizeRemoteOrder(rawKey, rawVal) {
+    if (!rawVal || typeof rawVal !== "object") return null;
+    const oid = String(rawVal.orderId || rawVal.id || rawVal.clientOrderId || rawKey || "").trim();
+    if (!oid) return null;
+    const statusStr = String(rawVal.status || rawVal.stageName || "").trim().toLowerCase();
+    const stageIdx = Number.isFinite(Number(rawVal.stage))
+      ? Math.max(0, Math.min(STAGES.length - 1, Number(rawVal.stage)))
+      : (STAGE_TO_INDEX[statusStr] ?? 0);
+    const itemsList = Array.isArray(rawVal.itemsList) ? rawVal.itemsList
+      : (Array.isArray(rawVal.items) ? rawVal.items : []);
+    return {
+      id: oid,
+      orderId: oid,
+      date: rawVal.date || new Date(rawVal.createdAt || Date.now()).toLocaleDateString("en-IN"),
+      name: rawVal.customerName || rawVal.name || rawVal.customer || "Customer",
+      phone: rawVal.phone || "",
+      locality: rawVal.locality || "",
+      slot: rawVal.pickupSlot || rawVal.slot || "Standard",
+      gps: rawVal.gps || "",
+      address: rawVal.address || "",
+      notes: rawVal.notes || "",
+      items: itemsList,
+      total: Number(rawVal.total || 0),
+      paid: Boolean(rawVal.paid || rawVal.paymentStatus === "PAID"),
+      stage: stageIdx,
+      status: STAGES[stageIdx] || "Booked",
+      otp: rawVal.otp || "",
+      createdAt: Number(rawVal.updatedAt || rawVal.createdAt || Date.now())
+    };
+  }
+
+  function mergeOrdersFromRemote(remoteList) {
+    if (!Array.isArray(remoteList) || !remoteList.length) return false;
+    let changed = false;
+    const byKey = new Map();
+    state.orders.forEach(o => {
+      orderIdAliases(o).forEach(k => byKey.set(k, o));
+    });
+    remoteList.forEach(rem => {
+      const aliases = orderIdAliases(rem);
+      const existing = aliases.map(k => byKey.get(k)).find(Boolean);
+      if (!existing) {
+        state.orders.unshift(rem);
+        aliases.forEach(k => byKey.set(k, rem));
+        changed = true;
+      } else {
+        const prevSig = `${existing.stage}|${existing.paid}|${existing.total}|${existing.slot}`;
+        const nextSig = `${rem.stage}|${rem.paid}|${rem.total}|${rem.slot}`;
+        if (prevSig !== nextSig) {
+          Object.assign(existing, {
+            stage: rem.stage,
+            status: rem.status,
+            paid: rem.paid,
+            total: rem.total || existing.total,
+            slot: rem.slot || existing.slot,
+            name: rem.name || existing.name,
+            phone: rem.phone || existing.phone,
+            gps: rem.gps || existing.gps
+          });
+          changed = true;
+        }
+      }
+    });
+    if (changed) {
+      save("dah_v6_orders", state.orders);
+      if ($("track-input").value.trim()) renderTrackedOrder(false);
+      const hPhone = ($("history-phone-input").value || $("cust-phone").value || "").trim();
+      if (normalizePhoneKey(hPhone).length >= 10) {
+        renderMyOrderHistory(hPhone, true);
+      }
+    }
+    return changed;
+  }
+
+  async function syncPosUpdatesFromFirebase() {
+    if (!navigator.onLine) return;
+    const paths = ["bookings_intake", "orders", "pos_orders"];
+    const collected = [];
+    for (const p of paths) {
+      try {
+        const res = await fetch(`${DEFAULT_FIREBASE_DB_URL}/${p}.json`, { cache: "no-store" });
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (!data || typeof data !== "object") continue;
+        Object.entries(data).forEach(([k, v]) => {
+          const norm = normalizeRemoteOrder(k, v);
+          if (norm) collected.push(norm);
+        });
+      } catch {}
+    }
+    if (collected.length) mergeOrdersFromRemote(collected);
+  }
+
   renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); renderRepeatedCustomer(); renderOrderQR(state.orders[0] || null);
   handleScannedQrParamOnLoad();
+  syncPosUpdatesFromFirebase();
+  setInterval(syncPosUpdatesFromFirebase, 12000);
   setInterval(()=>{ if(state.quotes.length>1){quoteIndex++;renderQuotesWidget();} },7000);
 })();
 </script>
