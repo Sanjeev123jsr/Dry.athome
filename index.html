@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link id="pwa-manifest" rel="manifest">
-<title>Dry at Home — Unified Customer, Rider GPS & POS App v10 (Jamshedpur)</title>
+<title>Dry at Home — Customer Order & Live Tracking App v10 (Jamshedpur)</title>
 <style>
 :root {
 --primary: #059669;
@@ -325,7 +324,6 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 <button class="btn-outline btn-sm hidden" id="btn-install-app" data-action="installPWA">📲 Install App</button>
 <a href="tel:9097037207" class="btn-outline btn-sm" style="text-decoration:none;">📞 Call Shop</a>
 <button class="btn-tab active" data-action="mainTab" data-tab="customer" id="nav-customer">🛍 Customer & Live Track</button>
-<button class="btn-tab" data-action="mainTab" data-tab="pos" id="nav-pos">🔐 POS Counter (Staff/Owner)</button>
 </div>
 </header>
 
@@ -526,403 +524,6 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 </div>
 </section>
 
-<!-- RIDER OTP LOGIN + DUTY -->
-<section id="section-rider-only" class="hidden">
-<div id="rider-login-card" class="card" style="max-width:460px;margin:16px auto;">
-<div style="text-align:center;margin-bottom:10px;">
-<div style="font-size:2rem;">🛵</div>
-<h3 style="justify-content:center;margin-bottom:4px;">Rider Mobile OTP Login</h3>
-<p style="font-size:0.82rem;color:var(--muted);">Sirf registered rider apne <strong>10-digit Mobile Number</strong> par <strong>OTP</strong> verify karke duty dashboard khol sakte hain.</p>
-</div>
-<label style="font-size:0.78rem;font-weight:700;display:block;margin-bottom:4px;">Registered Rider Mobile Number *</label>
-<input type="tel" id="rider-quick-mobile" maxlength="14" placeholder="e.g. 9835011111" style="font-size:0.98rem;font-weight:700;">
-<button type="button" class="btn-primary" data-action="sendRiderLoginOtp" style="width:100%;">📲 Send Login OTP</button>
-<div id="rider-otp-step-box" class="hidden" style="padding:10px 12px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:11px;margin-top:10px;">
-<div id="rider-otp-sent-msg" style="font-size:0.79rem;font-weight:700;color:#115e59;margin-bottom:6px;"></div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-<a id="rider-otp-sms-link" href="#" class="btn-outline btn-sm" style="text-decoration:none;">💬 Send via SMS</a>
-<a id="rider-otp-wa-link" href="#" target="_blank" class="btn-success btn-sm" style="text-decoration:none;">📲 Send via WhatsApp</a>
-</div>
-<input type="tel" id="rider-login-otp-input" maxlength="6" placeholder="Enter 4-digit OTP" style="font-size:1.05rem;font-weight:800;letter-spacing:0.2em;text-align:center;">
-<button type="button" class="btn-primary" data-action="verifyRiderLoginOtp" style="width:100%;">🔓 Verify OTP & Open Duty</button>
-</div>
-<button type="button" class="btn-outline" data-action="lockRiderView" style="width:100%;margin-top:8px;">← Back to Customer View</button>
-</div>
-
-<div id="rider-duty-dashboard" class="hidden">
-<div class="card">
-<h2>
-<span>🛵 <span id="rider-logged-title">Rider Duty View</span></span>
-<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-<span id="rider-solo-badge" class="badge badge-warn">Standby</span>
-<button class="btn-outline btn-sm" data-action="riderLogout">Switch Rider</button>
-<button class="btn-outline btn-sm" data-action="lockRiderView">🔒 Lock</button>
-</div>
-</h2>
-<div id="rider-logged-meta" style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;"></div>
-<div class="row" style="margin-bottom:10px;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">
-<input type="tel" id="rider-active-switch-mobile" maxlength="14" placeholder="Switch Rider Mobile" style="margin:0;padding:6px 10px;font-size:0.82rem;">
-<button type="button" class="btn-outline btn-sm" data-action="riderSwitchByMobile" style="flex:0.45;">🔄 Switch No.</button>
-</div>
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;font-size:0.78rem;">
-<div><strong>Duty Status:</strong> <span id="rider-duty-status-text" class="badge badge-ok">On Duty</span> <span id="rider-last-sync-text" style="color:var(--muted);margin-left:6px;">Sync: Ready</span></div>
-<div style="display:flex;align-items:center;gap:8px;">
-<label style="margin:0;display:inline-flex;align-items:center;gap:5px;font-weight:700;"><input type="checkbox" id="rider-require-otp" checked style="width:auto;margin:0;">OTP Check</label>
-<button class="btn-outline btn-sm" data-action="toggleRiderDuty">Toggle Duty</button>
-</div>
-</div>
-<div class="rider-kpi-grid" id="rider-duty-kpis"></div>
-<div class="row">
-<div><label style="font-size:0.78rem;font-weight:700;">Selected Active Order ID</label><select id="rider-solo-order" style="margin:0;"></select></div>
-<div>
-<label style="font-size:0.78rem;font-weight:700;">Jamshedpur Checkpoint Preset</label>
-<select id="rider-solo-preset" style="margin:0;">
-<option value="">-- Jump to Jamshedpur Area --</option>
-<option value="22.8046, 86.1855">Kadma / Shastrinagar Hub</option>
-<option value="22.7925, 86.1842">Bistupur Main Road</option>
-<option value="22.8152, 86.1780">Sonari Airport Area</option>
-<option value="22.8056, 86.2029">Sakchi Golchakkar</option>
-<option value="22.7788, 86.2450">Telco Colony</option>
-<option value="22.8285, 86.2185">Mango Chowk</option>
-<option value="22.7875, 86.1550">Adityapur</option>
-</select>
-</div>
-<div><label style="font-size:0.78rem;font-weight:700;">Live Coordinates</label><input type="text" id="rider-solo-coords" value="22.8046, 86.1855" readonly style="margin:0;"></div>
-</div>
-<div class="row" style="margin-top:10px;">
-<button class="btn-primary" id="btn-rider-solo-start" data-action="startSoloRiderWatch">📡 Start Live GPS</button>
-<button class="btn-danger" id="btn-rider-solo-stop" data-action="stopSoloRiderWatch" disabled>⏹ Stop GPS</button>
-</div>
-<div class="row" style="margin-top:8px;">
-<button class="btn-success" data-action="soloRiderWA">💬 Share Live GPS on WhatsApp</button>
-<button class="btn-primary" data-action="soloRiderDeliver">✅ Mark Selected Order Delivered</button>
-</div>
-<button type="button" id="btn-rider-send-otp" class="btn-outline btn-sm" style="margin-top:8px;" data-action="sendOtpWA">📲 Send OTP to Customer (WhatsApp)</button>
-<div id="rider-solo-log" style="margin-top:8px;font-size:0.8rem;color:var(--muted);">Ready to broadcast GPS...</div>
-</div>
-
-<div class="card">
-<h2><span>📦 Mujhe Assign Kiye Gaye Orders</span><span class="badge badge-ok" id="rider-assigned-count">0 Orders</span></h2>
-<div id="rider-assigned-orders-list"></div>
-</div>
-
-<div class="card">
-<h2><span>📍 Live Navigation Map</span></h2>
-<div class="map-wrapper"><iframe id="rider-solo-map" src="https://maps.google.com/maps?q=22.8046,86.1855&z=16&output=embed" loading="lazy"></iframe></div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:0.8rem;">
-<span style="color:var(--muted);">Hub: Kadma, Shastrinagar, Jamshedpur</span>
-<a id="rider-solo-ext" href="https://www.google.com/maps/dir/?api=1&destination=22.8046,86.1855" target="_blank" class="btn-primary btn-sm" style="text-decoration:none;">Navigate in Google Maps ↗</a>
-</div>
-</div>
-</div>
-</section>
-
-<!-- POS COUNTER -->
-<section id="section-pos" class="hidden">
-<div id="pos-gate" class="card" style="max-width:440px;margin:24px auto;text-align:center;">
-<div style="font-size:2rem;margin-bottom:6px;">🔐</div>
-<h3 style="justify-content:center;">POS Counter Access & Firebase Auth</h3>
-<div style="text-align:left;background:#f8fafc;border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:10px;">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-<strong style="font-size:0.8rem;">☁️ Firebase Staff Sign-In (auth != null)</strong>
-<span id="fb-auth-status-badge" class="badge badge-warn">Signed Out</span>
-</div>
-<input type="text" id="fb-api-key-input" placeholder="Firebase Web API Key (AIza...)" style="font-size:0.82rem;">
-<input type="email" id="fb-auth-email" placeholder="Staff / Owner Email" style="font-size:0.84rem;">
-<input type="password" id="fb-auth-password" placeholder="Firebase Password" style="font-size:0.84rem;">
-<button type="button" class="btn-outline btn-sm" data-action="firebaseSignIn" style="width:100%;">🔑 Sign In to Firebase</button>
-</div>
-<input type="password" id="pos-pin-input" placeholder="Enter PIN" style="text-align:center;font-size:1.1rem;letter-spacing:0.2em;">
-<button class="btn-primary" data-action="unlockPOS" style="width:100%;">Unlock POS</button>
-</div>
-
-<div id="pos-dashboard" class="hidden">
-<div class="card">
-<div class="row" style="justify-content:space-between;margin-bottom:10px;">
-<div>Logged in as: <strong id="pos-role-label">STAFF</strong> <span id="fb-auth-user-label" style="font-size:0.76rem;color:var(--muted);margin-left:6px;"></span></div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;">
-<button class="btn-outline btn-sm" id="btn-fb-signout" data-action="firebaseSignOut">🚪 Firebase Sign Out</button>
-<button class="btn-warn btn-sm" id="btn-switch-owner" data-action="switchToOwner">👑 Switch to Owner PIN</button>
-<button class="btn-danger btn-sm" data-action="lockPOS">🔒 Lock POS</button>
-</div>
-</div>
-<div id="pos-new-order-banner" class="hidden" style="background:#f0fdf4;border:1px solid #86efac;color:#14532d;padding:10px 14px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.84rem;">
-<div><strong>🔔 New Customer Order Received!</strong> <span id="pos-new-order-text"></span></div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-<a id="pos-new-order-wa" href="#" target="_blank" class="btn-outline btn-sm" style="text-decoration:none;">💬 WA</a>
-<a id="pos-new-order-sms" href="#" class="btn-outline btn-sm" style="text-decoration:none;">✉️ SMS</a>
-<button class="btn-outline btn-sm" data-action="toggleAlertMute" id="btn-mute-alerts">🔊 Sound On</button>
-<button class="btn-success btn-sm" data-action="dismissNewOrderAlert">Got it</button>
-</div>
-</div>
-<div id="pos-delivered-banner" class="hidden" style="background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;padding:10px 14px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.84rem;">
-<div><strong>✅ Order Delivered by Rider!</strong> <span id="pos-delivered-text"></span></div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-<a id="pos-delivered-wa" href="#" target="_blank" class="btn-outline btn-sm" style="text-decoration:none;">💬 WA</a>
-<a id="pos-delivered-sms" href="#" class="btn-outline btn-sm" style="text-decoration:none;">✉️ SMS</a>
-<button class="btn-outline btn-sm" data-action="toggleAlertMute" id="btn-mute-alerts-del">🔊 Sound On</button>
-<button class="btn-primary btn-sm" data-action="dismissDeliveredAlert">Got it</button>
-</div>
-</div>
-<div class="kpi-grid" id="pos-kpis"></div>
-
-<div class="sub-tabs">
-<button class="sub-tab active" data-action="posSubTab" data-sub="orders" id="subbtn-orders">📋 Orders & Live Status</button>
-<button class="sub-tab" data-action="posSubTab" data-sub="wallets" id="subbtn-wallets">🪙 Customer Wallets</button>
-<button class="sub-tab" data-action="posSubTab" data-sub="sync" id="subbtn-sync">🔄 Import DAH_SYNC</button>
-<button class="sub-tab" data-action="posSubTab" data-sub="rider" id="subbtn-rider">🛵 Rider GPS</button>
-<button class="sub-tab" data-action="posSubTab" data-sub="quotes" id="subbtn-quotes">💬 Quotes</button>
-<button class="sub-tab hidden" data-action="posSubTab" data-sub="finance" id="subbtn-finance">💰 Finance & Expenses (Owner)</button>
-<button class="sub-tab hidden" data-action="posSubTab" data-sub="settings" id="subbtn-settings">⚙ PINs, Rates, Logo & Backup (Owner)</button>
-</div>
-
-<div id="pos-sub-orders">
-<div id="pos-intake-box" class="intake-box hidden">
-<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-<strong>📥 Pending Customer Bookings (/bookings_intake)</strong>
-<span class="badge badge-warn" id="pos-intake-count">0 Pending</span>
-</div>
-<div id="pos-intake-list"></div>
-</div>
-
-<h3>
-<span>🚚 Active Orders & Live Tracking Control</span>
-<input type="search" id="pos-order-search" placeholder="Search Order ID, Name, Phone, Area..." style="margin:0;width:250px;max-width:100%;padding:6px 10px;font-size:0.82rem;">
-</h3>
-<div class="filter-pills" id="pos-stage-filters">
-<button class="filter-pill active" data-action="filterOrders" data-filter="all">All Orders</button>
-<button class="filter-pill" data-action="filterOrders" data-filter="active">Active (In Progress)</button>
-<button class="filter-pill" data-action="filterOrders" data-filter="unpaid">Payment Due</button>
-<button class="filter-pill" data-action="filterOrders" data-filter="delivered">Delivered</button>
-</div>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Order ID</th><th>Customer & Locality</th><th>Items, Total & Payment</th><th>Live Stage</th><th>Assigned Rider & GPS</th><th>Actions</th></tr></thead>
-<tbody id="pos-orders-tbody"></tbody>
-</table>
-</div>
-</div>
-
-<div id="pos-sub-wallets" class="hidden">
-<div class="card" style="background:var(--card-subtle);">
-<h3>
-<span>➕ Add / Sync Customer to Wallet</span>
-<span class="badge badge-ok" id="wallet-total-customers-badge">0 Wallets</span>
-</h3>
-<div class="row" style="align-items:flex-end;">
-<div><label style="font-size:0.78rem;font-weight:700;">Customer Name *</label><input type="text" id="new-wallet-cust-name" placeholder="e.g. Rahul Verma" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Mobile (10 digits) *</label><input type="tel" id="new-wallet-cust-phone" maxlength="14" placeholder="e.g. 9835099999" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Locality</label><input type="text" id="new-wallet-cust-locality" placeholder="Kadma" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Opening Balance (₹)</label><input type="number" id="new-wallet-cust-bal" min="0" value="0" style="margin:0;"></div>
-<button type="button" class="btn-primary" data-action="addPosCustomerWallet" style="flex:0.45;">+ Add Customer</button>
-</div>
-</div>
-
-<div class="card">
-<h3>
-<span>📒 Customer Wallet Directory (Owner Manual Credit / Set)</span>
-<input type="search" id="wallet-search-input" placeholder="Search name or phone..." style="margin:0;width:230px;max-width:100%;padding:6px 10px;font-size:0.82rem;">
-</h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Customer</th><th>Phone & Area</th><th>Wallet Balance</th><th>Orders</th><th>Owner Controls (Staff: View Only)</th></tr></thead>
-<tbody id="pos-wallet-tbody"></tbody>
-</table>
-</div>
-</div>
-
-<div class="card" style="background:var(--card-subtle);">
-<h3><span>🧾 Wallet Ledger / Audit Log</span><span class="badge" id="wallet-ledger-filter-label">All Customers</span></h3>
-<div class="table-wrap">
-<table>
-<thead><tr><th>Time</th><th>Phone</th><th>Type</th><th>Amount</th><th>Source</th><th>Note</th><th>By</th></tr></thead>
-<tbody id="pos-wallet-ledger-tbody"></tbody>
-</table>
-</div>
-</div>
-</div>
-
-<div id="pos-sub-quotes" class="hidden">
-<div class="card" style="background:var(--card-subtle);">
-<h3>💬 POS Quotes Manager (Add New & Delete)</h3>
-<div class="row" style="align-items:flex-end;">
-<div><label style="font-size:0.78rem;font-weight:700;">New Quote / Tagline *</label><input type="text" id="pos-new-quote-text" placeholder="Jamshedpur local quote..." style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Author / Tag</label><input type="text" id="pos-new-quote-author" placeholder="Dry at Home • Jamshedpur" style="margin:0;"></div>
-<button type="button" class="btn-primary" data-action="addPosQuoteEntry" style="flex:0.45;">+ New Quote</button>
-</div>
-<div id="pos-quotes-list" style="margin-top:12px;"></div>
-</div>
-</div>
-
-<div id="pos-sub-sync" class="hidden">
-<h3>
-<span>⚡ Fast Customer Order Sync</span>
-<div style="display:flex;gap:6px;flex-wrap:wrap;">
-<button class="btn-outline btn-sm" data-action="pasteAndSync">📋 Paste & Sync Now</button>
-<button class="btn-primary btn-sm" data-action="importSync">⚡ Import Order(s)</button>
-</div>
-</h3>
-<textarea id="sync-textarea" rows="4" placeholder="Paste WhatsApp order text or DAH_SYNC:... codes here"></textarea>
-<div id="sync-status-msg" style="font-size:0.8rem;color:var(--primary-dark);font-weight:600;"></div>
-</div>
-
-<div id="pos-sub-rider" class="hidden">
-<div class="grid-2">
-<div class="card">
-<h2><span>🛵 Rider Live GPS Transmitter</span><span id="rider-gps-badge" class="badge badge-warn">Standby</span></h2>
-<div class="row">
-<div><label style="font-size:0.78rem;font-weight:700;">Select Rider & Vehicle</label><select id="rider-console-select" style="margin:0;"></select></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Active Order ID</label><select id="rider-order-select" style="margin:0;"></select></div>
-</div>
-<div class="row" style="margin-top:8px;">
-<div>
-<label style="font-size:0.78rem;font-weight:700;">Jamshedpur Checkpoint Preset</label>
-<select id="rider-preset-select" style="margin:0;">
-<option value="">-- Jump to Jamshedpur Area --</option>
-<option value="22.8046, 86.1855">Kadma / Shastrinagar Hub</option>
-<option value="22.7925, 86.1842">Bistupur Main Road</option>
-<option value="22.8152, 86.1780">Sonari Airport Area</option>
-<option value="22.8056, 86.2029">Sakchi Golchakkar</option>
-<option value="22.7788, 86.2450">Telco Colony</option>
-<option value="22.8285, 86.2185">Mango Chowk</option>
-<option value="22.7875, 86.1550">Adityapur</option>
-</select>
-</div>
-<div><label style="font-size:0.78rem;font-weight:700;">Live Coordinates</label><input type="text" id="rider-console-coords" value="22.8046, 86.1855" readonly style="margin:0;"></div>
-</div>
-<div class="row" style="margin-top:10px;">
-<button class="btn-primary" id="btn-rider-start" data-action="startRiderWatch">📡 Start Live GPS</button>
-<button class="btn-danger" id="btn-rider-stop" data-action="stopRiderWatch" disabled>⏹ Stop GPS</button>
-</div>
-<div class="row" style="margin-top:8px;">
-<button class="btn-success" data-action="riderConsoleWA">💬 Send Live GPS to Customer WA</button>
-<button class="btn-outline" data-action="riderConsoleDeliver">✅ Mark Order Delivered</button>
-</div>
-<div id="rider-console-log" style="margin-top:10px;font-size:0.8rem;color:var(--muted);">Ready to broadcast GPS (10s throttle)...</div>
-</div>
-<div class="card">
-<h2><span>📍 Rider Live Navigation Map</span></h2>
-<div class="map-wrapper"><iframe id="rider-console-map" src="https://maps.google.com/maps?q=22.8046,86.1855&z=16&output=embed" loading="lazy"></iframe></div>
-<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:0.8rem;">
-<span style="color:var(--muted);">Hub: Kadma, Shastrinagar, Jamshedpur</span>
-<a id="rider-nav-ext" href="https://www.google.com/maps/dir/?api=1&destination=22.8046,86.1855" target="_blank" class="btn-primary btn-sm" style="text-decoration:none;">Navigate in Google Maps ↗</a>
-</div>
-</div>
-</div>
-</div>
-
-<div id="pos-sub-finance" class="hidden">
-<div class="kpi-grid" id="finance-kpis"></div>
-<div class="card" style="background:var(--card-subtle);">
-<h3>
-<span>📅 Daily Profit & Expenses Ledger</span>
-<div style="display:flex;gap:6px;flex-wrap:wrap;">
-<button class="btn-accent btn-sm" data-action="exportDailyProfitXLS">📥 Daily Profit (.XLS)</button>
-<button class="btn-success btn-sm" data-action="exportXLS">📥 Full Report (.XLS)</button>
-</div>
-</h3>
-<div class="table-wrap">
-<table><thead><tr><th>Date</th><th>Orders</th><th>Gross Sales</th><th>Collected</th><th>Due</th><th>Expenses</th><th>Net Profit</th></tr></thead><tbody id="daily-profit-tbody"></tbody></table>
-</div>
-</div>
-<h3>🧾 Record Daily Expense</h3>
-<div class="row">
-<input type="date" id="exp-date" style="margin:0;">
-<input type="text" id="exp-desc" placeholder="Expense Description" style="margin:0;">
-<input type="number" id="exp-amt" placeholder="Amount (₹)" style="margin:0;">
-<select id="exp-cat" style="margin:0;">
-<option value="Rider Fuel">Rider Fuel</option><option value="Chemicals & Solvents">Chemicals & Solvents</option>
-<option value="Electricity & Steam">Electricity & Steam</option><option value="Packaging & Tags">Packaging & Tags</option>
-<option value="Staff & Misc">Staff & Misc</option>
-</select>
-<button class="btn-primary" data-action="addExpense" style="flex:0.4;">+ Add Expense</button>
-</div>
-<h3 style="margin-top:16px;"><span>📊 Expense Log</span></h3>
-<div class="table-wrap">
-<table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="exp-tbody"></tbody></table>
-</div>
-<div class="card" style="background:var(--card-subtle);margin-top:12px;">
-<h3><span>🛵 Rider Commission & Payout Settlement</span><span class="badge" id="rider-payout-rate-badge">10% (Min ₹15)</span></h3>
-<div class="table-wrap">
-<table><thead><tr><th>Rider</th><th>Assigned</th><th>Delivered</th><th>Delivered Value</th><th>Earned</th><th>Settled</th><th>Pending</th><th>Action</th></tr></thead><tbody id="rider-payout-tbody"></tbody></table>
-</div>
-</div>
-</div>
-
-<div id="pos-sub-settings" class="hidden">
-<div class="card" style="background:var(--card-subtle);">
-<h3>☁️ Live Cloud Sync (Firebase Realtime DB URL)</h3>
-<div class="row" style="align-items:flex-end;">
-<div><label style="font-size:0.78rem;font-weight:700;">Firebase Realtime DB URL</label><input type="url" id="cfg-firebase-url" placeholder="https://dry-at-home-default-rtdb.asia-southeast1.firebasedatabase.app" style="margin:0;"></div>
-<button class="btn-primary" data-action="saveFirebaseUrl" style="flex:0.45;">Save & Connect</button>
-</div>
-</div>
-<div class="card" style="background:var(--card-subtle);">
-<h3>💬 App Quotes Manager</h3>
-<div class="row" style="align-items:flex-end;">
-<div><label style="font-size:0.78rem;font-weight:700;">Quote Text *</label><input type="text" id="new-quote-text" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Author / Tag</label><input type="text" id="new-quote-author" style="margin:0;"></div>
-<button type="button" class="btn-primary" data-action="addQuoteEntry" style="flex:0.45;">+ Add Quote</button>
-</div>
-<div id="owner-quotes-list" style="margin-top:10px;"></div>
-</div>
-<div class="card" style="background:var(--card-subtle);">
-<h3>🏪 Shop Profile, Commission & UPI</h3>
-<div class="row" style="align-items:flex-end;">
-<div><label style="font-size:0.78rem;font-weight:700;">Shop Name</label><input type="text" id="cfg-shop-name" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Address & Phone</label><input type="text" id="cfg-shop-sub" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Commission (%)</label><input type="number" id="cfg-comm-pct" min="0" max="100" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Min Payout (₹)</label><input type="number" id="cfg-comm-min" min="0" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">UPI ID</label><input type="text" id="cfg-upi-id" style="margin:0;"></div>
-<button class="btn-primary" data-action="saveShopProfile" style="flex:0.45;">Save Profile</button>
-</div>
-</div>
-<div class="card" style="background:var(--card-subtle);">
-<h3>🎨 Shop Logo</h3>
-<div class="row" style="align-items:flex-end;">
-<div><label style="font-size:0.78rem;font-weight:700;">Logo Mode</label><select id="logo-type-select" style="margin:0;"><option value="svg">Default SVG</option><option value="emoji">Emoji</option><option value="image">Image</option></select></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Emoji</label><input type="text" id="logo-emoji-input" maxlength="4" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Upload Logo</label><input type="file" id="logo-file-input" accept="image/*" style="margin:0;padding:5px;"></div>
-<button class="btn-primary" data-action="saveLogoSettings" style="flex:0.45;">Save Logo</button>
-</div>
-</div>
-<div class="card" style="background:var(--card-subtle);">
-<h3><span>🏷️ Garment Rates (₹) & Add More</span><div style="display:flex;gap:6px;"><button class="btn-outline btn-sm" data-action="resetGarmentRates">Reset</button><button class="btn-primary btn-sm" data-action="saveGarmentRates">💾 Save All Rates</button></div></h3>
-<div class="row" style="align-items:flex-end;margin-bottom:8px;">
-<div><label style="font-size:0.78rem;font-weight:700;">Garment Name (EN) *</label><input type="text" id="new-garment-en" placeholder="e.g. Banarasi Dupatta" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Hindi Name</label><input type="text" id="new-garment-hi" placeholder="e.g. बनारसी दुपट्टा" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Price (₹) *</label><input type="number" id="new-garment-price" min="1" placeholder="150" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Icon</label><input type="text" id="new-garment-icon" maxlength="4" value="👗" style="margin:0;"></div>
-<button type="button" class="btn-accent" data-action="addCatalogGarment" style="flex:0.45;">+ Add Garment</button>
-</div>
-<div class="rate-grid" id="owner-rate-grid"></div>
-</div>
-<div class="card" style="background:var(--card-subtle);">
-<h3>🔑 Security PINs</h3>
-<div class="row" style="align-items:flex-end;">
-<div><label style="font-size:0.78rem;font-weight:700;">Staff PIN</label><input type="text" id="cfg-staff-pin" maxlength="6" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Owner PIN</label><input type="text" id="cfg-owner-pin" maxlength="6" style="margin:0;"></div>
-<button class="btn-primary" data-action="updatePINs" style="flex:0.45;">Update PINs</button>
-</div>
-</div>
-<div class="card" style="background:var(--card-subtle);">
-<h3>🛵 Riders & JSON Backup</h3>
-<div class="row" style="align-items:flex-end;">
-<div><label style="font-size:0.78rem;font-weight:700;">Name *</label><input type="text" id="new-rider-name" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Mobile *</label><input type="tel" id="new-rider-phone" style="margin:0;"></div>
-<div><label style="font-size:0.78rem;font-weight:700;">Vehicle *</label><input type="text" id="new-rider-vehicle" style="margin:0;text-transform:uppercase;"></div>
-<button class="btn-primary" data-action="addRiderEntry" style="flex:0.45;">+ Add Rider</button>
-</div>
-<div id="owner-riders-list" style="margin-top:10px;"></div>
-<div class="row" style="margin-top:12px;">
-<button class="btn-accent" data-action="downloadJSON">⬇ Download JSON Backup</button>
-<label class="btn-outline" style="text-align:center;cursor:pointer;margin:0;padding:8px 14px;border-radius:9px;font-weight:600;font-size:0.85rem;">⬆ Restore JSON <input type="file" id="restore-json-file" accept=".json" class="hidden"></label>
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
 </div>
 
 <nav class="fk-bottom-nav no-print">
@@ -930,8 +531,6 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 <button class="fk-bnav-btn" data-action="fkJumpBasket" id="bnav-basket"><span>🧺</span><span>Basket</span><span class="fk-bnav-badge hidden" id="bnav-basket-count">0</span></button>
 <button class="fk-bnav-btn" data-action="fkJumpTrack" id="bnav-track"><span>📡</span><span>Track</span></button>
 <button class="fk-bnav-btn" data-action="fkJumpHistory" id="bnav-history"><span>📜</span><span>Orders</span></button>
-<button class="fk-bnav-btn" data-action="openRiderQuick" id="bnav-rider"><span>🛵</span><span>Rider</span></button>
-<button class="fk-bnav-btn" data-action="mainTab" data-tab="pos" id="bnav-pos"><span>🔐</span><span>POS</span></button>
 </nav>
 
 <div id="toast-wrap" class="toast-wrap no-print" aria-live="polite"></div>
@@ -1417,7 +1016,7 @@ return String(o.otp);
 };
 
 const verifyOtpIfRequired = async (o, label) => {
-if (!$("rider-require-otp") || !$("rider-require-otp").checked) return true;
+if (!$("rider-require-otp") || !
 const exp = ensureOrderOtp(o);
 const ent = await asyncPrompt(`Customer OTP dalein (${o.id} — ${o.name})`, "OTP Verification", "4-digit OTP", "tel");
 if (ent === null) return false;
@@ -1607,7 +1206,7 @@ walletProfiles[pKey] = { ...(walletProfiles[pKey] || {}), ...v.profile, phone: p
 });
 save(WALLET_KEY, walletMap);
 save(WALLET_PROFILES_KEY, walletProfiles);
-if (state.role) renderWalletManager();
+
 } catch {}
 }
 
@@ -1756,7 +1355,7 @@ for (const [id, b] of entries) {
 if (!intakeSeenIds.has(id)) {
 intakeSeenIds.add(id);
 playAlertBeep(920, 0.25);
-showPosNewOrderAlert({
+void({
 id: (b && (b.orderId || b.clientOrderId)) || id,
 name: (b && b.customerName) || "Customer",
 locality: (b && b.locality) || "",
@@ -1766,7 +1365,7 @@ phone: (b && b.phone) || ""
 }
 }
 }
-if (state.role) renderIntakeBookings();
+
 } catch {}
 }
 
@@ -1825,7 +1424,7 @@ ensureCustomerWallet({ phone: ord.phone, name: ord.name, locality: ord.locality,
 knownOrderIds.add(ord.id);
 try { await firebaseAuthFetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(intakeId)}.json`, { method: "DELETE" }); } catch {}
 delete intakeBookings[intakeId];
-renderIntakeBookings(); renderPOS(); broadcast("orders_updated");
+ broadcast("orders_updated");
 showToast(`✅ Approved ${intakeId} → ${ord.id}`);
 }
 
@@ -1838,7 +1437,7 @@ try {
 const res = await firebaseAuthFetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(intakeId)}.json`, { method: "DELETE" });
 if (!res.ok) return showToast(`Delete failed (${res.status})`, "error");
 delete intakeBookings[intakeId];
-renderIntakeBookings();
+
 showToast(`Deleted ${intakeId}`);
 } catch { showToast("Delete failed", "error"); }
 }
@@ -1890,8 +1489,8 @@ showToast(`🔔 Order ${o.orderId || o.id}: ${STAGES[Number(o.stage || 0)]}`);
 scanOrdersForAlerts(state.orders);
 renderTrackedOrder(false);
 if (unlockedHistoryPhoneKey) renderMyOrderHistory(unlockedHistoryPhoneKey, false);
-if (state.role) renderPOS();
-if (state.loggedRider) renderRiderDuty();
+
+
 const delOrd = state.orders.find(o => Number(o.stage) === 5 && `${o.id}:5` !== lastNotifiedDeliveredKey);
 if (delOrd && state.role && !dismissedDeliveredIds.has(String(delOrd.id || "")) && Number(deliveredAlertShowCounts[String(delOrd.id || "")] || 0) < MAX_DELIVERED_ALERT_SHOWS) {
 lastNotifiedDeliveredKey = `${delOrd.id}:5`;
@@ -1925,8 +1524,8 @@ if (Array.isArray(cfg.riders) && cfg.riders.length) { state.riders = cfg.riders;
 if (cfg.pins && typeof cfg.pins === "object") { state.pins = { ...state.pins, ...cfg.pins }; save("dah_v6_pins", state.pins); changed = true; }
 if (changed) {
 renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket();
-if (state.role) renderPOS();
-if (state.loggedRider) renderRiderDuty();
+
+
 }
 }
 
@@ -2005,9 +1604,7 @@ reconnectEventStreamsIfNeeded(token, true);
 function syncBottomNav() {
 const qty = state.basket.reduce((s,i)=>s+i.qty,0);
 if ($("bnav-basket-count")) { $("bnav-basket-count").textContent = String(qty); $("bnav-basket-count").classList.toggle("hidden", qty<=0); }
-$("bnav-customer").classList.toggle("active", !$("section-customer").classList.contains("hidden"));
-$("bnav-rider").classList.toggle("active", !$("section-rider-only").classList.contains("hidden"));
-$("bnav-pos").classList.toggle("active", !$("section-pos").classList.contains("hidden"));
+if ($("bnav-customer")) $("bnav-customer").classList.add("active");
 }
 
 function renderHeader() {
@@ -2239,8 +1836,8 @@ ledgerBody.innerHTML = txRows.length ? txRows.slice(0, 60).map(t => `
 function renderRiderDuty() {
 if (!state.loggedRider) return;
 const rp = parseRiderParts(state.loggedRider);
-$("rider-logged-title").textContent = `${rp.name||"Rider"} Duty View`;
-$("rider-logged-meta").textContent = [rp.phone?`📞 ${rp.phone}`:"", rp.vehicle?`🏍️ ${rp.vehicle}`:""].filter(Boolean).join(" • ");
+
+
 const mine = state.orders.filter(o => isOrderAssignedToRider(o, state.loggedRider));
 const active = mine.filter(o => Number(o.stage||0) < 5);
 const today = new Date().toLocaleDateString("en-IN");
@@ -2252,8 +1849,8 @@ $("rider-duty-kpis").innerHTML = [
 { l:"COD Due Today", v:"₹"+delToday.filter(o=>!o.paid).reduce((s,o)=>s+Number(o.total||0),0) },
 { l:"Est. Earning", v:"₹"+delToday.reduce((s,o)=>s+Math.max(minPay,Math.round(Number(o.total||0)*pct)),0) }
 ].map(k=>`<div class="rider-kpi"><span>${escapeHtml(k.l)}</span><strong>${escapeHtml(k.v)}</strong></div>`).join("");
-$("rider-last-sync-text").textContent = `Sync: ${new Date().toLocaleTimeString("en-IN")}`;
-$("rider-assigned-count").textContent = `${active.length} Active / ${mine.length} Total`;
+
+
 const sel = $("rider-solo-order"), prev = sel.value;
 const pool = active.length ? active : mine;
 sel.innerHTML = pool.length ? pool.map(o=>`<option value="${escapeHtml(o.id)}">${escapeHtml(o.id)} — ${escapeHtml(o.name)} (${escapeHtml(o.locality)})</option>`).join("") : `<option value="">Koi Order Assign Nahi Hai</option>`;
@@ -2404,8 +2001,8 @@ const banner = $("pos-new-order-banner"), txt = $("pos-new-order-text");
 if (banner && txt) {
 txt.textContent = `${ord.id} — ${ord.name} (${ord.locality || ""}) • ₹${ord.total || 0}`;
 const links = buildAlertContactLinks(ord, "new");
-if ($("pos-new-order-wa")) $("pos-new-order-wa").href = links.wa;
-if ($("pos-new-order-sms")) $("pos-new-order-sms").href = links.sms;
+if ($("pos-new-order-wa")) 
+if ($("pos-new-order-sms")) 
 banner.classList.remove("hidden");
 }
 syncMuteButtons();
@@ -2433,8 +2030,8 @@ if (banner && txt) {
 banner.dataset.orderId = key;
 txt.textContent = `${ord.id} — ${ord.name} • Rider: ${ord.rider || "Assigned"} • ₹${ord.total || 0} (${nextCount}/${MAX_DELIVERED_ALERT_SHOWS})`;
 const links = buildAlertContactLinks(ord, "delivered");
-if ($("pos-delivered-wa")) $("pos-delivered-wa").href = links.wa;
-if ($("pos-delivered-sms")) $("pos-delivered-sms").href = links.sms;
+if ($("pos-delivered-wa")) 
+if ($("pos-delivered-sms")) 
 banner.classList.remove("hidden");
 if (deliveredBannerHideTimer) clearTimeout(deliveredBannerHideTimer);
 deliveredBannerHideTimer = setTimeout(() => {
@@ -2464,25 +2061,25 @@ if (!knownOrderIds.has(o.id)) { knownOrderIds.add(o.id); showPosNewOrderAlert(o)
 if (Number(o.stage) >= 5 && !knownDeliveredIds.has(String(o.id)) && !dismissedDeliveredIds.has(String(o.id))) {
 knownDeliveredIds.add(String(o.id));
 save("dah_v9_known_delivered_ids", [...knownDeliveredIds]);
-showPosDeliveredAlert(o);
+
 }
 }
 }
 
 function renderPOS() {
-$("pos-role-label").textContent = state.role.toUpperCase();
-renderIntakeBookings();
+
+
 renderWalletManager();
 const delB = $("pos-delivered-banner");
 if (delB && delB.dataset.orderId && dismissedDeliveredIds.has(String(delB.dataset.orderId))) hideDeliveredBanner();
 const isOwner = state.role === "owner";
-$("btn-switch-owner").classList.toggle("hidden", isOwner);
-$("subbtn-finance").classList.toggle("hidden", !isOwner);
-$("subbtn-settings").classList.toggle("hidden", !isOwner);
+
+
+
 const rev = state.orders.reduce((s,o)=>s+Number(o.total||0),0), paid = state.orders.filter(o=>o.paid).reduce((s,o)=>s+Number(o.total||0),0), exp = state.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
 const kpis = [{l:"Orders",v:state.orders.length},{l:"Sales",v:"₹"+rev},{l:"Paid / Due",v:`₹${paid} / ₹${rev-paid}`},{l:"Active",v:state.orders.filter(o=>o.stage<5).length}];
 if (isOwner) { kpis.push({l:"Expenses",v:"₹"+exp},{l:"Net Profit",v:"₹"+(rev-exp)}); }
-$("pos-kpis").innerHTML = kpis.map(k=>`<div class="kpi"><span>${escapeHtml(k.l)}</span><strong>${escapeHtml(k.v)}</strong></div>`).join("");
+
 
 const sq = state.orderSearch.trim().toLowerCase();
 const rows = state.orders.map((o,idx)=>({o,idx})).filter(({o}) => {
@@ -2513,12 +2110,12 @@ const ensureD = d => dMap[d] = dMap[d] || { date:d, count:0, sales:0, collected:
 state.orders.forEach(o => { const r = ensureD(o.date); r.count++; r.sales+=Number(o.total||0); if(o.paid) r.collected+=Number(o.total||0); else r.due+=Number(o.total||0); });
 state.expenses.forEach(e => { const r = ensureD(e.date); r.expenses+=Number(e.amount||0); });
 const dRows = Object.values(dMap);
-$("finance-kpis").innerHTML = [{l:"Gross Sales",v:"₹"+rev},{l:"Collected",v:"₹"+paid},{l:"Due",v:"₹"+(rev-paid)},{l:"Expenses",v:"₹"+exp},{l:"Net Profit",v:"₹"+(rev-exp)}].map(k=>`<div class="kpi"><span>${escapeHtml(k.l)}</span><strong>${escapeHtml(k.v)}</strong></div>`).join("");
-$("daily-profit-tbody").innerHTML = dRows.length ? dRows.map(d=>`<tr><td><strong>${escapeHtml(d.date)}</strong></td><td>${d.count}</td><td>₹${d.sales}</td><td>₹${d.collected}</td><td>₹${d.due}</td><td>₹${d.expenses}</td><td><strong>₹${d.sales-d.expenses}</strong></td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No records.</td></tr>`;
-$("exp-tbody").innerHTML = state.expenses.map((e,i)=>`<tr><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.desc)}</td><td>${escapeHtml(e.cat)}</td><td>₹${Number(e.amount||0)}</td><td><button class="btn-danger btn-sm" data-action="delExp" data-idx="${i}">✕</button></td></tr>`).join("");
+
+color:var(--muted);">No records.</td></tr>`;
+
 
 const pct = Number(state.shop.commPct??10)/100, minPay = Number(state.shop.commMin??15);
-$("rider-payout-rate-badge").textContent = `${state.shop.commPct??10}% (Min ₹${minPay})`;
+
 $("rider-payout-tbody").innerHTML = state.riders.map(rk => {
 const a = state.orders.filter(o=>isOrderAssignedToRider(o,rk)), del = a.filter(o=>Number(o.stage)>=5), val = del.reduce((s,o)=>s+Number(o.total||0),0);
 const earned = del.reduce((s,o)=>s+Math.max(minPay,Math.round(Number(o.total||0)*pct)),0), settled = Number(state.riderSettlements[rk]||0), pend = Math.max(0, earned-settled);
@@ -2526,43 +2123,37 @@ return `<tr><td><strong>${escapeHtml(parseRiderParts(rk).name)}</strong></td><td
 }).join("");
 
 const qHtml = qAct => state.quotes.map((q,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:0.82rem;"><div><strong>“${escapeHtml(q.text)}”</strong> <small style="color:var(--muted);">— ${escapeHtml(q.author||"Dry at Home")}</small></div><button type="button" class="btn-danger btn-sm" data-action="${qAct}" data-idx="${i}">🗑 Delete</button></div>`).join("");
-$("pos-quotes-list").innerHTML = qHtml("delQuoteEntry");
-$("owner-quotes-list").innerHTML = qHtml("delQuoteEntry");
-$("rider-console-select").innerHTML = state.riders.map(r=>`<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
-$("rider-order-select").innerHTML = state.orders.map(o=>`<option value="${escapeHtml(o.id)}">${escapeHtml(o.id)} — ${escapeHtml(o.name)}</option>`).join("");
+
+
+
+
 if (isOwner) {
-$("cfg-firebase-url").value = getFirebaseUrl(); $("cfg-shop-name").value = state.shop.name; $("cfg-shop-sub").value = state.shop.sub;
-$("cfg-upi-id").value = state.shop.upi; $("cfg-comm-pct").value = state.shop.commPct??10; $("cfg-comm-min").value = state.shop.commMin??15;
-$("cfg-staff-pin").value = state.pins.staff; $("cfg-owner-pin").value = state.pins.owner;
-$("owner-riders-list").innerHTML = state.riders.map((r,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:0.82rem;"><span>${escapeHtml(r)}</span><button class="btn-danger btn-sm" data-action="delRiderEntry" data-idx="${i}">Remove</button></div>`).join("");
-$("owner-rate-grid").innerHTML = state.garments.map(g=>`<div class="rate-item"><span>${escapeHtml(g.icon)} ${escapeHtml(g.en)}</span><input type="number" class="owner-rate-inp" data-gid="${Number(g.id)}" value="${Number(g.price||0)}" min="1"></div>`).join("");
+  
+  
+ 
+justify-content:space-between;padding:6px 10px;background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:0.82rem;"><span>${escapeHtml(r)}</span><button class="btn-danger btn-sm" data-action="delRiderEntry" data-idx="${i}">Remove</button></div>`).join("");
+
 }
 }
 
 function lockRider(silent=false) {
 if (soloRiderWatchId!==null) { navigator.geolocation.clearWatch(soloRiderWatchId); soloRiderWatchId=null; }
 pendingRiderOtpChallenge = null; state.loggedRider = null;
-$("rider-duty-dashboard").classList.add("hidden"); $("rider-login-card").classList.remove("hidden"); $("rider-otp-step-box").classList.add("hidden");
+  
 if (!silent) showToast("Rider session locked.");
 }
 
 function switchMainSection(sec) {
-if (state.loggedRider && sec!=="rider") lockRider(true);
-$("section-customer").classList.toggle("hidden", sec!=="customer");
-$("section-pos").classList.toggle("hidden", sec!=="pos");
-$("section-rider-only").classList.toggle("hidden", sec!=="rider");
-$("nav-customer").classList.toggle("active", sec==="customer");
-$("nav-pos").classList.toggle("active", sec==="pos");
-if (sec==="pos" && state.role) renderPOS();
-if (sec==="rider" && state.loggedRider) renderRiderDuty();
+$("section-customer").classList.remove("hidden");
+$("nav-customer").classList.add("active");
 syncBottomNav();
 }
 
 document.addEventListener("click", async e => {
 const btn = e.target.closest("[data-action]"); if (!btn) return;
 const act = btn.dataset.action;
-if (act==="mainTab") { if (btn.dataset.tab==="pos" && !state.role) return revealPOS(false); switchMainSection(btn.dataset.tab); }
-else if (act==="openRiderQuick") switchMainSection("rider");
+if (act==="mainTab") { switchMainSection("customer"); }
+else if (act==="openRiderQuick") switchMainSection("customer");
 else if (act==="lockRiderView") { lockRider(true); switchMainSection("customer"); }
 else if (act==="riderLogout") lockRider(false);
 else if (act==="fkJumpBasket") { switchMainSection("customer"); $("basket-list").scrollIntoView({behavior:"smooth"}); }
@@ -2722,19 +2313,19 @@ renderCatalog(); renderBasket(); showToast("Items basket mein add ho gaye!");
 else if (act==="nextQuote") { quoteIndex++; renderQuotesWidget(); }
 else if (act==="copyQuote") { const q=state.quotes[quoteIndex]||DEFAULT_QUOTES[0]; navigator.clipboard?.writeText(`“${q.text}” — ${q.author}`).then(()=>showToast("Quote copied!")); }
 else if (act==="sendRiderLoginOtp") {
-const d=normalizePhoneKey($("rider-quick-mobile").value), r=state.riders.find(x=>normalizePhoneKey(parseRiderParts(x).phone||x)===d);
+const d=normalizePhoneKey(
 if (!r) return showToast("Rider registered nahi hai.","error");
 pendingRiderOtpChallenge={rider:r,otp:String(Math.floor(1000+Math.random()*9000))};
-$("rider-otp-step-box").classList.remove("hidden");
-$("rider-otp-sent-msg").textContent=`OTP generated for ${parseRiderParts(r).name}. Send via SMS/WhatsApp below.`;
-$("rider-otp-sms-link").href=`sms:${d}?body=${encodeURIComponent("Rider OTP: "+pendingRiderOtpChallenge.otp)}`;
-$("rider-otp-wa-link").href=`https://wa.me/91${d}?text=${encodeURIComponent("Rider OTP: "+pendingRiderOtpChallenge.otp)}`;
+
+
+
+
 } else if (act==="verifyRiderLoginOtp") {
-if (!pendingRiderOtpChallenge || $("rider-login-otp-input").value.trim()!==pendingRiderOtpChallenge.otp) return showToast("Galat OTP","error");
+if (!pendingRiderOtpChallenge || 
 state.loggedRider=pendingRiderOtpChallenge.rider; pendingRiderOtpChallenge=null;
-$("rider-login-card").classList.add("hidden"); $("rider-duty-dashboard").classList.remove("hidden"); renderRiderDuty();
-} else if (act==="riderSwitchByMobile") { lockRider(true); $("rider-quick-mobile").value=$("rider-active-switch-mobile").value; document.querySelector('[data-action="sendRiderLoginOtp"]').click(); }
-else if (act==="selectRiderOrder") { $("rider-solo-order").value=btn.dataset.orderId; renderRiderDuty(); }
+  renderRiderDuty();
+} else if (act==="riderSwitchByMobile") { lockRider(true);  document.querySelector('[data-action="sendRiderLoginOtp"]').click(); }
+else if (act==="selectRiderOrder") {  renderRiderDuty(); }
 else if (act==="toggleRiderDuty") { const b=$("rider-duty-status-text"), off=b.textContent.includes("Off"); b.textContent=off?"On Duty":"Off Duty"; b.className=off?"badge badge-ok":"badge badge-warn"; }
 else if (act==="markOrderPickedUp"||act==="markSpecificOrderDelivered") {
 const o=state.orders.find(x=>x.id===btn.dataset.orderId); if(!o) return;
@@ -2742,30 +2333,30 @@ const isDel=act==="markSpecificOrderDelivered"; if(!await verifyOtpIfRequired(o,
 o.stage=isDel?5:1; o.status=STAGES[o.stage]; if(state.loggedRider&&o.rider==="Unassigned") o.rider=state.loggedRider;
 save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderRiderDuty(); if(state.role) renderPOS();
 } else if (act==="soloRiderDeliver") {
-const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(!o||!await verifyOtpIfRequired(o,"Delivery")) return;
+const o=state.orders.find(x=>x.id=== if(!o||!await verifyOtpIfRequired(o,"Delivery")) return;
 o.stage=5; o.status=STAGES[5]; save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderRiderDuty(); if(state.role) renderPOS();
 } else if (act==="sendOtpWA") {
-const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(!o) return;
+const o=state.orders.find(x=>x.id=== if(!o) return;
 window.open(`https://wa.me/91${normalizePhoneKey(o.phone)}?text=${encodeURIComponent(`Order ${o.id} OTP: *${ensureOrderOtp(o)}*`)}`,"_blank");
 } else if (act==="startSoloRiderWatch") {
 if(!navigator.geolocation) return; $("btn-rider-solo-start").disabled=true; $("btn-rider-solo-stop").disabled=false;
-soloRiderWatchId=navigator.geolocation.watchPosition(p=>{ const c=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; $("rider-solo-coords").value=c; $("rider-solo-map").src=`https://maps.google.com/maps?q=${encodeURIComponent(c.replace(/\s+/g,""))}&z=16&output=embed`; const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(o){const now=Date.now();o.riderLiveGps=c;o.riderLiveGpsUpdatedAt=now;o.riderLiveGpsUpdatedAtIso=new Date(now).toISOString();save("dah_v6_orders",state.orders);pushRiderLiveGpsToFirebase(o,c,now);} });
+soloRiderWatchId=navigator.geolocation.watchPosition(p=>{ const c=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`;   const o=state.orders.find(x=>x.id=== if(o){const now=Date.now();o.riderLiveGps=c;o.riderLiveGpsUpdatedAt=now;o.riderLiveGpsUpdatedAtIso=new Date(now).toISOString();save("dah_v6_orders",state.orders);pushRiderLiveGpsToFirebase(o,c,now);} });
 } else if (act==="stopSoloRiderWatch") { if(soloRiderWatchId!==null) navigator.geolocation.clearWatch(soloRiderWatchId); soloRiderWatchId=null; $("btn-rider-solo-start").disabled=false; $("btn-rider-solo-stop").disabled=true; }
-else if (act==="soloRiderWA") window.open(`https://wa.me/?text=${encodeURIComponent("Live GPS: https://www.google.com/maps?q="+$("rider-solo-coords").value.replace(/\s+/g,""))}`,"_blank");
+else if (act==="soloRiderWA") window.open(`https://wa.me/?text=${encodeURIComponent("Live GPS: https://www.google.com/maps?q="+
 else if (act==="startRiderWatch") {
 if (riderWatchId!==null) { navigator.geolocation.clearWatch(riderWatchId); riderWatchId=null; }
 lastRiderPushAt = 0;
 $("btn-rider-start").disabled=true; $("btn-rider-stop").disabled=false;
-$("rider-gps-badge").textContent="Live"; $("rider-gps-badge").className="badge badge-ok";
+ 
 const pushCoords = (c, opts = {}) => {
 const force = Boolean(opts.force);
 const now = Date.now();
-$("rider-console-coords").value=c;
-$("rider-console-map").src=`https://maps.google.com/maps?q=${encodeURIComponent(c.replace(/\s+/g,""))}&z=16&output=embed`;
-const o=state.orders.find(x=>x.id===$("rider-order-select").value);
+
+
+const o=state.orders.find(x=>x.id===
 if (!force && lastRiderPushAt && (now - lastRiderPushAt) < RIDER_GPS_THROTTLE_MS) {
 const remSec = Math.ceil((RIDER_GPS_THROTTLE_MS - (now - lastRiderPushAt)) / 1000);
-$("rider-console-log").textContent=`Coords ${c} (throttled — next Firebase push in ${remSec}s)`;
+
 return;
 }
 lastRiderPushAt = now;
@@ -2773,18 +2364,18 @@ const iso = new Date(now).toISOString();
 const timeLabel = new Date(now).toLocaleTimeString("en-IN");
 if (o) {
 o.riderLiveGps=c; o.riderLiveGpsUpdatedAt=now; o.riderLiveGpsUpdatedAtIso=iso;
-o.rider=$("rider-console-select").value||o.rider;
+o.rider=
 save("dah_v6_orders",state.orders); pushRiderLiveGpsToFirebase(o,c,now); broadcast("orders_updated");
 }
-$("rider-console-log").textContent=`Broadcasting ${c} at ${timeLabel} (10s throttle)`;
+
 };
-const preset = $("rider-preset-select").value;
+const preset = 
 if (preset) pushCoords(preset, { force:true });
-else pushCoords($("rider-console-coords").value || "22.8046, 86.1855", { force:true });
+else pushCoords(
 if (navigator.geolocation) {
 riderWatchId = navigator.geolocation.watchPosition(
 p => pushCoords(`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`),
-err => { $("rider-console-log").textContent=`GPS watch error: ${err.message || "unavailable"}`; },
+err => {  },
 { enableHighAccuracy:true }
 );
 }
@@ -2792,23 +2383,23 @@ err => { $("rider-console-log").textContent=`GPS watch error: ${err.message || "
 if (riderWatchId!==null) { navigator.geolocation.clearWatch(riderWatchId); riderWatchId=null; }
 lastRiderPushAt = 0;
 $("btn-rider-start").disabled=false; $("btn-rider-stop").disabled=true;
-$("rider-gps-badge").textContent="Standby"; $("rider-gps-badge").className="badge badge-warn";
-$("rider-console-log").textContent="GPS stopped.";
+ 
+
 } else if (act==="riderConsoleWA") {
-const o=state.orders.find(x=>x.id===$("rider-order-select").value);
-const c=$("rider-console-coords").value.replace(/\s+/g,"");
+const o=state.orders.find(x=>x.id===
+const c=
 const ph=normalizePhoneKey(o&&o.phone);
 const msg=`Dry at Home Live GPS (${o?o.id:"Order"}): https://www.google.com/maps?q=${c}`;
 window.open(ph?`https://wa.me/91${ph}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,"_blank");
 } else if (act==="riderConsoleDeliver") {
-const o=state.orders.find(x=>x.id===$("rider-order-select").value); if(!o) return;
-o.stage=5; o.status=STAGES[5]; o.rider=$("rider-console-select").value||o.rider;
+const o=state.orders.find(x=>x.id=== if(!o) return;
+o.stage=5; o.status=STAGES[5]; o.rider=
 save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderPOS(); showToast(`Delivered ${o.id}`);
 }
 else if (act==="firebaseSignIn") {
-const email = ($("fb-auth-email") && $("fb-auth-email").value || "").trim();
-const pass = ($("fb-auth-password") && $("fb-auth-password").value || "");
-const key = ($("fb-api-key-input") && $("fb-api-key-input").value || "").trim();
+const email = ($("fb-auth-email") && 
+const pass = ($("fb-auth-password") && 
+const key = ($("fb-api-key-input") && 
 if (!email || !pass) return showToast("Firebase Email & Password dalein.", "warn");
 signInFirebaseEmail(email, pass, key)
 .then(() => { showToast("Firebase Auth signed in!"); startFirebaseSync(); })
@@ -2816,14 +2407,14 @@ signInFirebaseEmail(email, pass, key)
 }
 else if (act==="firebaseSignOut") { signOutFirebaseAuth(); showToast("Signed out of Firebase Auth."); }
 else if (act==="unlockPOS") {
-const p=$("pos-pin-input").value.trim(); if(p===state.pins.owner) state.role="owner"; else if(p===state.pins.staff) state.role="staff"; else return showToast("Galat PIN","error");
-$("pos-pin-input").value=""; if("Notification" in window && Notification.permission==="default"){Notification.requestPermission().catch(()=>{});} $("pos-gate").classList.add("hidden"); $("pos-dashboard").classList.remove("hidden"); renderPOS();
+const p= if(p===state.pins.owner) state.role="owner"; else if(p===state.pins.staff) state.role="staff"; else return showToast("Galat PIN","error");
+ if("Notification" in window && Notification.permission==="default"){Notification.requestPermission().catch(()=>{});}   renderPOS();
 } else if (act==="switchToOwner") {
 const p=await asyncPrompt("Owner PIN dalein:", "Owner Access", "Enter Owner PIN", "password");
 if(p===null) return;
 if(p===state.pins.owner){state.role="owner";renderPOS();showToast("Switched to Owner");}
 else showToast("Galat Owner PIN","error");
-} else if (act==="lockPOS") { state.role=null; $("pos-gate").classList.remove("hidden"); $("pos-dashboard").classList.add("hidden"); }
+} else if (act==="lockPOS") { state.role=null;   }
 else if (act==="posSubTab") { ["orders","wallets","quotes","sync","rider","finance","settings"].forEach(k=>{ $("pos-sub-"+k).classList.toggle("hidden",k!==btn.dataset.sub); $("subbtn-"+k).classList.toggle("active",k===btn.dataset.sub); }); if (btn.dataset.sub==="wallets") renderWalletManager(); }
 else if (act==="filterOrders") { state.orderFilter=btn.dataset.filter; document.querySelectorAll(".filter-pill").forEach(p=>p.classList.toggle("active",p.dataset.filter===state.orderFilter)); renderPOS(); }
 else if (act==="editOrder") { openEditOrderModal(Number(btn.dataset.idx)); }
@@ -2870,10 +2461,10 @@ showToast(`🗑 Order ${o ? o.id : ""} removed.`);
 else if (act==="addExpense") { const d=$("exp-desc").value.trim(), a=Number($("exp-amt").value); if(!d||a<=0) return; const raw=$("exp-date").value; const date=raw?raw.split("-").reverse().map(Number).join("/"):new Date().toLocaleDateString("en-IN"); state.expenses.unshift({date,desc:d,cat:$("exp-cat").value,amount:a}); save("dah_v6_expenses",state.expenses); $("exp-desc").value=""; $("exp-amt").value=""; renderPOS(); }
 else if (act==="delExp") { state.expenses.splice(Number(btn.dataset.idx),1); save("dah_v6_expenses",state.expenses); renderPOS(); }
 else if (act==="settleRiderPayout") { const rk=decodeURIComponent(btn.dataset.riderKey), amt=Number(btn.dataset.pending); state.riderSettlements[rk]=Number(state.riderSettlements[rk]||0)+amt; save("dah_v6_rider_settlements",state.riderSettlements); state.expenses.unshift({date:new Date().toLocaleDateString("en-IN"),desc:"Rider Payout — "+parseRiderParts(rk).name,cat:"Staff & Misc",amount:amt}); save("dah_v6_expenses",state.expenses); renderPOS(); }
-else if (act==="addPosQuoteEntry"||act==="addQuoteEntry") { const t=($("pos-new-quote-text").value||$("new-quote-text").value).trim(); if(!t) return; state.quotes.push({text:t,author:($("pos-new-quote-author").value||$("new-quote-author").value).trim()||"Dry at Home • Jamshedpur"}); save("dah_v7_quotes",state.quotes); pushConfigToFirebase("quotes",state.quotes); broadcast("config_updated"); $("pos-new-quote-text").value=""; $("new-quote-text").value=""; quoteIndex=state.quotes.length-1; renderQuotesWidget(); renderPOS(); }
+else if (act==="addPosQuoteEntry"||act==="addQuoteEntry") { const t=( if(!t) return; state.quotes.push({text:t,author:( save("dah_v7_quotes",state.quotes); pushConfigToFirebase("quotes",state.quotes); broadcast("config_updated");  $("new-quote-text").value=""; quoteIndex=state.quotes.length-1; renderQuotesWidget(); renderPOS(); }
 else if (act==="delQuoteEntry") { state.quotes.splice(Number(btn.dataset.idx),1); save("dah_v7_quotes",state.quotes); pushConfigToFirebase("quotes",state.quotes); broadcast("config_updated"); quoteIndex=0; renderQuotesWidget(); renderPOS(); }
-else if (act==="saveFirebaseUrl") { const norm=normalizeFirebaseUrl($("cfg-firebase-url").value); localStorage.setItem("dah_v6_firebase_url",norm); $("cfg-firebase-url").value=norm; startFirebaseSync(); showToast("Firebase saved!"); }
-else if (act==="saveShopProfile") { state.shop={name:$("cfg-shop-name").value.trim()||state.shop.name,sub:$("cfg-shop-sub").value.trim()||state.shop.sub,upi:$("cfg-upi-id").value.trim()||state.shop.upi,commPct:Number($("cfg-comm-pct").value||10),commMin:Number($("cfg-comm-min").value||15)}; save("dah_v6_shop",state.shop); pushConfigToFirebase("shop",state.shop); broadcast("config_updated"); renderHeader(); initPwaManifestAndServiceWorker(); showToast("Saved & synced!"); }
+else if (act==="saveFirebaseUrl") { const norm=normalizeFirebaseUrl( localStorage.setItem("dah_v6_firebase_url",norm);  startFirebaseSync(); showToast("Firebase saved!"); }
+else if (act==="saveShopProfile") { state.shop={name: save("dah_v6_shop",state.shop); pushConfigToFirebase("shop",state.shop); broadcast("config_updated"); renderHeader(); initPwaManifestAndServiceWorker(); showToast("Saved & synced!"); }
 else if (act==="saveLogoSettings") { const t=$("logo-type-select").value, em=$("logo-emoji-input").value.trim()||"👔", f=$("logo-file-input").files[0]; if(t==="image"&&f){const r=new FileReader();r.onload=()=>{state.logo={type:"image",emoji:em,dataUrl:r.result};save("dah_v6_logo",state.logo);pushConfigToFirebase("logo",state.logo);broadcast("config_updated");renderHeader();showToast("Logo synced!");};r.readAsDataURL(f);}else{state.logo={type:t,emoji:em,dataUrl:state.logo.dataUrl};save("dah_v6_logo",state.logo);pushConfigToFirebase("logo",state.logo);broadcast("config_updated");renderHeader();showToast("Logo synced!");} }
 else if (act==="addCatalogGarment") {
 const en = ($("new-garment-en").value || "").trim();
@@ -2889,7 +2480,7 @@ renderCatalog(); renderBasket(); renderPOS(); showToast(`${en} catalog mein add 
 }
 else if (act==="saveGarmentRates") { document.querySelectorAll(".owner-rate-inp").forEach(i=>{const g=state.garments.find(x=>x.id===Number(i.dataset.gid));if(g&&Number(i.value)>0)g.price=Number(i.value);}); save("dah_v7_garments",state.garments); pushConfigToFirebase("garments",state.garments); broadcast("config_updated"); renderCatalog(); renderBasket(); showToast("Rates saved & synced!"); }
 else if (act==="resetGarmentRates") { state.garments=DEFAULT_GARMENTS.slice(); save("dah_v7_garments",state.garments); pushConfigToFirebase("garments",state.garments); broadcast("config_updated"); renderCatalog(); renderBasket(); renderPOS(); }
-else if (act==="updatePINs") { state.pins={staff:$("cfg-staff-pin").value.trim()||"1111",owner:$("cfg-owner-pin").value.trim()||"1234"}; save("dah_v6_pins",state.pins); pushConfigToFirebase("pins",state.pins); broadcast("config_updated"); showToast("PINs updated & synced!"); }
+else if (act==="updatePINs") { state.pins={staff: save("dah_v6_pins",state.pins); pushConfigToFirebase("pins",state.pins); broadcast("config_updated"); showToast("PINs updated & synced!"); }
 else if (act==="addRiderEntry") { const entry=formatRiderDisplay({name:$("new-rider-name").value.trim(),phone:$("new-rider-phone").value.trim(),vehicle:$("new-rider-vehicle").value.trim().toUpperCase()}); if(!entry) return; state.riders.push(entry); save("dah_v6_riders",state.riders); pushConfigToFirebase("riders",state.riders); broadcast("config_updated"); $("new-rider-name").value=""; $("new-rider-phone").value=""; $("new-rider-vehicle").value=""; renderPOS(); }
 else if (act==="delRiderEntry") { state.riders.splice(Number(btn.dataset.idx),1); save("dah_v6_riders",state.riders); pushConfigToFirebase("riders",state.riders); broadcast("config_updated"); renderPOS(); }
 else if (act==="downloadJSON") { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({...state,wallet:walletMap,walletProfiles,walletLedger},null,2)],{type:"application/json"})); a.download="DryAtHome_Backup.json"; a.click(); }
@@ -2939,7 +2530,7 @@ else if (act==="printReceipt") {
 const o=state.orders[Number(btn.dataset.idx)];
 $("print-area").innerHTML=`<div style="text-align:center;"><strong>${escapeHtml(state.shop.name)}</strong><br>${escapeHtml(o.id)} | ${escapeHtml(o.date)}</div><hr>${escapeHtml(o.name)} (${escapeHtml(o.phone)})<br>${(o.items||[]).map(i=>`${escapeHtml(i.name)}×${Number(i.qty||1)}=₹${Number(i.price||0)*Number(i.qty||1)}`).join("<br>")}<hr><strong>TOTAL: ₹${Number(o.total||0)}</strong>`;
 window.print();
-} else if (act==="dismissNewOrderAlert") $("pos-new-order-banner").classList.add("hidden");
+} else if (act==="dismissNewOrderAlert") 
 else if (act==="dismissDeliveredAlert") {
 const b = $("pos-delivered-banner"), id = String((b && b.dataset.orderId) || "");
 if (id) { dismissedDeliveredIds.add(id); knownDeliveredIds.add(id); deliveredAlertShowCounts[id] = MAX_DELIVERED_ALERT_SHOWS; save("dah_v9_del_alert_dismissed", [...dismissedDeliveredIds]); save("dah_v9_known_delivered_ids", [...knownDeliveredIds]); save("dah_v9_del_alert_counts", deliveredAlertShowCounts); }
@@ -2970,9 +2561,9 @@ document.addEventListener("change", e => {
 const el=e.target;
 if (el.id==="service-speed"||el.id==="gst-mode"||el.id==="use-wallet-credit") renderBasket();
 if (el.id==="rider-solo-order") renderRiderDuty();
-if (el.id==="rider-solo-preset"&&el.value) $("rider-solo-coords").value=el.value;
-if (el.id==="rider-preset-select"&&el.value) { $("rider-console-coords").value=el.value; $("rider-console-map").src=`https://maps.google.com/maps?q=${encodeURIComponent(el.value.replace(/\s+/g,""))}&z=16&output=embed`; }
-if (el.dataset.change==="stage") { const o=state.orders[Number(el.dataset.idx)]; o.stage=Number(el.value); o.status=STAGES[o.stage]; if(o.stage>=5 && !dismissedDeliveredIds.has(String(o.id))){knownDeliveredIds.add(String(o.id));save("dah_v9_known_delivered_ids",[...knownDeliveredIds]);showPosDeliveredAlert(o);} save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderPOS(); }
+if (el.id==="rider-solo-preset"&&el.value) 
+if (el.id==="rider-preset-select"&&el.value) {   }
+if (el.dataset.change==="stage") { const o=state.orders[Number(el.dataset.idx)]; o.stage=Number(el.value); o.status=STAGES[o.stage]; if(o.stage>=5 && !dismissedDeliveredIds.has(String(o.id))){knownDeliveredIds.add(String(o.id));save("dah_v9_known_delivered_ids",[...knownDeliveredIds]);} save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderPOS(); }
 if (el.dataset.change==="rider") { const o=state.orders[Number(el.dataset.idx)]; o.rider=el.value; save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); }
 if (el.id==="restore-json-file"&&el.files[0]) {
 const r=new FileReader();
@@ -3008,35 +2599,17 @@ r.readAsText(el.files[0]); el.value="";
 });
 
 async function revealPOS(skip=false) {
-if (!skip) {
-const p=await asyncPrompt("Staff/Owner PIN dalein:", "POS Access", "Enter PIN", "password");
-if(p===null)return;
-if(p===state.pins.owner)state.role="owner";
-else if(p===state.pins.staff)state.role="staff";
-else return showToast("Galat PIN","error");
+switchMainSection("customer");
 }
 $("nav-pos").classList.remove("hidden");
 const unlocked = Boolean(state.role);
-$("pos-gate").classList.toggle("hidden", unlocked);
-$("pos-dashboard").classList.toggle("hidden", !unlocked);
+
+
 switchMainSection("pos");
 }
 
 let taps=0, tapTimer=null;
-$("pos-secret-trigger").addEventListener("click",()=>{
-clearTimeout(tapTimer); tapTimer=setTimeout(()=>{ taps=0; },1500);
-if(++taps>=4){ taps=0; $("nav-pos").classList.remove("hidden"); $("pos-gate").classList.remove("hidden"); $("pos-dashboard").classList.add("hidden"); switchMainSection("pos"); }
-});
 
-document.addEventListener("keydown", (e) => {
-const key = (e.key || "").toLowerCase();
-if (!((e.ctrlKey || e.metaKey) && e.shiftKey && key === "p")) return;
-e.preventDefault(); e.stopPropagation();
-$("nav-pos").classList.remove("hidden");
-const unlocked = Boolean(state.role);
-$("pos-gate").classList.toggle("hidden", unlocked); $("pos-dashboard").classList.toggle("hidden", !unlocked);
-switchMainSection("pos"); $("pos-pin-input")?.focus();
-});
 
 if (syncChannel) syncChannel.onmessage=(ev)=>{ const type=ev&&ev.data&&ev.data.type; if(type==="config_updated"){ state.shop=load("dah_v6_shop",state.shop); state.garments=load("dah_v7_garments",state.garments); state.quotes=load("dah_v7_quotes",state.quotes); state.logo=load("dah_v6_logo",state.logo); state.riders=load("dah_v6_riders",state.riders); state.pins=load("dah_v6_pins",state.pins); renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); } walletMap=load(WALLET_KEY,walletMap); walletProfiles=load(WALLET_PROFILES_KEY,walletProfiles); walletLedger=load(WALLET_LEDGER_KEY,walletLedger); state.orders=load("dah_v6_orders",state.orders); scanOrdersForAlerts(state.orders); if(state.role)renderPOS(); if(state.loggedRider)renderRiderDuty(); if(unlockedHistoryPhoneKey)renderMyOrderHistory(unlockedHistoryPhoneKey,false); };
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;$("btn-install-app").classList.remove("hidden");});
@@ -3050,13 +2623,13 @@ initPwaManifestAndServiceWorker();
 syncFirebaseAuthUI();
 scheduleFirebaseTokenRefresh();
 renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); renderRepeatedCustomer(); scanOrdersForAlerts(state.orders); startFirebaseSync();
-if (location.hash === "#pos") { $("nav-pos").classList.remove("hidden"); $("pos-gate").classList.remove("hidden"); switchMainSection("pos"); }
+switchMainSection("customer");
 setInterval(()=>{ if(state.quotes.length>1 && !$("section-customer").classList.contains("hidden")){quoteIndex++;renderQuotesWidget();} },7000);
 
 const splash = $("dah-welcome-splash");
 if (splash) {
 const closeSplash = () => { splash.classList.add("splash-hide"); setTimeout(() => splash.remove(), 500); };
-if (location.hash === "#pos" || sessionStorage.getItem("dah_v10_splash_seen") === "1") splash.remove();
+if (sessionStorage.getItem("dah_v10_splash_seen") === "1") splash.remove();
 else {
 sessionStorage.setItem("dah_v10_splash_seen", "1");
 $("dah-splash-skip")?.addEventListener("click", closeSplash);
@@ -3067,4 +2640,3 @@ setTimeout(closeSplash, 2600);
 </script>
 </body>
 </html>
-```
