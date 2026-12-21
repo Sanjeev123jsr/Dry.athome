@@ -223,7 +223,7 @@
 
     <div class="fk-promo-strip">
       <div><strong>⚡ Express 24-Hr & Free Doorstep Pickup (Min. Order ₹299)</strong> in Kadma, Bistupur, Sakchi, Sonari & across Jamshedpur</div>
-      <span class="badge badge-ok">Code: FIRST20 (20% OFF)</span>
+      <span class="badge badge-ok">Code: FIRST20 (20% OFF • 1st Order)</span>
     </div>
 
     <div class="card">
@@ -347,7 +347,7 @@
               </select>
             </div>
           </div>
-          <label style="font-size:0.8rem;font-weight:700;display:block;margin-top:4px;margin-bottom:4px;">Promo Code</label>
+          <label style="font-size:0.8rem;font-weight:700;display:block;margin-top:4px;margin-bottom:4px;">Promo Code (1st Order Only)</label>
           <div class="row">
             <input type="text" id="promo-code" value="FIRST20" placeholder="Enter Promo Code" style="margin:0;">
             <button class="btn-outline" data-action="applyPromo" style="flex:0.35;">Apply</button>
@@ -515,6 +515,44 @@
     return [...new Set(list.map(normalizeIdKey).filter(Boolean))];
   };
 
+  function hasUsedFirst20(rawPhone) {
+    const pKey = normalizePhoneKey(rawPhone);
+    if (pKey.length < 10) return false;
+    return state.orders.some(o =>
+      normalizePhoneKey(o.phone) === pKey &&
+      (Number(o.disc || 0) > 0 || String(o.promoCode || "").toUpperCase() === "FIRST20")
+    );
+  }
+
+  function playFunnyPromoSound() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(520, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.18);
+      osc.frequency.exponentialRampToValueAtTime(340, ctx.currentTime + 0.30);
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(); osc.stop(ctx.currentTime + 0.36);
+    } catch {}
+
+    try {
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(
+          "Aap ek time FIRST 20 use kar chuke ho! Ab kya bacche ki jaan loge?"
+        );
+        msg.lang = "hi-IN";
+        msg.rate = 1.05;
+        msg.pitch = 1.15;
+        window.speechSynthesis.speak(msg);
+      }
+    } catch {}
+  }
+
   const initialOrders = load("dah_v6_orders", []);
   const maxSeq = initialOrders.reduce((m, o) => { const mm = String(o.id||"").match(/DAH-(\d+)/); return mm ? Math.max(m, Number(mm[1])) : m; }, 1000);
 
@@ -668,6 +706,8 @@
       items: (ord.items || []).map(i => `${i.name}x${i.qty}`).join(", "),
       itemsList: ord.items || [],
       total: Number(ord.total || 0),
+      disc: Number(ord.disc || 0),
+      promoCode: String(ord.promoCode || ""),
       express: Boolean(ord.express),
       createdAt: Date.now(),
       source: "customer-pwa"
@@ -1057,19 +1097,44 @@
       if (!name||price<=0) return showToast("Name & price dalein.","warn");
       state.basket.push({id:Date.now(),name,price,qty:1}); $("custom-name").value=""; $("custom-price").value=""; renderBasket();
     } else if (act==="clearBasket") { state.basket=[]; state.promoApplied=false; renderCatalog(); renderBasket(); }
-    else if (act==="applyPromo") { state.promoApplied=$("promo-code").value.trim().toUpperCase()==="FIRST20"; showToast(state.promoApplied?"FIRST20 applied!":"Invalid code",state.promoApplied?"info":"warn"); renderBasket(); }
-    else if (act==="pinGPS") navigator.geolocation && navigator.geolocation.getCurrentPosition(p=>$("cust-gps").value=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`);
+    else if (act==="applyPromo") {
+      const code = $("promo-code").value.trim().toUpperCase();
+      const phone = $("cust-phone").value.trim();
+      if (code === "FIRST20") {
+        if (normalizePhoneKey(phone).length < 10) {
+          return showToast("Pehle apna 10-digit mobile number dalein!", "warn");
+        }
+        if (hasUsedFirst20(phone)) {
+          state.promoApplied = false;
+          renderBasket();
+          playFunnyPromoSound();
+          return showToast("😂 Aap 1 time use kar chuke ho, ab kya bacche ki jaan loge?", "error");
+        }
+        state.promoApplied = true;
+        showToast("🎉 FIRST20 applied! (20% OFF)");
+      } else {
+        state.promoApplied = false;
+        showToast("Invalid promo code", "warn");
+      }
+      renderBasket();
+    } else if (act==="pinGPS") navigator.geolocation && navigator.geolocation.getCurrentPosition(p=>$("cust-gps").value=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`);
     else if (act==="applySamePhoneMatch" && matchedSamePhoneCustomer) {
       const m=matchedSamePhoneCustomer; $("cust-name").value=m.name||""; $("cust-address").value=m.address||""; $("cust-gps").value=m.gps||"";
       if (m.locality) $("cust-locality").value=m.locality; if (m.slot) $("cust-slot").value=m.slot;
     } else if (act==="confirmPickup"||act==="bookWhatsApp") {
       const b=calcBill(), name=$("cust-name").value.trim(), phone=$("cust-phone").value.trim();
       if (!state.basket.length) return showToast("Basket khali hai.","warn");
+      if (state.promoApplied && hasUsedFirst20(phone)) {
+        state.promoApplied = false;
+        renderBasket();
+        playFunnyPromoSound();
+        return showToast("😂 Ye number se FIRST20 pehle hi use ho chuka hai! Ab kya bacche ki jaan loge?", "error");
+      }
       if (b.total<MIN_ORDER_AMOUNT) return showToast(`Min order ₹${MIN_ORDER_AMOUNT} zaroori hai.`,"error");
       if (!name||!phone) return showToast("Name aur Phone dalein.","warn");
       state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
       const oid = `DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
-      const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
+      const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), promoCode: state.promoApplied ? "FIRST20" : "", express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
       state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders);
       const synced = await pushIntakeBookingToFirebase(ord);
       broadcast("orders_updated");
@@ -1090,7 +1155,7 @@
         ].filter(Boolean);
         window.open(`https://wa.me/919097037207?text=${encodeURIComponent(lines.join("\n"))}`,"_blank");
       }
-      state.basket=[]; $("cust-notes").value=""; renderCatalog(); renderBasket();
+      state.basket=[]; state.promoApplied=false; $("cust-notes").value=""; renderCatalog(); renderBasket();
     } else if (act==="copyLastSync") {
       const ord=state.lastOrderForSync||state.orders[0]; if(!ord) return;
       const code="DAH_SYNC:"+btoa(unescape(encodeURIComponent(JSON.stringify(ord))));
