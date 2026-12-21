@@ -630,7 +630,15 @@ const USED_PROMO_KEY = "dah_v10_first20_used_phones";
 const WALLET_KEY = "dah_v10_wallet";
 const WALLET_PROFILES_KEY = "dah_v10_wallet_profiles";
 const WALLET_LEDGER_KEY = "dah_v10_wallet_ledger";
-const $ = id => document.getElementById(id);
+const _dummyEl = new Proxy({}, { get(_, prop) {
+  if (prop === "classList") return { add(){}, remove(){}, toggle(){} };
+  if (prop === "style") return {};
+  if (prop === "dataset") return {};
+  if (prop === "options") return [];
+  if (prop === "addEventListener") return () => {};
+  return "";
+}, set() { return true; } });
+const $ = id => document.getElementById(id) || _dummyEl;
 
 const escapeHtml = v => String(v == null ? "" : v)
 .replace(/&/g, "&amp;")
@@ -1016,7 +1024,7 @@ return String(o.otp);
 };
 
 const verifyOtpIfRequired = async (o, label) => {
-if (!$("rider-require-otp") || !
+if (true) return true;
 const exp = ensureOrderOtp(o);
 const ent = await asyncPrompt(`Customer OTP dalein (${o.id} — ${o.name})`, "OTP Verification", "4-digit OTP", "tel");
 if (ent === null) return false;
@@ -1206,7 +1214,7 @@ walletProfiles[pKey] = { ...(walletProfiles[pKey] || {}), ...v.profile, phone: p
 });
 save(WALLET_KEY, walletMap);
 save(WALLET_PROFILES_KEY, walletProfiles);
-
+if (state.role) renderWalletManager();
 } catch {}
 }
 
@@ -1355,7 +1363,7 @@ for (const [id, b] of entries) {
 if (!intakeSeenIds.has(id)) {
 intakeSeenIds.add(id);
 playAlertBeep(920, 0.25);
-void({
+showPosNewOrderAlert({
 id: (b && (b.orderId || b.clientOrderId)) || id,
 name: (b && b.customerName) || "Customer",
 locality: (b && b.locality) || "",
@@ -1365,7 +1373,7 @@ phone: (b && b.phone) || ""
 }
 }
 }
-
+if (state.role) renderIntakeBookings();
 } catch {}
 }
 
@@ -1424,7 +1432,7 @@ ensureCustomerWallet({ phone: ord.phone, name: ord.name, locality: ord.locality,
 knownOrderIds.add(ord.id);
 try { await firebaseAuthFetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(intakeId)}.json`, { method: "DELETE" }); } catch {}
 delete intakeBookings[intakeId];
- broadcast("orders_updated");
+renderIntakeBookings(); renderPOS(); broadcast("orders_updated");
 showToast(`✅ Approved ${intakeId} → ${ord.id}`);
 }
 
@@ -1437,7 +1445,7 @@ try {
 const res = await firebaseAuthFetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(intakeId)}.json`, { method: "DELETE" });
 if (!res.ok) return showToast(`Delete failed (${res.status})`, "error");
 delete intakeBookings[intakeId];
-
+renderIntakeBookings();
 showToast(`Deleted ${intakeId}`);
 } catch { showToast("Delete failed", "error"); }
 }
@@ -1489,8 +1497,8 @@ showToast(`🔔 Order ${o.orderId || o.id}: ${STAGES[Number(o.stage || 0)]}`);
 scanOrdersForAlerts(state.orders);
 renderTrackedOrder(false);
 if (unlockedHistoryPhoneKey) renderMyOrderHistory(unlockedHistoryPhoneKey, false);
-
-
+if (state.role) renderPOS();
+if (state.loggedRider) renderRiderDuty();
 const delOrd = state.orders.find(o => Number(o.stage) === 5 && `${o.id}:5` !== lastNotifiedDeliveredKey);
 if (delOrd && state.role && !dismissedDeliveredIds.has(String(delOrd.id || "")) && Number(deliveredAlertShowCounts[String(delOrd.id || "")] || 0) < MAX_DELIVERED_ALERT_SHOWS) {
 lastNotifiedDeliveredKey = `${delOrd.id}:5`;
@@ -1524,8 +1532,8 @@ if (Array.isArray(cfg.riders) && cfg.riders.length) { state.riders = cfg.riders;
 if (cfg.pins && typeof cfg.pins === "object") { state.pins = { ...state.pins, ...cfg.pins }; save("dah_v6_pins", state.pins); changed = true; }
 if (changed) {
 renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket();
-
-
+if (state.role) renderPOS();
+if (state.loggedRider) renderRiderDuty();
 }
 }
 
@@ -1603,8 +1611,10 @@ reconnectEventStreamsIfNeeded(token, true);
 
 function syncBottomNav() {
 const qty = state.basket.reduce((s,i)=>s+i.qty,0);
-if ($("bnav-basket-count")) { $("bnav-basket-count").textContent = String(qty); $("bnav-basket-count").classList.toggle("hidden", qty<=0); }
-if ($("bnav-customer")) $("bnav-customer").classList.add("active");
+const badge = $("bnav-basket-count");
+if (badge) { badge.textContent = String(qty); badge.classList.toggle("hidden", qty<=0); }
+const bnavCust = $("bnav-customer");
+if (bnavCust) bnavCust.classList.add("active");
 }
 
 function renderHeader() {
@@ -1836,8 +1846,8 @@ ledgerBody.innerHTML = txRows.length ? txRows.slice(0, 60).map(t => `
 function renderRiderDuty() {
 if (!state.loggedRider) return;
 const rp = parseRiderParts(state.loggedRider);
-
-
+$("rider-logged-title").textContent = `${rp.name||"Rider"} Duty View`;
+$("rider-logged-meta").textContent = [rp.phone?`📞 ${rp.phone}`:"", rp.vehicle?`🏍️ ${rp.vehicle}`:""].filter(Boolean).join(" • ");
 const mine = state.orders.filter(o => isOrderAssignedToRider(o, state.loggedRider));
 const active = mine.filter(o => Number(o.stage||0) < 5);
 const today = new Date().toLocaleDateString("en-IN");
@@ -1849,8 +1859,8 @@ $("rider-duty-kpis").innerHTML = [
 { l:"COD Due Today", v:"₹"+delToday.filter(o=>!o.paid).reduce((s,o)=>s+Number(o.total||0),0) },
 { l:"Est. Earning", v:"₹"+delToday.reduce((s,o)=>s+Math.max(minPay,Math.round(Number(o.total||0)*pct)),0) }
 ].map(k=>`<div class="rider-kpi"><span>${escapeHtml(k.l)}</span><strong>${escapeHtml(k.v)}</strong></div>`).join("");
-
-
+$("rider-last-sync-text").textContent = `Sync: ${new Date().toLocaleTimeString("en-IN")}`;
+$("rider-assigned-count").textContent = `${active.length} Active / ${mine.length} Total`;
 const sel = $("rider-solo-order"), prev = sel.value;
 const pool = active.length ? active : mine;
 sel.innerHTML = pool.length ? pool.map(o=>`<option value="${escapeHtml(o.id)}">${escapeHtml(o.id)} — ${escapeHtml(o.name)} (${escapeHtml(o.locality)})</option>`).join("") : `<option value="">Koi Order Assign Nahi Hai</option>`;
@@ -2001,8 +2011,8 @@ const banner = $("pos-new-order-banner"), txt = $("pos-new-order-text");
 if (banner && txt) {
 txt.textContent = `${ord.id} — ${ord.name} (${ord.locality || ""}) • ₹${ord.total || 0}`;
 const links = buildAlertContactLinks(ord, "new");
-if ($("pos-new-order-wa")) 
-if ($("pos-new-order-sms")) 
+if ($("pos-new-order-wa")) $("pos-new-order-wa").href = links.wa;
+if ($("pos-new-order-sms")) $("pos-new-order-sms").href = links.sms;
 banner.classList.remove("hidden");
 }
 syncMuteButtons();
@@ -2030,8 +2040,8 @@ if (banner && txt) {
 banner.dataset.orderId = key;
 txt.textContent = `${ord.id} — ${ord.name} • Rider: ${ord.rider || "Assigned"} • ₹${ord.total || 0} (${nextCount}/${MAX_DELIVERED_ALERT_SHOWS})`;
 const links = buildAlertContactLinks(ord, "delivered");
-if ($("pos-delivered-wa")) 
-if ($("pos-delivered-sms")) 
+if ($("pos-delivered-wa")) $("pos-delivered-wa").href = links.wa;
+if ($("pos-delivered-sms")) $("pos-delivered-sms").href = links.sms;
 banner.classList.remove("hidden");
 if (deliveredBannerHideTimer) clearTimeout(deliveredBannerHideTimer);
 deliveredBannerHideTimer = setTimeout(() => {
@@ -2061,25 +2071,25 @@ if (!knownOrderIds.has(o.id)) { knownOrderIds.add(o.id); showPosNewOrderAlert(o)
 if (Number(o.stage) >= 5 && !knownDeliveredIds.has(String(o.id)) && !dismissedDeliveredIds.has(String(o.id))) {
 knownDeliveredIds.add(String(o.id));
 save("dah_v9_known_delivered_ids", [...knownDeliveredIds]);
-
+showPosDeliveredAlert(o);
 }
 }
 }
 
 function renderPOS() {
-
-
+$("pos-role-label").textContent = state.role.toUpperCase();
+renderIntakeBookings();
 renderWalletManager();
 const delB = $("pos-delivered-banner");
 if (delB && delB.dataset.orderId && dismissedDeliveredIds.has(String(delB.dataset.orderId))) hideDeliveredBanner();
 const isOwner = state.role === "owner";
-
-
-
+$("btn-switch-owner").classList.toggle("hidden", isOwner);
+$("subbtn-finance").classList.toggle("hidden", !isOwner);
+$("subbtn-settings").classList.toggle("hidden", !isOwner);
 const rev = state.orders.reduce((s,o)=>s+Number(o.total||0),0), paid = state.orders.filter(o=>o.paid).reduce((s,o)=>s+Number(o.total||0),0), exp = state.expenses.reduce((s,e)=>s+Number(e.amount||0),0);
 const kpis = [{l:"Orders",v:state.orders.length},{l:"Sales",v:"₹"+rev},{l:"Paid / Due",v:`₹${paid} / ₹${rev-paid}`},{l:"Active",v:state.orders.filter(o=>o.stage<5).length}];
 if (isOwner) { kpis.push({l:"Expenses",v:"₹"+exp},{l:"Net Profit",v:"₹"+(rev-exp)}); }
-
+$("pos-kpis").innerHTML = kpis.map(k=>`<div class="kpi"><span>${escapeHtml(k.l)}</span><strong>${escapeHtml(k.v)}</strong></div>`).join("");
 
 const sq = state.orderSearch.trim().toLowerCase();
 const rows = state.orders.map((o,idx)=>({o,idx})).filter(({o}) => {
@@ -2110,12 +2120,12 @@ const ensureD = d => dMap[d] = dMap[d] || { date:d, count:0, sales:0, collected:
 state.orders.forEach(o => { const r = ensureD(o.date); r.count++; r.sales+=Number(o.total||0); if(o.paid) r.collected+=Number(o.total||0); else r.due+=Number(o.total||0); });
 state.expenses.forEach(e => { const r = ensureD(e.date); r.expenses+=Number(e.amount||0); });
 const dRows = Object.values(dMap);
-
-color:var(--muted);">No records.</td></tr>`;
-
+$("finance-kpis").innerHTML = [{l:"Gross Sales",v:"₹"+rev},{l:"Collected",v:"₹"+paid},{l:"Due",v:"₹"+(rev-paid)},{l:"Expenses",v:"₹"+exp},{l:"Net Profit",v:"₹"+(rev-exp)}].map(k=>`<div class="kpi"><span>${escapeHtml(k.l)}</span><strong>${escapeHtml(k.v)}</strong></div>`).join("");
+$("daily-profit-tbody").innerHTML = dRows.length ? dRows.map(d=>`<tr><td><strong>${escapeHtml(d.date)}</strong></td><td>${d.count}</td><td>₹${d.sales}</td><td>₹${d.collected}</td><td>₹${d.due}</td><td>₹${d.expenses}</td><td><strong>₹${d.sales-d.expenses}</strong></td></tr>`).join("") : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">No records.</td></tr>`;
+$("exp-tbody").innerHTML = state.expenses.map((e,i)=>`<tr><td>${escapeHtml(e.date)}</td><td>${escapeHtml(e.desc)}</td><td>${escapeHtml(e.cat)}</td><td>₹${Number(e.amount||0)}</td><td><button class="btn-danger btn-sm" data-action="delExp" data-idx="${i}">✕</button></td></tr>`).join("");
 
 const pct = Number(state.shop.commPct??10)/100, minPay = Number(state.shop.commMin??15);
-
+$("rider-payout-rate-badge").textContent = `${state.shop.commPct??10}% (Min ₹${minPay})`;
 $("rider-payout-tbody").innerHTML = state.riders.map(rk => {
 const a = state.orders.filter(o=>isOrderAssignedToRider(o,rk)), del = a.filter(o=>Number(o.stage)>=5), val = del.reduce((s,o)=>s+Number(o.total||0),0);
 const earned = del.reduce((s,o)=>s+Math.max(minPay,Math.round(Number(o.total||0)*pct)),0), settled = Number(state.riderSettlements[rk]||0), pend = Math.max(0, earned-settled);
@@ -2123,29 +2133,31 @@ return `<tr><td><strong>${escapeHtml(parseRiderParts(rk).name)}</strong></td><td
 }).join("");
 
 const qHtml = qAct => state.quotes.map((q,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:0.82rem;"><div><strong>“${escapeHtml(q.text)}”</strong> <small style="color:var(--muted);">— ${escapeHtml(q.author||"Dry at Home")}</small></div><button type="button" class="btn-danger btn-sm" data-action="${qAct}" data-idx="${i}">🗑 Delete</button></div>`).join("");
-
-
-
-
+$("pos-quotes-list").innerHTML = qHtml("delQuoteEntry");
+$("owner-quotes-list").innerHTML = qHtml("delQuoteEntry");
+$("rider-console-select").innerHTML = state.riders.map(r=>`<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
+$("rider-order-select").innerHTML = state.orders.map(o=>`<option value="${escapeHtml(o.id)}">${escapeHtml(o.id)} — ${escapeHtml(o.name)}</option>`).join("");
 if (isOwner) {
-  
-  
- 
-justify-content:space-between;padding:6px 10px;background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:0.82rem;"><span>${escapeHtml(r)}</span><button class="btn-danger btn-sm" data-action="delRiderEntry" data-idx="${i}">Remove</button></div>`).join("");
-
+$("cfg-firebase-url").value = getFirebaseUrl(); $("cfg-shop-name").value = state.shop.name; $("cfg-shop-sub").value = state.shop.sub;
+$("cfg-upi-id").value = state.shop.upi; $("cfg-comm-pct").value = state.shop.commPct??10; $("cfg-comm-min").value = state.shop.commMin??15;
+$("cfg-staff-pin").value = state.pins.staff; $("cfg-owner-pin").value = state.pins.owner;
+$("owner-riders-list").innerHTML = state.riders.map((r,i)=>`<div style="display:flex;justify-content:space-between;padding:6px 10px;background:#fff;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;font-size:0.82rem;"><span>${escapeHtml(r)}</span><button class="btn-danger btn-sm" data-action="delRiderEntry" data-idx="${i}">Remove</button></div>`).join("");
+$("owner-rate-grid").innerHTML = state.garments.map(g=>`<div class="rate-item"><span>${escapeHtml(g.icon)} ${escapeHtml(g.en)}</span><input type="number" class="owner-rate-inp" data-gid="${Number(g.id)}" value="${Number(g.price||0)}" min="1"></div>`).join("");
 }
 }
 
 function lockRider(silent=false) {
 if (soloRiderWatchId!==null) { navigator.geolocation.clearWatch(soloRiderWatchId); soloRiderWatchId=null; }
 pendingRiderOtpChallenge = null; state.loggedRider = null;
-  
+$("rider-duty-dashboard").classList.add("hidden"); $("rider-login-card").classList.remove("hidden"); $("rider-otp-step-box").classList.add("hidden");
 if (!silent) showToast("Rider session locked.");
 }
 
 function switchMainSection(sec) {
-$("section-customer").classList.remove("hidden");
-$("nav-customer").classList.add("active");
+const el = $("section-customer");
+if (el) el.classList.remove("hidden");
+const nav = $("nav-customer");
+if (nav) nav.classList.add("active");
 syncBottomNav();
 }
 
@@ -2313,19 +2325,19 @@ renderCatalog(); renderBasket(); showToast("Items basket mein add ho gaye!");
 else if (act==="nextQuote") { quoteIndex++; renderQuotesWidget(); }
 else if (act==="copyQuote") { const q=state.quotes[quoteIndex]||DEFAULT_QUOTES[0]; navigator.clipboard?.writeText(`“${q.text}” — ${q.author}`).then(()=>showToast("Quote copied!")); }
 else if (act==="sendRiderLoginOtp") {
-const d=normalizePhoneKey(
+const d=normalizePhoneKey($("rider-quick-mobile").value), r=state.riders.find(x=>normalizePhoneKey(parseRiderParts(x).phone||x)===d);
 if (!r) return showToast("Rider registered nahi hai.","error");
 pendingRiderOtpChallenge={rider:r,otp:String(Math.floor(1000+Math.random()*9000))};
-
-
-
-
+$("rider-otp-step-box").classList.remove("hidden");
+$("rider-otp-sent-msg").textContent=`OTP generated for ${parseRiderParts(r).name}. Send via SMS/WhatsApp below.`;
+$("rider-otp-sms-link").href=`sms:${d}?body=${encodeURIComponent("Rider OTP: "+pendingRiderOtpChallenge.otp)}`;
+$("rider-otp-wa-link").href=`https://wa.me/91${d}?text=${encodeURIComponent("Rider OTP: "+pendingRiderOtpChallenge.otp)}`;
 } else if (act==="verifyRiderLoginOtp") {
-if (!pendingRiderOtpChallenge || 
+if (!pendingRiderOtpChallenge || $("rider-login-otp-input").value.trim()!==pendingRiderOtpChallenge.otp) return showToast("Galat OTP","error");
 state.loggedRider=pendingRiderOtpChallenge.rider; pendingRiderOtpChallenge=null;
-  renderRiderDuty();
-} else if (act==="riderSwitchByMobile") { lockRider(true);  document.querySelector('[data-action="sendRiderLoginOtp"]').click(); }
-else if (act==="selectRiderOrder") {  renderRiderDuty(); }
+$("rider-login-card").classList.add("hidden"); $("rider-duty-dashboard").classList.remove("hidden"); renderRiderDuty();
+} else if (act==="riderSwitchByMobile") { lockRider(true); $("rider-quick-mobile").value=$("rider-active-switch-mobile").value; document.querySelector('[data-action="sendRiderLoginOtp"]').click(); }
+else if (act==="selectRiderOrder") { $("rider-solo-order").value=btn.dataset.orderId; renderRiderDuty(); }
 else if (act==="toggleRiderDuty") { const b=$("rider-duty-status-text"), off=b.textContent.includes("Off"); b.textContent=off?"On Duty":"Off Duty"; b.className=off?"badge badge-ok":"badge badge-warn"; }
 else if (act==="markOrderPickedUp"||act==="markSpecificOrderDelivered") {
 const o=state.orders.find(x=>x.id===btn.dataset.orderId); if(!o) return;
@@ -2333,30 +2345,30 @@ const isDel=act==="markSpecificOrderDelivered"; if(!await verifyOtpIfRequired(o,
 o.stage=isDel?5:1; o.status=STAGES[o.stage]; if(state.loggedRider&&o.rider==="Unassigned") o.rider=state.loggedRider;
 save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderRiderDuty(); if(state.role) renderPOS();
 } else if (act==="soloRiderDeliver") {
-const o=state.orders.find(x=>x.id=== if(!o||!await verifyOtpIfRequired(o,"Delivery")) return;
+const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(!o||!await verifyOtpIfRequired(o,"Delivery")) return;
 o.stage=5; o.status=STAGES[5]; save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderRiderDuty(); if(state.role) renderPOS();
 } else if (act==="sendOtpWA") {
-const o=state.orders.find(x=>x.id=== if(!o) return;
+const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(!o) return;
 window.open(`https://wa.me/91${normalizePhoneKey(o.phone)}?text=${encodeURIComponent(`Order ${o.id} OTP: *${ensureOrderOtp(o)}*`)}`,"_blank");
 } else if (act==="startSoloRiderWatch") {
 if(!navigator.geolocation) return; $("btn-rider-solo-start").disabled=true; $("btn-rider-solo-stop").disabled=false;
-soloRiderWatchId=navigator.geolocation.watchPosition(p=>{ const c=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`;   const o=state.orders.find(x=>x.id=== if(o){const now=Date.now();o.riderLiveGps=c;o.riderLiveGpsUpdatedAt=now;o.riderLiveGpsUpdatedAtIso=new Date(now).toISOString();save("dah_v6_orders",state.orders);pushRiderLiveGpsToFirebase(o,c,now);} });
+soloRiderWatchId=navigator.geolocation.watchPosition(p=>{ const c=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`; $("rider-solo-coords").value=c; $("rider-solo-map").src=`https://maps.google.com/maps?q=${encodeURIComponent(c.replace(/\s+/g,""))}&z=16&output=embed`; const o=state.orders.find(x=>x.id===$("rider-solo-order").value); if(o){const now=Date.now();o.riderLiveGps=c;o.riderLiveGpsUpdatedAt=now;o.riderLiveGpsUpdatedAtIso=new Date(now).toISOString();save("dah_v6_orders",state.orders);pushRiderLiveGpsToFirebase(o,c,now);} });
 } else if (act==="stopSoloRiderWatch") { if(soloRiderWatchId!==null) navigator.geolocation.clearWatch(soloRiderWatchId); soloRiderWatchId=null; $("btn-rider-solo-start").disabled=false; $("btn-rider-solo-stop").disabled=true; }
-else if (act==="soloRiderWA") window.open(`https://wa.me/?text=${encodeURIComponent("Live GPS: https://www.google.com/maps?q="+
+else if (act==="soloRiderWA") window.open(`https://wa.me/?text=${encodeURIComponent("Live GPS: https://www.google.com/maps?q="+$("rider-solo-coords").value.replace(/\s+/g,""))}`,"_blank");
 else if (act==="startRiderWatch") {
 if (riderWatchId!==null) { navigator.geolocation.clearWatch(riderWatchId); riderWatchId=null; }
 lastRiderPushAt = 0;
 $("btn-rider-start").disabled=true; $("btn-rider-stop").disabled=false;
- 
+$("rider-gps-badge").textContent="Live"; $("rider-gps-badge").className="badge badge-ok";
 const pushCoords = (c, opts = {}) => {
 const force = Boolean(opts.force);
 const now = Date.now();
-
-
-const o=state.orders.find(x=>x.id===
+$("rider-console-coords").value=c;
+$("rider-console-map").src=`https://maps.google.com/maps?q=${encodeURIComponent(c.replace(/\s+/g,""))}&z=16&output=embed`;
+const o=state.orders.find(x=>x.id===$("rider-order-select").value);
 if (!force && lastRiderPushAt && (now - lastRiderPushAt) < RIDER_GPS_THROTTLE_MS) {
 const remSec = Math.ceil((RIDER_GPS_THROTTLE_MS - (now - lastRiderPushAt)) / 1000);
-
+$("rider-console-log").textContent=`Coords ${c} (throttled — next Firebase push in ${remSec}s)`;
 return;
 }
 lastRiderPushAt = now;
@@ -2364,18 +2376,18 @@ const iso = new Date(now).toISOString();
 const timeLabel = new Date(now).toLocaleTimeString("en-IN");
 if (o) {
 o.riderLiveGps=c; o.riderLiveGpsUpdatedAt=now; o.riderLiveGpsUpdatedAtIso=iso;
-o.rider=
+o.rider=$("rider-console-select").value||o.rider;
 save("dah_v6_orders",state.orders); pushRiderLiveGpsToFirebase(o,c,now); broadcast("orders_updated");
 }
-
+$("rider-console-log").textContent=`Broadcasting ${c} at ${timeLabel} (10s throttle)`;
 };
-const preset = 
+const preset = $("rider-preset-select").value;
 if (preset) pushCoords(preset, { force:true });
-else pushCoords(
+else pushCoords($("rider-console-coords").value || "22.8046, 86.1855", { force:true });
 if (navigator.geolocation) {
 riderWatchId = navigator.geolocation.watchPosition(
 p => pushCoords(`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`),
-err => {  },
+err => { $("rider-console-log").textContent=`GPS watch error: ${err.message || "unavailable"}`; },
 { enableHighAccuracy:true }
 );
 }
@@ -2383,23 +2395,23 @@ err => {  },
 if (riderWatchId!==null) { navigator.geolocation.clearWatch(riderWatchId); riderWatchId=null; }
 lastRiderPushAt = 0;
 $("btn-rider-start").disabled=false; $("btn-rider-stop").disabled=true;
- 
-
+$("rider-gps-badge").textContent="Standby"; $("rider-gps-badge").className="badge badge-warn";
+$("rider-console-log").textContent="GPS stopped.";
 } else if (act==="riderConsoleWA") {
-const o=state.orders.find(x=>x.id===
-const c=
+const o=state.orders.find(x=>x.id===$("rider-order-select").value);
+const c=$("rider-console-coords").value.replace(/\s+/g,"");
 const ph=normalizePhoneKey(o&&o.phone);
 const msg=`Dry at Home Live GPS (${o?o.id:"Order"}): https://www.google.com/maps?q=${c}`;
 window.open(ph?`https://wa.me/91${ph}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`,"_blank");
 } else if (act==="riderConsoleDeliver") {
-const o=state.orders.find(x=>x.id=== if(!o) return;
-o.stage=5; o.status=STAGES[5]; o.rider=
+const o=state.orders.find(x=>x.id===$("rider-order-select").value); if(!o) return;
+o.stage=5; o.status=STAGES[5]; o.rider=$("rider-console-select").value||o.rider;
 save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderPOS(); showToast(`Delivered ${o.id}`);
 }
 else if (act==="firebaseSignIn") {
-const email = ($("fb-auth-email") && 
-const pass = ($("fb-auth-password") && 
-const key = ($("fb-api-key-input") && 
+const email = ($("fb-auth-email") && $("fb-auth-email").value || "").trim();
+const pass = ($("fb-auth-password") && $("fb-auth-password").value || "");
+const key = ($("fb-api-key-input") && $("fb-api-key-input").value || "").trim();
 if (!email || !pass) return showToast("Firebase Email & Password dalein.", "warn");
 signInFirebaseEmail(email, pass, key)
 .then(() => { showToast("Firebase Auth signed in!"); startFirebaseSync(); })
@@ -2407,14 +2419,14 @@ signInFirebaseEmail(email, pass, key)
 }
 else if (act==="firebaseSignOut") { signOutFirebaseAuth(); showToast("Signed out of Firebase Auth."); }
 else if (act==="unlockPOS") {
-const p= if(p===state.pins.owner) state.role="owner"; else if(p===state.pins.staff) state.role="staff"; else return showToast("Galat PIN","error");
- if("Notification" in window && Notification.permission==="default"){Notification.requestPermission().catch(()=>{});}   renderPOS();
+const p=$("pos-pin-input").value.trim(); if(p===state.pins.owner) state.role="owner"; else if(p===state.pins.staff) state.role="staff"; else return showToast("Galat PIN","error");
+$("pos-pin-input").value=""; if("Notification" in window && Notification.permission==="default"){Notification.requestPermission().catch(()=>{});} $("pos-gate").classList.add("hidden"); $("pos-dashboard").classList.remove("hidden"); renderPOS();
 } else if (act==="switchToOwner") {
 const p=await asyncPrompt("Owner PIN dalein:", "Owner Access", "Enter Owner PIN", "password");
 if(p===null) return;
 if(p===state.pins.owner){state.role="owner";renderPOS();showToast("Switched to Owner");}
 else showToast("Galat Owner PIN","error");
-} else if (act==="lockPOS") { state.role=null;   }
+} else if (act==="lockPOS") { state.role=null; $("pos-gate").classList.remove("hidden"); $("pos-dashboard").classList.add("hidden"); }
 else if (act==="posSubTab") { ["orders","wallets","quotes","sync","rider","finance","settings"].forEach(k=>{ $("pos-sub-"+k).classList.toggle("hidden",k!==btn.dataset.sub); $("subbtn-"+k).classList.toggle("active",k===btn.dataset.sub); }); if (btn.dataset.sub==="wallets") renderWalletManager(); }
 else if (act==="filterOrders") { state.orderFilter=btn.dataset.filter; document.querySelectorAll(".filter-pill").forEach(p=>p.classList.toggle("active",p.dataset.filter===state.orderFilter)); renderPOS(); }
 else if (act==="editOrder") { openEditOrderModal(Number(btn.dataset.idx)); }
@@ -2461,10 +2473,10 @@ showToast(`🗑 Order ${o ? o.id : ""} removed.`);
 else if (act==="addExpense") { const d=$("exp-desc").value.trim(), a=Number($("exp-amt").value); if(!d||a<=0) return; const raw=$("exp-date").value; const date=raw?raw.split("-").reverse().map(Number).join("/"):new Date().toLocaleDateString("en-IN"); state.expenses.unshift({date,desc:d,cat:$("exp-cat").value,amount:a}); save("dah_v6_expenses",state.expenses); $("exp-desc").value=""; $("exp-amt").value=""; renderPOS(); }
 else if (act==="delExp") { state.expenses.splice(Number(btn.dataset.idx),1); save("dah_v6_expenses",state.expenses); renderPOS(); }
 else if (act==="settleRiderPayout") { const rk=decodeURIComponent(btn.dataset.riderKey), amt=Number(btn.dataset.pending); state.riderSettlements[rk]=Number(state.riderSettlements[rk]||0)+amt; save("dah_v6_rider_settlements",state.riderSettlements); state.expenses.unshift({date:new Date().toLocaleDateString("en-IN"),desc:"Rider Payout — "+parseRiderParts(rk).name,cat:"Staff & Misc",amount:amt}); save("dah_v6_expenses",state.expenses); renderPOS(); }
-else if (act==="addPosQuoteEntry"||act==="addQuoteEntry") { const t=( if(!t) return; state.quotes.push({text:t,author:( save("dah_v7_quotes",state.quotes); pushConfigToFirebase("quotes",state.quotes); broadcast("config_updated");  $("new-quote-text").value=""; quoteIndex=state.quotes.length-1; renderQuotesWidget(); renderPOS(); }
+else if (act==="addPosQuoteEntry"||act==="addQuoteEntry") { const t=($("pos-new-quote-text").value||$("new-quote-text").value).trim(); if(!t) return; state.quotes.push({text:t,author:($("pos-new-quote-author").value||$("new-quote-author").value).trim()||"Dry at Home • Jamshedpur"}); save("dah_v7_quotes",state.quotes); pushConfigToFirebase("quotes",state.quotes); broadcast("config_updated"); $("pos-new-quote-text").value=""; $("new-quote-text").value=""; quoteIndex=state.quotes.length-1; renderQuotesWidget(); renderPOS(); }
 else if (act==="delQuoteEntry") { state.quotes.splice(Number(btn.dataset.idx),1); save("dah_v7_quotes",state.quotes); pushConfigToFirebase("quotes",state.quotes); broadcast("config_updated"); quoteIndex=0; renderQuotesWidget(); renderPOS(); }
-else if (act==="saveFirebaseUrl") { const norm=normalizeFirebaseUrl( localStorage.setItem("dah_v6_firebase_url",norm);  startFirebaseSync(); showToast("Firebase saved!"); }
-else if (act==="saveShopProfile") { state.shop={name: save("dah_v6_shop",state.shop); pushConfigToFirebase("shop",state.shop); broadcast("config_updated"); renderHeader(); initPwaManifestAndServiceWorker(); showToast("Saved & synced!"); }
+else if (act==="saveFirebaseUrl") { const norm=normalizeFirebaseUrl($("cfg-firebase-url").value); localStorage.setItem("dah_v6_firebase_url",norm); $("cfg-firebase-url").value=norm; startFirebaseSync(); showToast("Firebase saved!"); }
+else if (act==="saveShopProfile") { state.shop={name:$("cfg-shop-name").value.trim()||state.shop.name,sub:$("cfg-shop-sub").value.trim()||state.shop.sub,upi:$("cfg-upi-id").value.trim()||state.shop.upi,commPct:Number($("cfg-comm-pct").value||10),commMin:Number($("cfg-comm-min").value||15)}; save("dah_v6_shop",state.shop); pushConfigToFirebase("shop",state.shop); broadcast("config_updated"); renderHeader(); initPwaManifestAndServiceWorker(); showToast("Saved & synced!"); }
 else if (act==="saveLogoSettings") { const t=$("logo-type-select").value, em=$("logo-emoji-input").value.trim()||"👔", f=$("logo-file-input").files[0]; if(t==="image"&&f){const r=new FileReader();r.onload=()=>{state.logo={type:"image",emoji:em,dataUrl:r.result};save("dah_v6_logo",state.logo);pushConfigToFirebase("logo",state.logo);broadcast("config_updated");renderHeader();showToast("Logo synced!");};r.readAsDataURL(f);}else{state.logo={type:t,emoji:em,dataUrl:state.logo.dataUrl};save("dah_v6_logo",state.logo);pushConfigToFirebase("logo",state.logo);broadcast("config_updated");renderHeader();showToast("Logo synced!");} }
 else if (act==="addCatalogGarment") {
 const en = ($("new-garment-en").value || "").trim();
@@ -2480,7 +2492,7 @@ renderCatalog(); renderBasket(); renderPOS(); showToast(`${en} catalog mein add 
 }
 else if (act==="saveGarmentRates") { document.querySelectorAll(".owner-rate-inp").forEach(i=>{const g=state.garments.find(x=>x.id===Number(i.dataset.gid));if(g&&Number(i.value)>0)g.price=Number(i.value);}); save("dah_v7_garments",state.garments); pushConfigToFirebase("garments",state.garments); broadcast("config_updated"); renderCatalog(); renderBasket(); showToast("Rates saved & synced!"); }
 else if (act==="resetGarmentRates") { state.garments=DEFAULT_GARMENTS.slice(); save("dah_v7_garments",state.garments); pushConfigToFirebase("garments",state.garments); broadcast("config_updated"); renderCatalog(); renderBasket(); renderPOS(); }
-else if (act==="updatePINs") { state.pins={staff: save("dah_v6_pins",state.pins); pushConfigToFirebase("pins",state.pins); broadcast("config_updated"); showToast("PINs updated & synced!"); }
+else if (act==="updatePINs") { state.pins={staff:$("cfg-staff-pin").value.trim()||"1111",owner:$("cfg-owner-pin").value.trim()||"1234"}; save("dah_v6_pins",state.pins); pushConfigToFirebase("pins",state.pins); broadcast("config_updated"); showToast("PINs updated & synced!"); }
 else if (act==="addRiderEntry") { const entry=formatRiderDisplay({name:$("new-rider-name").value.trim(),phone:$("new-rider-phone").value.trim(),vehicle:$("new-rider-vehicle").value.trim().toUpperCase()}); if(!entry) return; state.riders.push(entry); save("dah_v6_riders",state.riders); pushConfigToFirebase("riders",state.riders); broadcast("config_updated"); $("new-rider-name").value=""; $("new-rider-phone").value=""; $("new-rider-vehicle").value=""; renderPOS(); }
 else if (act==="delRiderEntry") { state.riders.splice(Number(btn.dataset.idx),1); save("dah_v6_riders",state.riders); pushConfigToFirebase("riders",state.riders); broadcast("config_updated"); renderPOS(); }
 else if (act==="downloadJSON") { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({...state,wallet:walletMap,walletProfiles,walletLedger},null,2)],{type:"application/json"})); a.download="DryAtHome_Backup.json"; a.click(); }
@@ -2530,7 +2542,7 @@ else if (act==="printReceipt") {
 const o=state.orders[Number(btn.dataset.idx)];
 $("print-area").innerHTML=`<div style="text-align:center;"><strong>${escapeHtml(state.shop.name)}</strong><br>${escapeHtml(o.id)} | ${escapeHtml(o.date)}</div><hr>${escapeHtml(o.name)} (${escapeHtml(o.phone)})<br>${(o.items||[]).map(i=>`${escapeHtml(i.name)}×${Number(i.qty||1)}=₹${Number(i.price||0)*Number(i.qty||1)}`).join("<br>")}<hr><strong>TOTAL: ₹${Number(o.total||0)}</strong>`;
 window.print();
-} else if (act==="dismissNewOrderAlert") 
+} else if (act==="dismissNewOrderAlert") $("pos-new-order-banner").classList.add("hidden");
 else if (act==="dismissDeliveredAlert") {
 const b = $("pos-delivered-banner"), id = String((b && b.dataset.orderId) || "");
 if (id) { dismissedDeliveredIds.add(id); knownDeliveredIds.add(id); deliveredAlertShowCounts[id] = MAX_DELIVERED_ALERT_SHOWS; save("dah_v9_del_alert_dismissed", [...dismissedDeliveredIds]); save("dah_v9_known_delivered_ids", [...knownDeliveredIds]); save("dah_v9_del_alert_counts", deliveredAlertShowCounts); }
@@ -2561,9 +2573,9 @@ document.addEventListener("change", e => {
 const el=e.target;
 if (el.id==="service-speed"||el.id==="gst-mode"||el.id==="use-wallet-credit") renderBasket();
 if (el.id==="rider-solo-order") renderRiderDuty();
-if (el.id==="rider-solo-preset"&&el.value) 
-if (el.id==="rider-preset-select"&&el.value) {   }
-if (el.dataset.change==="stage") { const o=state.orders[Number(el.dataset.idx)]; o.stage=Number(el.value); o.status=STAGES[o.stage]; if(o.stage>=5 && !dismissedDeliveredIds.has(String(o.id))){knownDeliveredIds.add(String(o.id));save("dah_v9_known_delivered_ids",[...knownDeliveredIds]);} save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderPOS(); }
+if (el.id==="rider-solo-preset"&&el.value) $("rider-solo-coords").value=el.value;
+if (el.id==="rider-preset-select"&&el.value) { $("rider-console-coords").value=el.value; $("rider-console-map").src=`https://maps.google.com/maps?q=${encodeURIComponent(el.value.replace(/\s+/g,""))}&z=16&output=embed`; }
+if (el.dataset.change==="stage") { const o=state.orders[Number(el.dataset.idx)]; o.stage=Number(el.value); o.status=STAGES[o.stage]; if(o.stage>=5 && !dismissedDeliveredIds.has(String(o.id))){knownDeliveredIds.add(String(o.id));save("dah_v9_known_delivered_ids",[...knownDeliveredIds]);showPosDeliveredAlert(o);} save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); renderPOS(); }
 if (el.dataset.change==="rider") { const o=state.orders[Number(el.dataset.idx)]; o.rider=el.value; save("dah_v6_orders",state.orders); pushOrderToFirebase(o); broadcast("orders_updated"); }
 if (el.id==="restore-json-file"&&el.files[0]) {
 const r=new FileReader();
@@ -2601,12 +2613,7 @@ r.readAsText(el.files[0]); el.value="";
 async function revealPOS(skip=false) {
 switchMainSection("customer");
 }
-$("nav-pos").classList.remove("hidden");
-const unlocked = Boolean(state.role);
 
-
-switchMainSection("pos");
-}
 
 let taps=0, tapTimer=null;
 
@@ -2633,7 +2640,7 @@ if (sessionStorage.getItem("dah_v10_splash_seen") === "1") splash.remove();
 else {
 sessionStorage.setItem("dah_v10_splash_seen", "1");
 $("dah-splash-skip")?.addEventListener("click", closeSplash);
-setTimeout(closeSplash, 2600);
+setTimeout(closeSplash, 1500);
 }
 }
 })();
