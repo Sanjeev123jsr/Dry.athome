@@ -451,6 +451,7 @@
   const FB_AUTH_KEY = "dah_v10_fb_auth_session";
   const FB_API_KEY_STORAGE = "dah_v10_fb_api_key";
   const FB_PUSH_QUEUE_KEY = "dah_v10_fb_push_queue";
+  const USED_PROMO_KEY = "dah_v10_first20_used_phones";
   const $ = id => document.getElementById(id);
 
   const escapeHtml = v => String(v == null ? "" : v)
@@ -515,28 +516,55 @@
     return [...new Set(list.map(normalizeIdKey).filter(Boolean))];
   };
 
+  function getUsedPromoPhones() {
+    const arr = load(USED_PROMO_KEY, []);
+    return Array.isArray(arr) ? arr : [];
+  }
+  function markFirst20Used(rawPhone) {
+    const pKey = normalizePhoneKey(rawPhone);
+    if (pKey.length < 10) return;
+    const set = new Set(getUsedPromoPhones());
+    set.add(pKey);
+    save(USED_PROMO_KEY, [...set]);
+  }
   function hasUsedFirst20(rawPhone) {
     const pKey = normalizePhoneKey(rawPhone);
     if (pKey.length < 10) return false;
-    return state.orders.some(o =>
-      normalizePhoneKey(o.phone) === pKey &&
-      (Number(o.disc || 0) > 0 || String(o.promoCode || "").toUpperCase() === "FIRST20")
-    );
+    if (getUsedPromoPhones().includes(pKey)) return true;
+    return state.orders.some(o => {
+      if (normalizePhoneKey(o.phone) !== pKey) return false;
+      const usedPromo = String(o.promoCode || "").toUpperCase().includes("FIRST20");
+      const hadDiscount = Number(o.disc || 0) > 0;
+      return usedPromo || hadDiscount;
+    });
   }
 
   function playFunnyPromoSound() {
     try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(520, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.18);
-      osc.frequency.exponentialRampToValueAtTime(340, ctx.currentTime + 0.30);
-      gain.gain.setValueAtTime(0.18, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
-      osc.connect(gain); gain.connect(ctx.destination);
-      osc.start(); osc.stop(ctx.currentTime + 0.36);
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        const ctx = new AudioCtx();
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        const now = ctx.currentTime;
+        const notes = [
+          { f1: 580, f2: 240, t: 0.00, d: 0.16, type: "sawtooth" },
+          { f1: 420, f2: 180, t: 0.18, d: 0.18, type: "square" },
+          { f1: 360, f2: 150, t: 0.38, d: 0.25, type: "triangle" }
+        ];
+        notes.forEach(n => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = n.type;
+          osc.frequency.setValueAtTime(n.f1, now + n.t);
+          osc.frequency.exponentialRampToValueAtTime(n.f2, now + n.t + n.d);
+          gain.gain.setValueAtTime(0.25, now + n.t);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + n.t + n.d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + n.t);
+          osc.stop(now + n.t + n.d + 0.02);
+        });
+      }
     } catch {}
 
     try {
@@ -545,9 +573,13 @@
         const msg = new SpeechSynthesisUtterance(
           "Aap ek time FIRST 20 use kar chuke ho! Ab kya bacche ki jaan loge?"
         );
-        msg.lang = "hi-IN";
-        msg.rate = 1.05;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const hiVoice = voices.find(v => /hi-IN/i.test(v.lang)) || voices.find(v => /en-IN/i.test(v.lang)) || voices[0];
+        if (hiVoice) msg.voice = hiVoice;
+        msg.lang = hiVoice ? hiVoice.lang : "hi-IN";
+        msg.rate = 1.02;
         msg.pitch = 1.15;
+        msg.volume = 1.0;
         window.speechSynthesis.speak(msg);
       }
     } catch {}
@@ -1135,7 +1167,9 @@
       state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
       const oid = `DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
       const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), promoCode: state.promoApplied ? "FIRST20" : "", express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
-      state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders);
+      state.orders.unshift(ord);
+      if (state.promoApplied) markFirst20Used(phone);
+      state.lastOrderForSync=ord; save("dah_v6_orders",state.orders);
       const synced = await pushIntakeBookingToFirebase(ord);
       broadcast("orders_updated");
       $("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden");
@@ -1193,7 +1227,15 @@
   });
 
   document.addEventListener("input", e => {
-    if (e.target.id==="cust-phone") renderRepeatedCustomer();
+    if (e.target.id==="cust-phone") {
+      renderRepeatedCustomer();
+      if (state.promoApplied && hasUsedFirst20(e.target.value)) {
+        state.promoApplied = false;
+        renderBasket();
+        playFunnyPromoSound();
+        showToast("😂 Is number se FIRST20 pehle use ho chuka hai! Ab kya bacche ki jaan loge?", "error");
+      }
+    }
     if (e.target.id==="catalog-search") { state.catalogQuery=e.target.value; renderCatalog(); }
   });
   document.addEventListener("change", e => {
