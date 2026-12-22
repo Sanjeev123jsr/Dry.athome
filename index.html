@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link id="pwa-manifest" rel="manifest">
-<title>Dry at Home — Customer App (Jamshedpur)</title>
+<title>Dry at Home — Unified Customer, Rider GPS & POS App v10 (Jamshedpur)</title>
 <style>
 :root {
 --primary: #059669;
@@ -299,6 +299,15 @@ body.printing-tags .garment-tag-card:last-child { page-break-after: auto; break-
 @media print {
 body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 }
+
+.quick-bundle-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.quick-bundle-chip { background:#fff7ed; border:1px solid #fdba74; color:#9a3412; padding:5px 10px; border-radius:999px; font-size:0.75rem; font-weight:700; }
+.quick-bundle-chip:hover { background:#ffedd5; }
+.dah-fab-wa { position:fixed; right:16px; bottom:84px; z-index:55; background:#16a34a; color:#fff; border-radius:999px; padding:10px 14px; font-size:0.8rem; font-weight:700; text-decoration:none; box-shadow:0 10px 24px rgba(22,163,74,0.32); display:inline-flex; align-items:center; gap:6px; }
+@media (min-width:781px) { .dah-fab-wa { bottom:20px; } }
+.promo-hint-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+.promo-chip { background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; padding:3px 9px; border-radius:999px; font-size:0.72rem; font-weight:700; cursor:pointer; }
+
 </style>
 </head>
 <body>
@@ -324,6 +333,7 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 <button class="btn-outline btn-sm hidden" id="btn-install-app" data-action="installPWA">📲 Install App</button>
 <a href="tel:9097037207" class="btn-outline btn-sm" style="text-decoration:none;">📞 Call Shop</a>
 <button class="btn-tab active" data-action="mainTab" data-tab="customer" id="nav-customer">🛍 Customer & Live Track</button>
+<button class="btn-tab" data-action="mainTab" data-tab="pos" id="nav-pos">🔐 POS Counter (Staff/Owner)</button>
 </div>
 </header>
 
@@ -431,6 +441,11 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 <button class="fk-cat-chip" data-action="fkCat" data-cat="winter">Winter & Home</button>
 <button class="fk-cat-chip" data-action="fkCat" data-cat="extras">Footwear & Bags</button>
 </div>
+<div class="quick-bundle-bar" id="quick-bundle-bar">
+<button type="button" class="quick-bundle-chip" data-action="applyBundle" data-bundle="office">⚡ Office Week Pack (₹390)</button>
+<button type="button" class="quick-bundle-chip" data-action="applyBundle" data-bundle="winter">❄️ Rajai & Blanket Pack (₹520)</button>
+<button type="button" class="quick-bundle-chip" data-action="applyBundle" data-bundle="wedding">✨ Ethnic / Party Pack (₹410)</button>
+</div>
 <div class="garment-grid" id="garment-grid"></div>
 </div>
 
@@ -456,6 +471,10 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 </div>
 <label style="font-size:0.8rem;font-weight:700;display:block;margin-top:4px;margin-bottom:4px;">Promo Code (1st Order Only)</label>
 <div class="row">
+<div class="promo-hint-row">
+<button type="button" class="promo-chip" data-action="fillPromo" data-code="FIRST20">Use FIRST20 (20% Off)</button>
+<button type="button" class="promo-chip" data-action="fillPromo" data-code="JSR50">JSR50 (Info)</button>
+</div>
 <input type="text" id="promo-code" value="FIRST20" placeholder="Enter Promo Code" style="margin:0;">
 <button class="btn-outline" data-action="applyPromo" style="flex:0.35;">Apply</button>
 </div>
@@ -467,6 +486,16 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 </div>
 <div id="bill-box" style="margin-top:8px;"></div>
 
+<div class="row" style="margin-top:8px;">
+<div>
+<label style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:4px;">Preferred Payment Mode</label>
+<select id="cust-pay-mode" style="margin:0;">
+<option value="UPI / QR at Doorstep">UPI / QR at Doorstep</option>
+<option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+<option value="Wallet + UPI">Wallet + UPI</option>
+</select>
+</div>
+</div>
 <h4 style="margin-top:14px;">📍 Jamshedpur Doorstep Pickup Details</h4>
 <input type="tel" id="cust-phone" placeholder="Mobile Number (10 digits) *">
 <div id="repeat-cust-wrap" class="hidden" style="margin-bottom:8px;padding:8px 10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;">
@@ -510,6 +539,405 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 </div>
 </section>
 
+<!-- RIDER OTP LOGIN + DUTY -->
+<section id="section-rider-only" class="hidden">
+<div id="rider-login-card" class="card" style="max-width:460px;margin:16px auto;">
+<div style="text-align:center;margin-bottom:10px;">
+<div style="font-size:2rem;">🛵</div>
+<h3 style="justify-content:center;margin-bottom:4px;">Rider Mobile OTP Login</h3>
+<p style="font-size:0.82rem;color:var(--muted);">Sirf registered rider apne <strong>10-digit Mobile Number</strong> par <strong>OTP</strong> verify karke duty dashboard khol sakte hain.</p>
+</div>
+<label style="font-size:0.78rem;font-weight:700;display:block;margin-bottom:4px;">Registered Rider Mobile Number *</label>
+<input type="tel" id="rider-quick-mobile" maxlength="14" placeholder="e.g. 9835011111" style="font-size:0.98rem;font-weight:700;">
+<button type="button" class="btn-primary" data-action="sendRiderLoginOtp" style="width:100%;">📲 Send Login OTP</button>
+<div id="rider-otp-step-box" class="hidden" style="padding:10px 12px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:11px;margin-top:10px;">
+<div id="rider-otp-sent-msg" style="font-size:0.79rem;font-weight:700;color:#115e59;margin-bottom:6px;"></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+<a id="rider-otp-sms-link" href="#" class="btn-outline btn-sm" style="text-decoration:none;">💬 Send via SMS</a>
+<a id="rider-otp-wa-link" href="#" target="_blank" class="btn-success btn-sm" style="text-decoration:none;">📲 Send via WhatsApp</a>
+</div>
+<input type="tel" id="rider-login-otp-input" maxlength="6" placeholder="Enter 4-digit OTP" style="font-size:1.05rem;font-weight:800;letter-spacing:0.2em;text-align:center;">
+<button type="button" class="btn-primary" data-action="verifyRiderLoginOtp" style="width:100%;">🔓 Verify OTP & Open Duty</button>
+</div>
+<button type="button" class="btn-outline" data-action="lockRiderView" style="width:100%;margin-top:8px;">← Back to Customer View</button>
+</div>
+
+<div id="rider-duty-dashboard" class="hidden">
+<div class="card">
+<h2>
+<span>🛵 <span id="rider-logged-title">Rider Duty View</span></span>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+<span id="rider-solo-badge" class="badge badge-warn">Standby</span>
+<button class="btn-outline btn-sm" data-action="riderLogout">Switch Rider</button>
+<button class="btn-outline btn-sm" data-action="lockRiderView">🔒 Lock</button>
+</div>
+</h2>
+<div id="rider-logged-meta" style="font-size:0.8rem;color:var(--muted);margin-bottom:8px;"></div>
+<div class="row" style="margin-bottom:10px;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">
+<input type="tel" id="rider-active-switch-mobile" maxlength="14" placeholder="Switch Rider Mobile" style="margin:0;padding:6px 10px;font-size:0.82rem;">
+<button type="button" class="btn-outline btn-sm" data-action="riderSwitchByMobile" style="flex:0.45;">🔄 Switch No.</button>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;font-size:0.78rem;">
+<div><strong>Duty Status:</strong> <span id="rider-duty-status-text" class="badge badge-ok">On Duty</span> <span id="rider-last-sync-text" style="color:var(--muted);margin-left:6px;">Sync: Ready</span></div>
+<div style="display:flex;align-items:center;gap:8px;">
+<label style="margin:0;display:inline-flex;align-items:center;gap:5px;font-weight:700;"><input type="checkbox" id="rider-require-otp" checked style="width:auto;margin:0;">OTP Check</label>
+<button class="btn-outline btn-sm" data-action="toggleRiderDuty">Toggle Duty</button>
+</div>
+</div>
+<div class="rider-kpi-grid" id="rider-duty-kpis"></div>
+<div class="row">
+<div><label style="font-size:0.78rem;font-weight:700;">Selected Active Order ID</label><select id="rider-solo-order" style="margin:0;"></select></div>
+<div>
+<label style="font-size:0.78rem;font-weight:700;">Jamshedpur Checkpoint Preset</label>
+<select id="rider-solo-preset" style="margin:0;">
+<option value="">-- Jump to Jamshedpur Area --</option>
+<option value="22.8046, 86.1855">Kadma / Shastrinagar Hub</option>
+<option value="22.7925, 86.1842">Bistupur Main Road</option>
+<option value="22.8152, 86.1780">Sonari Airport Area</option>
+<option value="22.8056, 86.2029">Sakchi Golchakkar</option>
+<option value="22.7788, 86.2450">Telco Colony</option>
+<option value="22.8285, 86.2185">Mango Chowk</option>
+<option value="22.7875, 86.1550">Adityapur</option>
+</select>
+</div>
+<div><label style="font-size:0.78rem;font-weight:700;">Live Coordinates</label><input type="text" id="rider-solo-coords" value="22.8046, 86.1855" readonly style="margin:0;"></div>
+</div>
+<div class="row" style="margin-top:10px;">
+<button class="btn-primary" id="btn-rider-solo-start" data-action="startSoloRiderWatch">📡 Start Live GPS</button>
+<button class="btn-danger" id="btn-rider-solo-stop" data-action="stopSoloRiderWatch" disabled>⏹ Stop GPS</button>
+</div>
+<div class="row" style="margin-top:8px;">
+<button class="btn-success" data-action="soloRiderWA">💬 Share Live GPS on WhatsApp</button>
+<button class="btn-primary" data-action="soloRiderDeliver">✅ Mark Selected Order Delivered</button>
+</div>
+<button type="button" id="btn-rider-send-otp" class="btn-outline btn-sm" style="margin-top:8px;" data-action="sendOtpWA">📲 Send OTP to Customer (WhatsApp)</button>
+<div id="rider-solo-log" style="margin-top:8px;font-size:0.8rem;color:var(--muted);">Ready to broadcast GPS...</div>
+</div>
+
+<div class="card">
+<h2><span>📦 Mujhe Assign Kiye Gaye Orders</span><span class="badge badge-ok" id="rider-assigned-count">0 Orders</span></h2>
+<div id="rider-assigned-orders-list"></div>
+</div>
+
+<div class="card">
+<h2><span>📍 Live Navigation Map</span></h2>
+<div class="map-wrapper"><iframe id="rider-solo-map" src="https://maps.google.com/maps?q=22.8046,86.1855&z=16&output=embed" loading="lazy"></iframe></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:0.8rem;">
+<span style="color:var(--muted);">Hub: Kadma, Shastrinagar, Jamshedpur</span>
+<a id="rider-solo-ext" href="https://www.google.com/maps/dir/?api=1&destination=22.8046,86.1855" target="_blank" class="btn-primary btn-sm" style="text-decoration:none;">Navigate in Google Maps ↗</a>
+</div>
+</div>
+</div>
+</section>
+
+<!-- POS COUNTER -->
+<section id="section-pos" class="hidden">
+<div id="pos-gate" class="card" style="max-width:440px;margin:24px auto;text-align:center;">
+<div style="font-size:2rem;margin-bottom:6px;">🔐</div>
+<h3 style="justify-content:center;">POS Counter Access & Firebase Auth</h3>
+<div style="text-align:left;background:#f8fafc;border:1px solid var(--border);border-radius:11px;padding:10px;margin-bottom:10px;">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+<strong style="font-size:0.8rem;">☁️ Firebase Staff Sign-In (auth != null)</strong>
+<span id="fb-auth-status-badge" class="badge badge-warn">Signed Out</span>
+</div>
+<input type="text" id="fb-api-key-input" placeholder="Firebase Web API Key (AIza...)" style="font-size:0.82rem;">
+<input type="email" id="fb-auth-email" placeholder="Staff / Owner Email" style="font-size:0.84rem;">
+<input type="password" id="fb-auth-password" placeholder="Firebase Password" style="font-size:0.84rem;">
+<button type="button" class="btn-outline btn-sm" data-action="firebaseSignIn" style="width:100%;">🔑 Sign In to Firebase</button>
+</div>
+<input type="password" id="pos-pin-input" placeholder="Enter PIN" style="text-align:center;font-size:1.1rem;letter-spacing:0.2em;">
+<button class="btn-primary" data-action="unlockPOS" style="width:100%;">Unlock POS</button>
+</div>
+
+<div id="pos-dashboard" class="hidden">
+<div class="card">
+<div class="row" style="justify-content:space-between;margin-bottom:10px;">
+<div>Logged in as: <strong id="pos-role-label">STAFF</strong> <span id="fb-auth-user-label" style="font-size:0.76rem;color:var(--muted);margin-left:6px;"></span></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;">
+<button class="btn-outline btn-sm" id="btn-fb-signout" data-action="firebaseSignOut">🚪 Firebase Sign Out</button>
+<button class="btn-warn btn-sm" id="btn-switch-owner" data-action="switchToOwner">👑 Switch to Owner PIN</button>
+<button class="btn-danger btn-sm" data-action="lockPOS">🔒 Lock POS</button>
+</div>
+</div>
+<div id="pos-new-order-banner" class="hidden" style="background:#f0fdf4;border:1px solid #86efac;color:#14532d;padding:10px 14px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.84rem;">
+<div><strong>🔔 New Customer Order Received!</strong> <span id="pos-new-order-text"></span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+<a id="pos-new-order-wa" href="#" target="_blank" class="btn-outline btn-sm" style="text-decoration:none;">💬 WA</a>
+<a id="pos-new-order-sms" href="#" class="btn-outline btn-sm" style="text-decoration:none;">✉️ SMS</a>
+<button class="btn-outline btn-sm" data-action="toggleAlertMute" id="btn-mute-alerts">🔊 Sound On</button>
+<button class="btn-success btn-sm" data-action="dismissNewOrderAlert">Got it</button>
+</div>
+</div>
+<div id="pos-delivered-banner" class="hidden" style="background:#eff6ff;border:1px solid #93c5fd;color:#1e3a8a;padding:10px 14px;border-radius:10px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:0.84rem;">
+<div><strong>✅ Order Delivered by Rider!</strong> <span id="pos-delivered-text"></span></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+<a id="pos-delivered-wa" href="#" target="_blank" class="btn-outline btn-sm" style="text-decoration:none;">💬 WA</a>
+<a id="pos-delivered-sms" href="#" class="btn-outline btn-sm" style="text-decoration:none;">✉️ SMS</a>
+<button class="btn-outline btn-sm" data-action="toggleAlertMute" id="btn-mute-alerts-del">🔊 Sound On</button>
+<button class="btn-primary btn-sm" data-action="dismissDeliveredAlert">Got it</button>
+</div>
+</div>
+<div class="kpi-grid" id="pos-kpis"></div>
+
+<div class="sub-tabs">
+<button class="sub-tab active" data-action="posSubTab" data-sub="orders" id="subbtn-orders">📋 Orders & Live Status</button>
+<button class="sub-tab" data-action="posSubTab" data-sub="wallets" id="subbtn-wallets">🪙 Customer Wallets</button>
+<button class="sub-tab" data-action="posSubTab" data-sub="sync" id="subbtn-sync">🔄 Import DAH_SYNC</button>
+<button class="sub-tab" data-action="posSubTab" data-sub="rider" id="subbtn-rider">🛵 Rider GPS</button>
+<button class="sub-tab" data-action="posSubTab" data-sub="quotes" id="subbtn-quotes">💬 Quotes</button>
+<button class="sub-tab hidden" data-action="posSubTab" data-sub="finance" id="subbtn-finance">💰 Finance & Expenses (Owner)</button>
+<button class="sub-tab hidden" data-action="posSubTab" data-sub="settings" id="subbtn-settings">⚙ PINs, Rates, Logo & Backup (Owner)</button>
+</div>
+
+<div id="pos-sub-orders">
+<div id="pos-intake-box" class="intake-box hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+<strong>📥 Pending Customer Bookings (/bookings_intake)</strong>
+<span class="badge badge-warn" id="pos-intake-count">0 Pending</span>
+</div>
+<div id="pos-intake-list"></div>
+</div>
+
+<h3>
+<span>🚚 Active Orders & Live Tracking Control</span>
+<input type="search" id="pos-order-search" placeholder="Search Order ID, Name, Phone, Area..." style="margin:0;width:250px;max-width:100%;padding:6px 10px;font-size:0.82rem;">
+</h3>
+<div class="filter-pills" id="pos-stage-filters">
+<button class="filter-pill active" data-action="filterOrders" data-filter="all">All Orders</button>
+<button class="filter-pill" data-action="filterOrders" data-filter="active">Active (In Progress)</button>
+<button class="filter-pill" data-action="filterOrders" data-filter="unpaid">Payment Due</button>
+<button class="filter-pill" data-action="filterOrders" data-filter="delivered">Delivered</button>
+</div>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Order ID</th><th>Customer & Locality</th><th>Items, Total & Payment</th><th>Live Stage</th><th>Assigned Rider & GPS</th><th>Actions</th></tr></thead>
+<tbody id="pos-orders-tbody"></tbody>
+</table>
+</div>
+</div>
+
+<div id="pos-sub-wallets" class="hidden">
+<div class="card" style="background:var(--card-subtle);">
+<h3>
+<span>➕ Add / Sync Customer to Wallet</span>
+<span class="badge badge-ok" id="wallet-total-customers-badge">0 Wallets</span>
+</h3>
+<div class="row" style="align-items:flex-end;">
+<div><label style="font-size:0.78rem;font-weight:700;">Customer Name *</label><input type="text" id="new-wallet-cust-name" placeholder="e.g. Rahul Verma" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Mobile (10 digits) *</label><input type="tel" id="new-wallet-cust-phone" maxlength="14" placeholder="e.g. 9835099999" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Locality</label><input type="text" id="new-wallet-cust-locality" placeholder="Kadma" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Opening Balance (₹)</label><input type="number" id="new-wallet-cust-bal" min="0" value="0" style="margin:0;"></div>
+<button type="button" class="btn-primary" data-action="addPosCustomerWallet" style="flex:0.45;">+ Add Customer</button>
+</div>
+</div>
+
+<div class="card">
+<h3>
+<span>📒 Customer Wallet Directory (Owner Manual Credit / Set)</span>
+<input type="search" id="wallet-search-input" placeholder="Search name or phone..." style="margin:0;width:230px;max-width:100%;padding:6px 10px;font-size:0.82rem;">
+</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Customer</th><th>Phone & Area</th><th>Wallet Balance</th><th>Orders</th><th>Owner Controls (Staff: View Only)</th></tr></thead>
+<tbody id="pos-wallet-tbody"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card" style="background:var(--card-subtle);">
+<h3><span>🧾 Wallet Ledger / Audit Log</span><span class="badge" id="wallet-ledger-filter-label">All Customers</span></h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Time</th><th>Phone</th><th>Type</th><th>Amount</th><th>Source</th><th>Note</th><th>By</th></tr></thead>
+<tbody id="pos-wallet-ledger-tbody"></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<div id="pos-sub-quotes" class="hidden">
+<div class="card" style="background:var(--card-subtle);">
+<h3>💬 POS Quotes Manager (Add New & Delete)</h3>
+<div class="row" style="align-items:flex-end;">
+<div><label style="font-size:0.78rem;font-weight:700;">New Quote / Tagline *</label><input type="text" id="pos-new-quote-text" placeholder="Jamshedpur local quote..." style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Author / Tag</label><input type="text" id="pos-new-quote-author" placeholder="Dry at Home • Jamshedpur" style="margin:0;"></div>
+<button type="button" class="btn-primary" data-action="addPosQuoteEntry" style="flex:0.45;">+ New Quote</button>
+</div>
+<div id="pos-quotes-list" style="margin-top:12px;"></div>
+</div>
+</div>
+
+<div id="pos-sub-sync" class="hidden">
+<h3>
+<span>⚡ Fast Customer Order Sync</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap;">
+<button class="btn-outline btn-sm" data-action="pasteAndSync">📋 Paste & Sync Now</button>
+<button class="btn-primary btn-sm" data-action="importSync">⚡ Import Order(s)</button>
+</div>
+</h3>
+<textarea id="sync-textarea" rows="4" placeholder="Paste WhatsApp order text or DAH_SYNC:... codes here"></textarea>
+<div id="sync-status-msg" style="font-size:0.8rem;color:var(--primary-dark);font-weight:600;"></div>
+</div>
+
+<div id="pos-sub-rider" class="hidden">
+<div class="grid-2">
+<div class="card">
+<h2><span>🛵 Rider Live GPS Transmitter</span><span id="rider-gps-badge" class="badge badge-warn">Standby</span></h2>
+<div class="row">
+<div><label style="font-size:0.78rem;font-weight:700;">Select Rider & Vehicle</label><select id="rider-console-select" style="margin:0;"></select></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Active Order ID</label><select id="rider-order-select" style="margin:0;"></select></div>
+</div>
+<div class="row" style="margin-top:8px;">
+<div>
+<label style="font-size:0.78rem;font-weight:700;">Jamshedpur Checkpoint Preset</label>
+<select id="rider-preset-select" style="margin:0;">
+<option value="">-- Jump to Jamshedpur Area --</option>
+<option value="22.8046, 86.1855">Kadma / Shastrinagar Hub</option>
+<option value="22.7925, 86.1842">Bistupur Main Road</option>
+<option value="22.8152, 86.1780">Sonari Airport Area</option>
+<option value="22.8056, 86.2029">Sakchi Golchakkar</option>
+<option value="22.7788, 86.2450">Telco Colony</option>
+<option value="22.8285, 86.2185">Mango Chowk</option>
+<option value="22.7875, 86.1550">Adityapur</option>
+</select>
+</div>
+<div><label style="font-size:0.78rem;font-weight:700;">Live Coordinates</label><input type="text" id="rider-console-coords" value="22.8046, 86.1855" readonly style="margin:0;"></div>
+</div>
+<div class="row" style="margin-top:10px;">
+<button class="btn-primary" id="btn-rider-start" data-action="startRiderWatch">📡 Start Live GPS</button>
+<button class="btn-danger" id="btn-rider-stop" data-action="stopRiderWatch" disabled>⏹ Stop GPS</button>
+</div>
+<div class="row" style="margin-top:8px;">
+<button class="btn-success" data-action="riderConsoleWA">💬 Send Live GPS to Customer WA</button>
+<button class="btn-outline" data-action="riderConsoleDeliver">✅ Mark Order Delivered</button>
+</div>
+<div id="rider-console-log" style="margin-top:10px;font-size:0.8rem;color:var(--muted);">Ready to broadcast GPS (10s throttle)...</div>
+</div>
+<div class="card">
+<h2><span>📍 Rider Live Navigation Map</span></h2>
+<div class="map-wrapper"><iframe id="rider-console-map" src="https://maps.google.com/maps?q=22.8046,86.1855&z=16&output=embed" loading="lazy"></iframe></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:0.8rem;">
+<span style="color:var(--muted);">Hub: Kadma, Shastrinagar, Jamshedpur</span>
+<a id="rider-nav-ext" href="https://www.google.com/maps/dir/?api=1&destination=22.8046,86.1855" target="_blank" class="btn-primary btn-sm" style="text-decoration:none;">Navigate in Google Maps ↗</a>
+</div>
+</div>
+</div>
+</div>
+
+<div id="pos-sub-finance" class="hidden">
+<div class="kpi-grid" id="finance-kpis"></div>
+<div class="card" style="background:var(--card-subtle);">
+<h3>
+<span>📅 Daily Profit & Expenses Ledger</span>
+<div style="display:flex;gap:6px;flex-wrap:wrap;">
+<button class="btn-accent btn-sm" data-action="exportDailyProfitXLS">📥 Daily Profit (.XLS)</button>
+<button class="btn-success btn-sm" data-action="exportXLS">📥 Full Report (.XLS)</button>
+</div>
+</h3>
+<div class="table-wrap">
+<table><thead><tr><th>Date</th><th>Orders</th><th>Gross Sales</th><th>Collected</th><th>Due</th><th>Expenses</th><th>Net Profit</th></tr></thead><tbody id="daily-profit-tbody"></tbody></table>
+</div>
+</div>
+<h3>🧾 Record Daily Expense</h3>
+<div class="row">
+<input type="date" id="exp-date" style="margin:0;">
+<input type="text" id="exp-desc" placeholder="Expense Description" style="margin:0;">
+<input type="number" id="exp-amt" placeholder="Amount (₹)" style="margin:0;">
+<select id="exp-cat" style="margin:0;">
+<option value="Rider Fuel">Rider Fuel</option><option value="Chemicals & Solvents">Chemicals & Solvents</option>
+<option value="Electricity & Steam">Electricity & Steam</option><option value="Packaging & Tags">Packaging & Tags</option>
+<option value="Staff & Misc">Staff & Misc</option>
+</select>
+<button class="btn-primary" data-action="addExpense" style="flex:0.4;">+ Add Expense</button>
+</div>
+<h3 style="margin-top:16px;"><span>📊 Expense Log</span></h3>
+<div class="table-wrap">
+<table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Amount</th><th></th></tr></thead><tbody id="exp-tbody"></tbody></table>
+</div>
+<div class="card" style="background:var(--card-subtle);margin-top:12px;">
+<h3><span>🛵 Rider Commission & Payout Settlement</span><span class="badge" id="rider-payout-rate-badge">10% (Min ₹15)</span></h3>
+<div class="table-wrap">
+<table><thead><tr><th>Rider</th><th>Assigned</th><th>Delivered</th><th>Delivered Value</th><th>Earned</th><th>Settled</th><th>Pending</th><th>Action</th></tr></thead><tbody id="rider-payout-tbody"></tbody></table>
+</div>
+</div>
+</div>
+
+<div id="pos-sub-settings" class="hidden">
+<div class="card" style="background:var(--card-subtle);">
+<h3>☁️ Live Cloud Sync (Firebase Realtime DB URL)</h3>
+<div class="row" style="align-items:flex-end;">
+<div><label style="font-size:0.78rem;font-weight:700;">Firebase Realtime DB URL</label><input type="url" id="cfg-firebase-url" placeholder="https://dry-at-home-default-rtdb.asia-southeast1.firebasedatabase.app" style="margin:0;"></div>
+<button class="btn-primary" data-action="saveFirebaseUrl" style="flex:0.45;">Save & Connect</button>
+</div>
+</div>
+<div class="card" style="background:var(--card-subtle);">
+<h3>💬 App Quotes Manager</h3>
+<div class="row" style="align-items:flex-end;">
+<div><label style="font-size:0.78rem;font-weight:700;">Quote Text *</label><input type="text" id="new-quote-text" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Author / Tag</label><input type="text" id="new-quote-author" style="margin:0;"></div>
+<button type="button" class="btn-primary" data-action="addQuoteEntry" style="flex:0.45;">+ Add Quote</button>
+</div>
+<div id="owner-quotes-list" style="margin-top:10px;"></div>
+</div>
+<div class="card" style="background:var(--card-subtle);">
+<h3>🏪 Shop Profile, Commission & UPI</h3>
+<div class="row" style="align-items:flex-end;">
+<div><label style="font-size:0.78rem;font-weight:700;">Shop Name</label><input type="text" id="cfg-shop-name" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Address & Phone</label><input type="text" id="cfg-shop-sub" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Commission (%)</label><input type="number" id="cfg-comm-pct" min="0" max="100" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Min Payout (₹)</label><input type="number" id="cfg-comm-min" min="0" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">UPI ID</label><input type="text" id="cfg-upi-id" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">GST % (POS Control)</label><input type="number" id="cfg-gst-pct" min="0" max="28" step="0.5" placeholder="0, 5, 12, 18" style="margin:0;"></div>
+<button class="btn-primary" data-action="saveShopProfile" style="flex:0.45;">Save Profile</button>
+</div>
+</div>
+<div class="card" style="background:var(--card-subtle);">
+<h3>🎨 Shop Logo</h3>
+<div class="row" style="align-items:flex-end;">
+<div><label style="font-size:0.78rem;font-weight:700;">Logo Mode</label><select id="logo-type-select" style="margin:0;"><option value="svg">Default SVG</option><option value="emoji">Emoji</option><option value="image">Image</option></select></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Emoji</label><input type="text" id="logo-emoji-input" maxlength="4" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Upload Logo</label><input type="file" id="logo-file-input" accept="image/*" style="margin:0;padding:5px;"></div>
+<button class="btn-primary" data-action="saveLogoSettings" style="flex:0.45;">Save Logo</button>
+</div>
+</div>
+<div class="card" style="background:var(--card-subtle);">
+<h3><span>🏷️ Garment Rates (₹) & Add More</span><div style="display:flex;gap:6px;"><button class="btn-outline btn-sm" data-action="resetGarmentRates">Reset</button><button class="btn-primary btn-sm" data-action="saveGarmentRates">💾 Save All Rates</button></div></h3>
+<div class="row" style="align-items:flex-end;margin-bottom:8px;">
+<div><label style="font-size:0.78rem;font-weight:700;">Garment Name (EN) *</label><input type="text" id="new-garment-en" placeholder="e.g. Banarasi Dupatta" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Hindi Name</label><input type="text" id="new-garment-hi" placeholder="e.g. बनारसी दुपट्टा" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Price (₹) *</label><input type="number" id="new-garment-price" min="1" placeholder="150" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Icon</label><input type="text" id="new-garment-icon" maxlength="4" value="👗" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Catalog / Category</label><select id="new-garment-cat" style="margin:0;"><option value="daily">Daily & Formal</option><option value="ethnic">Ethnic & Bridal</option><option value="winter">Winter & Home</option><option value="extras">Footwear & Bags</option></select></div>
+<button type="button" class="btn-accent" data-action="addCatalogGarment" style="flex:0.45;">+ Add Garment</button>
+</div>
+<div class="rate-grid" id="owner-rate-grid"></div>
+</div>
+<div class="card" style="background:var(--card-subtle);">
+<h3>🔑 Security PINs</h3>
+<div class="row" style="align-items:flex-end;">
+<div><label style="font-size:0.78rem;font-weight:700;">Staff PIN</label><input type="text" id="cfg-staff-pin" maxlength="6" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Owner PIN</label><input type="text" id="cfg-owner-pin" maxlength="6" style="margin:0;"></div>
+<button class="btn-primary" data-action="updatePINs" style="flex:0.45;">Update PINs</button>
+</div>
+</div>
+<div class="card" style="background:var(--card-subtle);">
+<h3>🛵 Riders & JSON Backup</h3>
+<div class="row" style="align-items:flex-end;">
+<div><label style="font-size:0.78rem;font-weight:700;">Name *</label><input type="text" id="new-rider-name" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Mobile *</label><input type="tel" id="new-rider-phone" style="margin:0;"></div>
+<div><label style="font-size:0.78rem;font-weight:700;">Vehicle *</label><input type="text" id="new-rider-vehicle" style="margin:0;text-transform:uppercase;"></div>
+<button class="btn-primary" data-action="addRiderEntry" style="flex:0.45;">+ Add Rider</button>
+</div>
+<div id="owner-riders-list" style="margin-top:10px;"></div>
+<div class="row" style="margin-top:12px;">
+<button class="btn-accent" data-action="downloadJSON">⬇ Download JSON Backup</button>
+<label class="btn-outline" style="text-align:center;cursor:pointer;margin:0;padding:8px 14px;border-radius:9px;font-weight:600;font-size:0.85rem;">⬆ Restore JSON <input type="file" id="restore-json-file" accept=".json" class="hidden"></label>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
 </div>
 
 <nav class="fk-bottom-nav no-print">
@@ -517,14 +945,44 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 <button class="fk-bnav-btn" data-action="fkJumpBasket" id="bnav-basket"><span>🧺</span><span>Basket</span><span class="fk-bnav-badge hidden" id="bnav-basket-count">0</span></button>
 <button class="fk-bnav-btn" data-action="fkJumpTrack" id="bnav-track"><span>📡</span><span>Track</span></button>
 <button class="fk-bnav-btn" data-action="fkJumpHistory" id="bnav-history"><span>📜</span><span>Orders</span></button>
+<button class="fk-bnav-btn" data-action="openRiderQuick" id="bnav-rider"><span>🛵</span><span>Rider</span></button>
+<button class="fk-bnav-btn" data-action="mainTab" data-tab="pos" id="bnav-pos"><span>🔐</span><span>POS</span></button>
 </nav>
 
 <div id="toast-wrap" class="toast-wrap no-print" aria-live="polite"></div>
+<a id="dah-fab-wa" class="dah-fab-wa no-print" href="https://wa.me/919097037207?text=Namaste%20Dry%20at%20Home%2C%20mujhe%20pickup%20book%20karna%20hai." target="_blank" rel="noopener">💬 WhatsApp Help</a>
 <footer class="no-print" style="text-align:center;padding:12px 16px 24px;font-size:0.75rem;color:var(--muted);">
 <span id="pos-secret-trigger" style="cursor:pointer;user-select:none;">Dry at Home • Jamshedpur</span>
 </footer>
 <div id="print-area" class="print-area hidden"></div>
 
+<div id="edit-order-modal" class="tag-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="edit-order-title">
+<div class="tag-modal dialog-modal">
+<h3 id="edit-order-title" style="margin:0;">✏️ Edit Order</h3>
+<input type="hidden" id="edit-order-idx">
+<label style="font-size:0.76rem;font-weight:700;display:block;margin-top:8px;">Customer Name</label>
+<input type="text" id="edit-order-name">
+<label style="font-size:0.76rem;font-weight:700;display:block;">Phone</label>
+<input type="tel" id="edit-order-phone">
+<label style="font-size:0.76rem;font-weight:700;display:block;">Locality</label>
+<input type="text" id="edit-order-locality">
+<label style="font-size:0.76rem;font-weight:700;display:block;">Address</label>
+<input type="text" id="edit-order-address">
+<label style="font-size:0.76rem;font-weight:700;display:block;">Total (₹)</label>
+<input type="number" id="edit-order-total" min="0">
+<label style="font-size:0.76rem;font-weight:700;display:block;">Notes</label>
+<input type="text" id="edit-order-notes">
+<div class="row" style="margin-top:4px;">
+<label style="font-size:0.8rem;font-weight:700;display:inline-flex;align-items:center;gap:6px;margin:0;">
+<input type="checkbox" id="edit-order-paid" style="width:auto;margin:0;"> Paid
+</label>
+<select id="edit-order-stage" style="margin:0;"></select>
+</div>
+<div class="dialog-actions">
+<button type="button" class="btn-outline btn-sm" data-action="closeEditOrderModal">Cancel</button>
+<button type="button" class="btn-primary btn-sm" data-action="saveEditedOrder">💾 Save Order</button>
+</div>
+</div>
 </div>
 
 <div id="async-dialog-modal" class="tag-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="async-dialog-title">
@@ -536,6 +994,22 @@ body.printing-tags @page { size: 50mm 25mm; margin: 0; }
 <button type="button" class="btn-outline btn-sm" id="async-dialog-cancel">Cancel</button>
 <button type="button" class="btn-primary btn-sm" id="async-dialog-confirm">Confirm</button>
 </div>
+</div>
+</div>
+
+<div id="tag-print-modal" class="tag-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="tag-modal-title">
+<div class="tag-modal">
+<div class="tag-modal-toolbar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:10px;">
+<div>
+<h3 id="tag-modal-title" style="margin:0;">🏷️ Garment Tag Print Preview</h3>
+<small id="tag-modal-sub" style="color:var(--muted);"></small>
+</div>
+<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+<button type="button" class="btn-primary btn-sm" data-action="printTagLabelsNow">🖨️ Print 50×25mm Tags</button>
+<button type="button" class="btn-outline btn-sm" data-action="closeTagModal">✕ Close</button>
+</div>
+</div>
+<div id="tag-preview-grid" class="tag-preview-grid"></div>
 </div>
 </div>
 
@@ -1547,7 +2021,9 @@ reconnectEventStreamsIfNeeded(token, true);
 function syncBottomNav() {
 const qty = state.basket.reduce((s,i)=>s+i.qty,0);
 if ($("bnav-basket-count")) { $("bnav-basket-count").textContent = String(qty); $("bnav-basket-count").classList.toggle("hidden", qty<=0); }
-if($("bnav-customer")) $("bnav-customer").classList.add("active");
+$("bnav-customer").classList.toggle("active", !$("section-customer").classList.contains("hidden"));
+$("bnav-rider").classList.toggle("active", !$("section-rider-only").classList.contains("hidden"));
+$("bnav-pos").classList.toggle("active", !$("section-pos").classList.contains("hidden"));
 }
 
 function renderHeader() {
@@ -2095,8 +2571,14 @@ if (!silent) showToast("Rider session locked.");
 }
 
 function switchMainSection(sec) {
-const cust = $("section-customer"); if (cust) cust.classList.remove("hidden");
-const navC = $("nav-customer"); if (navC) navC.classList.add("active");
+if (state.loggedRider && sec!=="rider") lockRider(true);
+$("section-customer").classList.toggle("hidden", sec!=="customer");
+$("section-pos").classList.toggle("hidden", sec!=="pos");
+$("section-rider-only").classList.toggle("hidden", sec!=="rider");
+$("nav-customer").classList.toggle("active", sec==="customer");
+$("nav-pos").classList.toggle("active", sec==="pos");
+if (sec==="pos" && state.role) renderPOS();
+if (sec==="rider" && state.loggedRider) renderRiderDuty();
 syncBottomNav();
 }
 
@@ -2118,6 +2600,26 @@ if (!g) return;
 if (act==="inc") idx>-1?state.basket[idx].qty++:state.basket.push({id:g.id,name:g.en,price:g.price,qty:1});
 else if (idx>-1) { state.basket[idx].qty--; if (state.basket[idx].qty<=0) state.basket.splice(idx,1); }
 renderCatalog(); renderBasket();
+} else if (act==="fillPromo") {
+$("promo-code").value = btn.dataset.code || "FIRST20";
+document.querySelector('[data-action="applyPromo"]')?.click();
+} else if (act==="applyBundle") {
+const bundle = btn.dataset.bundle;
+const map = {
+office: [{id:1,qty:3},{id:2,qty:3}],
+winter: [{id:17,qty:1},{id:15,qty:1}],
+wedding: [{id:6,qty:1},{id:3,qty:1}]
+};
+const pick = map[bundle] || [];
+pick.forEach(p => {
+const g = state.garments.find(x => Number(x.id) === p.id);
+if (!g) return;
+const idx = state.basket.findIndex(b => Number(b.id) === p.id);
+if (idx > -1) state.basket[idx].qty += p.qty;
+else state.basket.push({ id:g.id, name:g.en, price:g.price, qty:p.qty });
+});
+renderCatalog(); renderBasket();
+showToast("🧺 Pack basket mein add ho gaya!");
 } else if (act==="clearBasket") { state.basket=[]; state.promoApplied=false; if ($("use-wallet-credit")) $("use-wallet-credit").checked = false; renderCatalog(); renderBasket(); }
 else if (act==="applyPromo") {
 const code = $("promo-code").value.trim().toUpperCase();
@@ -2162,7 +2664,7 @@ if ((b.total + b.walletUsed)<MIN_ORDER_AMOUNT) return showToast(`Min order ₹${
 if (!name||!phone) return showToast("Name aur Phone dalein.","warn");
 state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
 const oid = `DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
-const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, riderLiveGpsUpdatedAtIso:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), promoCode: state.promoApplied ? "FIRST20" : "", express:b.isExpress, paid:false, payMode:"", items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, walletEarned:0, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
+const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, riderLiveGpsUpdatedAtIso:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), promoCode: state.promoApplied ? "FIRST20" : "", express:b.isExpress, paid:false, payMode:($("cust-pay-mode")?.value||"UPI / QR at Doorstep"), items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, walletEarned:0, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
 state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders);
 ensureCustomerWallet({ phone, name, locality: ord.locality, address: ord.address, source: "ORDER_BOOKING" });
 if (b.walletUsed > 0) adjustWalletBalance(phone, -b.walletUsed, { name, locality: ord.locality, address: ord.address, source: "POS_REDEEM", note: `Order ${oid}`, createdBy: "customer" });
@@ -2500,6 +3002,111 @@ else showInstallGuideModal();
 }
 });
 
+
+
+const GARMENT_ICON_RULES = [
+  { re: /saree|sari|banarasi|silk saree/i, icon: "🥻", cat: "ethnic" },
+  { re: /lehenga|lehnga|ghagra|anarkali|gown/i, icon: "👗", cat: "ethnic" },
+  { re: /sherwani|pagdi|safa|bandhgala/i, icon: "👑", cat: "ethnic" },
+  { re: /kurta|pajama|pyjama|pathani|nehru|modi/i, icon: "🕌", cat: "ethnic" },
+  { re: /salwar|kameez|suit|chunni|odhni|dupatta/i, icon: "👚", cat: "ethnic" },
+  { re: /blouse|choli|top|tunic/i, icon: "👘", cat: "ethnic" },
+  { re: /blazer|coat|waistcoat/i, icon: "🧥", cat: "daily" },
+  { re: /2-piece|3-piece|tuxedo/i, icon: "🤵", cat: "daily" },
+  { re: /shirt|t-shirt|tshirt|polo|uniform/i, icon: "👕", cat: "daily" },
+  { re: /trouser|pant|jeans|denim|shorts|capri|leggings|plazo|palazzo/i, icon: "👖", cat: "daily" },
+  { re: /jacket|hoodie|parka|windcheater/i, icon: "🧤", cat: "winter" },
+  { re: /sweater|cardigan|pullover|shrug|poncho/i, icon: "🧶", cat: "winter" },
+  { re: /shawl|stole|scarf|muffler|muflar/i, icon: "🧣", cat: "winter" },
+  { re: /double blanket|comforter|duvet/i, icon: "🛌", cat: "winter" },
+  { re: /blanket|kambal/i, icon: "🛏️", cat: "winter" },
+  { re: /razai|quilt|dohar/i, icon: "🛋️", cat: "winter" },
+  { re: /bedsheet|pillow|cushion/i, icon: "🪟", cat: "winter" },
+  { re: /curtain|parda/i, icon: "🚪", cat: "winter" },
+  { re: /sofa|cover|carpet|mat/i, icon: "🪑", cat: "winter" },
+  { re: /shoe|shoes|sneaker|boot|sandal|slipper|chappal/i, icon: "👟", cat: "extras" },
+  { re: /bag|handbag|backpack|purse|tote|luggage/i, icon: "🎒", cat: "extras" },
+  { re: /toy|teddy|doll/i, icon: "🧸", cat: "extras" },
+  { re: /tie|cap|hat|gloves|socks/i, icon: "👔", cat: "daily" }
+];
+
+function autoDetectGarmentIconAndCat(enText) {
+  const txt = String(enText || "").trim();
+  if (!txt) return null;
+  for (const rule of GARMENT_ICON_RULES) {
+    if (rule.re.test(txt)) return rule;
+  }
+  return null;
+}
+
+const HINDI_WORD_MAP = {
+  "banarasi":"बनारसी", "saree":"साड़ी", "sari":"साड़ी", "dupatta":"दुपट्टा", "kurta":"कुर्ता",
+  "pajama":"पजामा", "pyjama":"पजामा", "salwar":"सलवार", "kameez":"कमीज़", "suit":"सूट",
+  "lehenga":"लहंगा", "lehnga":"लहंगा", "sherwani":"शेरवानी", "blouse":"ब्लाउज", "choli":"चोली",
+  "shawl":"शॉल", "stole":"स्टोल", "sweater":"स्वेटर", "cardigan":"कार्डिगन", "jacket":"जैकेट",
+  "coat":"कोट", "blazer":"ब्लेज़र", "shirt":"शर्ट", "t-shirt":"टी-शर्ट", "tshirt":"टी-शर्ट",
+  "pant":"पैंट", "trouser":"पैंट", "trousers":"पैंट", "jeans":"जींस", "dhoti":"धोती",
+  "lungi":"लुंगी", "towel":"तौलिया", "bedsheet":"बेडशीट", "blanket":"कंबल", "kambal":"कंबल",
+  "razai":"रजाई", "quilt":"रजाई", "curtain":"पर्दा", "parda":"पर्दा", "sofa":"सोफा",
+  "cover":"कवर", "pillow":"तकिया", "cushion":"कुशन", "carpet":"कालीन", "mat":"मैट",
+  "shoes":"जूते", "shoe":"जूता", "sneakers":"स्नीकर्स", "bag":"बैग", "handbag":"हैंडबैग",
+  "backpack":"बैकपैक", "toy":"टॉय", "soft":"सॉफ्ट", "tie":"टाई", "scarf":"स्कार्फ",
+  "cap":"टोपी", "hat":"टोपी", "socks":"मोजे", "gloves":"दस्ताने", "silk":"सिल्क",
+  "cotton":"कॉटन", "woolen":"ऊनी", "wool":"ऊनी", "velvet":"वेलवेट", "fancy":"फैंसी",
+  "heavy":"भारी", "bridal":"ब्राइडल", "wedding":"वेडिंग", "single":"सिंगल", "double":"डबल",
+  "white":"सफेद", "black":"काला", "red":"लाल", "blue":"नीला", "green":"हरा",
+  "yellow":"पीला", "pink":"गुलाबी", "gold":"गोल्ड", "golden":"गोल्डन", "silver":"सिल्वर",
+  "designer":"डिजाइनर", "embroidery":"कढ़ाई", "embroidered":"कढ़ाई वाला", "zari":"ज़री",
+  "chikankari":"चिकनकारी", "chikan":"चिकन", "organza":"ऑर्गेंजा", "georgette":"जॉर्जेट",
+  "chiffon":"शिफॉन", "linen":"लिनन", "denim":"डेनिम", "leather":"लेदर", "winter":"विंटर",
+  "party":"पार्टी", "wear":"वेयर", "set":"सेट", "piece":"पीस", "2-piece":"2-पीस", "3-piece":"3-पीस",
+  "kids":"बच्चों का", "baby":"बेबी", "men":"मेंस", "mens":"मेंस", "women":"लेडीज", "ladies":"लेडीज",
+  "frock":"फ्रॉक", "gown":"गाउन", "dress":"ड्रेस", "top":"टॉप", "skirt":"स्कर्ट", "plazo":"प्लाजो",
+  "palazzo":"प्लाजो", "leggings":"लेगिंग्स", "chunni":"चुन्नी", "odhni":"ओढ़नी", "pagdi":"पगड़ी",
+  "safa":"साफा", "muflar":"मफलर", "muffler":"मफलर", "hoodie":"हुडी", "track":"ट्रैक", "tracksuit":"ट्रैकसूट",
+  "shorts":"शॉर्ट्स", "bermuda":"बरमूडा", "capri":"कैप्री", "waistcoat":"वेस्टकोट", "nehru":"नेहरू",
+  "modi":"मोदी", "bandhgala":"बंदगला", "pathani":"पठानी", "anarkali":"अनारकली", "ghagra":"घाघरा",
+  "petticoat":"पेटीकोट", "nighty":"नाइटी", "night":"नाइट", "apron":"एप्रन", "table":"टेबल", "cloth":"क्लॉथ",
+  "runner":"रनर", "comforter":"कम्फर्टर", "duvet":"डुवेट", "rajai":"रजाई", "dohar":"दोहर",
+  "shrug":"श्रग", "poncho":"पोंचो", "uniform":"यूनिफॉर्म", "school":"स्कूल", "office":"ऑफिस",
+  "steam":"स्टीम", "press":"प्रेस", "iron":"आयरन", "wash":"वॉश", "dry":"ड्राई", "clean":"क्लीन", "polish":"पॉलिश"
+};
+
+function autoTranslateGarmentToHindi(enText) {
+  if (!enText || !enText.trim()) return "";
+  return enText.trim().split(/(\s+|\/|-|,)/).map(tok => {
+    const low = tok.toLowerCase();
+    return HINDI_WORD_MAP[low] || tok;
+  }).join("");
+}
+
+let hindiAutoTimer = null;
+async function updateGarmentHindiAuto(enVal) {
+  const hiInp = $("new-garment-hi");
+  if (!hiInp) return;
+  // If user manually edited Hindi to something unrelated and not empty, don't overwrite while they edit Hindi directly
+  const localHi = autoTranslateGarmentToHindi(enVal);
+  hiInp.value = localHi;
+
+  // Online Google Input Tools / Transliteration fallback for any remaining English letters
+  if (/[a-zA-Z]/.test(localHi) && navigator.onLine) {
+    clearTimeout(hindiAutoTimer);
+    hindiAutoTimer = setTimeout(async () => {
+      try {
+        const words = enVal.trim().split(/\s+/);
+        const res = await fetch(`https://inputtools.google.com/request?text=${encodeURIComponent(enVal.trim())}&itc=hi-t-i0-und&num=1&cp=0&cs=1&ie=utf-8&oe=utf-8`);
+        const data = await res.json();
+        if (data && data[0] === "SUCCESS" && data[1] && data[1][0] && data[1][0][1] && data[1][0][1][0]) {
+          // Only apply if English input hasn't changed dramatically
+          if ($("new-garment-en").value.trim() === enVal.trim()) {
+            hiInp.value = data[1][0][1][0];
+          }
+        }
+      } catch {}
+    }, 300);
+  }
+}
+
 document.addEventListener("input", e => {
 if (e.target.id==="cust-phone") {
 renderRepeatedCustomer();
@@ -2513,6 +3120,16 @@ showToast("😂 Is number se FIRST20 pehle use ho chuka hai!", "error");
 if (e.target.id==="catalog-search") { state.catalogQuery=e.target.value; renderCatalog(); }
 if (e.target.id==="pos-order-search") { state.orderSearch=e.target.value; renderPOS(); }
 if (e.target.id==="wallet-search-input") { walletSearchQuery=e.target.value; renderWalletManager(); }
+if (e.target.id==="new-garment-en") {
+  updateGarmentHindiAuto(e.target.value);
+  const match = autoDetectGarmentIconAndCat(e.target.value);
+  if (match) {
+    const iconInp = $("new-garment-icon");
+    const catSel = $("new-garment-cat");
+    if (iconInp) iconInp.value = match.icon;
+    if (catSel && match.cat) catSel.value = match.cat;
+  }
+}
 });
 document.addEventListener("change", e => {
 const el=e.target;
@@ -2555,7 +3172,7 @@ r.readAsText(el.files[0]); el.value="";
 }
 });
 
-async function revealPOS(skip=false) { return;
+async function revealPOS(skip=false) {
 if (!skip) {
 const p=await asyncPrompt("Staff/Owner PIN dalein:", "POS Access", "Enter PIN", "password");
 if(p===null)return;
@@ -2571,7 +3188,7 @@ switchMainSection("pos");
 }
 
 let taps=0, tapTimer=null;
-$("pos-secret-trigger")?.addEventListener("click",()=>{ return;
+$("pos-secret-trigger").addEventListener("click",()=>{
 clearTimeout(tapTimer); tapTimer=setTimeout(()=>{ taps=0; },1500);
 if(++taps>=4){ taps=0; $("nav-pos").classList.remove("hidden"); $("pos-gate").classList.remove("hidden"); $("pos-dashboard").classList.add("hidden"); switchMainSection("pos"); }
 });
@@ -2598,7 +3215,7 @@ initPwaManifestAndServiceWorker();
 syncFirebaseAuthUI();
 scheduleFirebaseTokenRefresh();
 renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); renderRepeatedCustomer(); scanOrdersForAlerts(state.orders); startFirebaseSync();
-switchMainSection("customer");
+if (location.hash === "#pos") { $("nav-pos").classList.remove("hidden"); $("pos-gate").classList.remove("hidden"); switchMainSection("pos"); }
 setInterval(()=>{ if(state.quotes.length>1 && !$("section-customer").classList.contains("hidden")){quoteIndex++;renderQuotesWidget();} },7000);
 
 const splash = $("dah-welcome-splash");
