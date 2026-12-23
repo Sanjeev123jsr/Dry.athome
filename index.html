@@ -138,7 +138,7 @@ input, select {
     </div>
   </div>
   <div class="nav-controls">
-    <button type="button" class="btn-outline btn-sm hidden" id="btn-install-app" data-action="installPWA">📲 Install App</button>
+    <button type="button" class="btn-outline btn-sm" id="btn-install-app" data-action="installPWA">📲 Install App</button>
     <a href="tel:9097037207" class="btn-outline btn-sm" style="text-decoration:none;">📞 Call Hub</a>
     <button type="button" class="btn-outline btn-sm" data-action="openFirebaseCfg">☁️ Firebase</button>
   </div>
@@ -642,7 +642,19 @@ document.addEventListener("click", async e => {
   } else if (act === "soloRiderWA") {
     window.open(`https://wa.me/?text=${encodeURIComponent("Live GPS: https://www.google.com/maps?q=" + $("rider-solo-coords").value.replace(/\s+/g,""))}`, "_blank");
   } else if (act === "installPWA") {
-    if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice.catch(() => {}); deferredPrompt = null; }
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      const res = await deferredPrompt.userChoice.catch(() => null);
+      if (res && res.outcome === "accepted") showToast("App install ho raha hai!");
+      deferredPrompt = null;
+    } else {
+      openDialogModal({
+        title: "📲 Install Dry at Home — Rider App",
+        message: "Browser menu (⋮ ya Share button) kholein aur 'Install app' ya 'Add to Home screen' select karein. Android Chrome/Edge par HTTPS hosting ke saath direct install prompt milta hai.",
+        confirmText: "Theek hai",
+        isPrompt: false
+      });
+    }
   }
 });
 
@@ -656,6 +668,21 @@ document.addEventListener("change", e => {
 });
 
 if (syncChannel) syncChannel.onmessage = () => { state.orders = load("dah_v6_orders", state.orders); if (state.loggedRider) renderRiderDuty(); };
+
+// Setup dynamic PWA manifest
+try {
+  const m = {
+    name: "Dry at Home — Rider App",
+    short_name: "Rider App",
+    start_url: ".",
+    display: "standalone",
+    background_color: "#064e3b",
+    theme_color: "#059669"
+  };
+  const blob = new Blob([JSON.stringify(m)], { type: "application/manifest+json" });
+  const link = $("pwa-manifest");
+  if (link) link.href = URL.createObjectURL(blob);
+} catch {}
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; $("btn-install-app").classList.remove("hidden"); });
 const updNet = () => { $("net-status").classList.toggle("offline", !navigator.onLine); $("net-status-text").textContent = navigator.onLine ? "Online" : "Offline Mode"; };
 updNet();
