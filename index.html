@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,691 +7,1136 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link id="pwa-manifest" rel="manifest">
-<title>Dry at Home — Rider App (Jamshedpur)</title>
+<title>Dry at Home — Customer App v10 (Jamshedpur)</title>
 <style>
 :root {
-  --primary: #059669;
-  --primary-dark: #064e3b;
-  --primary-soft: #d1fae5;
-  --accent: #ea580c;
-  --bg: radial-gradient(circle at top left, #fff7ed 0%, #f1f5f9 48%, #ecfdf5 100%);
-  --card: rgba(255, 255, 255, 0.96);
-  --card-subtle: #fffbf5;
-  --text: #1e293b;
-  --muted: #64748b;
-  --border: #e2e8f0;
-  --danger: #e11d48;
-  --success: #059669;
-  --warn: #d97706;
-  --radius: 18px;
-  --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
+--primary: #059669;
+--primary-dark: #064e3b;
+--primary-soft: #d1fae5;
+--accent: #ea580c;
+--bg: radial-gradient(circle at top left, #fff7ed 0%, #f1f5f9 48%, #ecfdf5 100%);
+--card: rgba(255, 255, 255, 0.96);
+--card-subtle: #fffbf5;
+--text: #1e293b;
+--muted: #64748b;
+--border: #e2e8f0;
+--danger: #e11d48;
+--success: #059669;
+--warn: #d97706;
+--radius: 18px;
+--shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 html, body {
-  background: var(--bg);
-  background-attachment: fixed;
-  color: var(--text);
-  min-height: 100vh;
-  line-height: 1.5;
-  max-width: 100%;
-  overflow-x: hidden;
+background: var(--bg);
+background-attachment: fixed;
+color: var(--text);
+min-height: 100vh;
+line-height: 1.5;
+max-width: 100%;
+width: 100%;
+overflow-x: hidden;
 }
+
+#dah-welcome-splash {
+position: fixed;
+inset: 0;
+z-index: 300;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+gap: 14px;
+padding: 24px;
+text-align: center;
+color: #fff;
+background: linear-gradient(135deg, #064e3b 0%, #059669 55%, #ea580c 120%);
+transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+#dah-welcome-splash.splash-hide {
+opacity: 0;
+visibility: hidden;
+pointer-events: none;
+}
+.dah-welcome-art {
+width: 112px;
+height: 112px;
+border-radius: 28px;
+background: rgba(255, 255, 255, 0.18);
+border: 2px solid rgba(255, 255, 255, 0.35);
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 3.3rem;
+box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+animation: dahSplashFloat 1.8s ease-in-out infinite;
+}
+.dah-welcome-text {
+max-width: 540px;
+font-size: 1.15rem;
+font-weight: 800;
+line-height: 1.45;
+text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+animation: dahSplashFadeUp 0.7s ease both;
+}
+@keyframes dahSplashFloat {
+0%, 100% { transform: translateY(0) scale(1); }
+50% { transform: translateY(-8px) scale(1.04); }
+}
+@keyframes dahSplashFadeUp {
+from { opacity: 0; transform: translateY(14px); }
+to { opacity: 1; transform: translateY(0); }
+}
+
 header {
-  background: linear-gradient(120deg, #064e3b 0%, #059669 52%, #ea580c 115%);
-  color: #fff;
-  padding: 14px 20px;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  box-shadow: 0 8px 24px rgba(6, 78, 59, 0.24);
-  position: sticky;
-  top: 0;
-  z-index: 50;
+background: linear-gradient(120deg, #064e3b 0%, #059669 52%, #ea580c 115%);
+color: #fff;
+padding: 15px 22px;
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+align-items: center;
+gap: 12px;
+box-shadow: 0 8px 24px rgba(6, 78, 59, 0.24);
+border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+position: sticky;
+top: 0;
+z-index: 50;
+width: 100%;
+max-width: 100vw;
 }
-.brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 240px; }
+.brand { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 260px; }
+.brand > div:last-child { min-width: 0; flex: 1; }
 #brand-logo-wrap {
-  width: 44px; height: 44px; border-radius: 12px;
-  background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.28);
-  display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-size: 1.5rem;
+width: 46px; height: 46px; border-radius: 13px;
+background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.28);
+display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; font-size: 1.55rem;
 }
-.brand h1 { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.brand p { font-size: 0.76rem; opacity: 0.94; }
+#brand-logo-wrap svg, #brand-logo-wrap img { width: 100%; height: 100%; object-fit: cover; }
+.brand h1 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; overflow-wrap: anywhere; }
+.brand p { font-size: 0.78rem; opacity: 0.94; margin-top: 2px; overflow-wrap: anywhere; }
+
 .net-pill {
-  display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
-  font-size: 0.7rem; font-weight: 700; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.25);
+display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+font-size: 0.7rem; font-weight: 700; background: rgba(255, 255, 255, 0.18); border: 1px solid rgba(255, 255, 255, 0.25);
 }
 .net-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
 .net-pill.offline .net-dot { background: #fbbf24; }
-.nav-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
+.nav-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-width: 0; }
 button {
-  cursor: pointer; border: none; border-radius: 9px; padding: 8px 14px; font-weight: 600; font-size: 0.85rem;
-  transition: transform 0.12s ease, background-color 0.15s ease;
+cursor: pointer; border: none; border-radius: 9px; padding: 8px 14px; font-weight: 600; font-size: 0.85rem;
+transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+max-width: 100%;
 }
 button:active { transform: scale(0.98); }
 .btn-primary { background: var(--primary); color: #fff; }
 .btn-primary:hover { background: var(--primary-dark); }
 .btn-accent { background: var(--accent); color: #fff; }
 .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-.btn-danger { background: var(--danger); color: #fff; }
 .btn-success { background: var(--success); color: #fff; }
-.btn-warn { background: var(--warn); color: #fff; }
 .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 7px; }
 
-.container { max-width: 1120px; width: 100%; margin: 18px auto 36px; padding: 0 14px; }
+.container { max-width: 1280px; width: 100%; margin: 18px auto 32px; padding: 0 14px; min-width: 0; }
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; width: 100%; min-width: 0; }
+.grid-2 > div { min-width: 0; max-width: 100%; }
+@media (max-width: 920px) { .grid-2 { grid-template-columns: minmax(0, 1fr); } }
+
 .card {
-  background: var(--card); border-radius: var(--radius); padding: 16px;
-  border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 16px;
+background: var(--card); border-radius: var(--radius); padding: 16px 16px;
+border: 1px solid var(--border); box-shadow: var(--shadow-sm); margin-bottom: 16px;
+width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden;
 }
-.card h2, .card h3 { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.card h2, .card h3, .card h4 { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .card h2 { font-size: 1.05rem; }
-.card h3 { font-size: 0.98rem; }
+.card h4 { font-size: 0.94rem; }
 
-input, select {
-  width: 100%; padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px;
-  font-size: 0.88rem; margin-bottom: 8px; background: #fff; color: var(--text);
+.garment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; width: 100%; min-width: 0; }
+.g-card {
+background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%); border: 1px solid var(--border);
+border-radius: 14px; padding: 12px 10px; text-align: center; user-select: none; min-width: 0;
 }
-.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.row > * { flex: 1 1 160px; min-width: 0; }
+.g-card.has-qty { border-color: var(--primary); background: linear-gradient(160deg, #f0fdfa 0%, #ffffff 100%); }
+.g-icon {
+width: 46px; height: 46px; margin: 0 auto 8px; border-radius: 12px;
+background: linear-gradient(135deg, var(--primary-soft), #e0f2fe); display: flex; align-items: center; justify-content: center; font-size: 1.45rem;
+}
+.g-name { font-weight: 700; font-size: 0.83rem; margin-bottom: 3px; min-height: 2.3em; display: flex; align-items: center; justify-content: center; overflow-wrap: anywhere; }
+.g-price { color: var(--primary-dark); font-weight: 800; font-size: 0.92rem; margin-bottom: 8px; }
+.qty-bar { display: flex; justify-content: center; align-items: center; gap: 9px; }
+.qty-btn { width: 27px; height: 27px; padding: 0; border-radius: 7px; background: var(--primary); color: #fff; font-weight: 700; }
 
-.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: #e0f2fe; color: #0369a1; }
+input, select, textarea {
+width: 100%; max-width: 100%; min-width: 0; padding: 8px 11px; border: 1px solid var(--border); border-radius: 9px;
+font-size: 0.86rem; margin-bottom: 8px; background: #fff; color: var(--text);
+}
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; width: 100%; min-width: 0; }
+.row > * { flex: 1 1 140px; min-width: 0; max-width: 100%; }
+
+.summary-line { display: flex; justify-content: space-between; gap: 8px; font-size: 0.88rem; padding: 4px 0; min-width: 0; }
+.summary-total { font-size: 1.1rem; font-weight: 800; color: var(--primary-dark); border-top: 2px dashed var(--border); padding-top: 8px; margin-top: 6px; }
+.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: #e0f2fe; color: #0369a1; max-width: 100%; }
 .badge-ok { background: #dcfce7; color: #15803d; }
 .badge-warn { background: #fef3c7; color: #b45309; }
-.badge-danger { background: #fee2e2; color: #b91c1c; }
-.otp-pill { display: inline-block; background: #fef9c3; color: #854d0e; border: 1px dashed #eab308; padding: 2px 7px; border-radius: 6px; font-family: monospace; font-weight: 800; font-size: 0.75rem; }
 .hidden { display: none !important; }
 
-.rider-kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin-bottom: 12px; }
-.rider-kpi { background: var(--card-subtle); border: 1px solid var(--border); border-radius: 10px; padding: 10px; }
-.rider-kpi span { font-size: 0.72rem; color: var(--muted); display: block; }
-.rider-kpi strong { font-size: 1.08rem; color: var(--primary-dark); display: block; margin-top: 2px; }
+.stage-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0 2px; }
+@media (max-width: 640px) { .stage-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.stage-step { padding: 7px 4px; text-align: center; border-radius: 8px; font-size: 0.72rem; font-weight: 700; background: #e2e8f0; color: #475569; overflow-wrap: anywhere; }
+.stage-step.done { background: var(--primary); color: #fff; }
 
-.rider-order-card { border: 1px solid var(--border); background: var(--card-subtle); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
-.rider-order-card.active-ord { border-color: var(--primary); background: #f0fdfa; }
+.map-wrapper { position: relative; width: 100%; max-width: 100%; height: 290px; border-radius: 12px; overflow: hidden; border: 2px solid var(--primary); background: #e2e8f0; margin-top: 10px; }
+.map-wrapper iframe { width: 100%; max-width: 100%; height: 100%; border: 0; display: block; }
+.pulse-dot { display: inline-block; width: 9px; height: 9px; background: #22c55e; border-radius: 50%; margin-right: 5px; animation: pulse 1.6s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); } 70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
 
-.map-wrapper { position: relative; width: 100%; height: 290px; border-radius: 12px; overflow: hidden; border: 2px solid var(--primary); background: #e2e8f0; margin-top: 8px; }
-.map-wrapper iframe { width: 100%; height: 100%; border: 0; display: block; }
-
-.toast-wrap { position: fixed; bottom: 18px; right: 14px; z-index: 120; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast-wrap { position: fixed; bottom: 18px; right: 14px; left: 14px; z-index: 120; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
 .toast { background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; border-left: 4px solid var(--primary); max-width: 340px; pointer-events: auto; }
 .toast.warn { border-left-color: var(--warn); }
 .toast.error { border-left-color: var(--danger); }
 
-.modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; }
-.modal-card { background: #fff; border-radius: 16px; max-width: 420px; width: 100%; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
-.modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.quote-strip {
+background: linear-gradient(120deg, #fff7ed 0%, #ecfdf5 100%); border: 1px solid #fed7aa; border-left: 5px solid var(--accent);
+border-radius: 16px; padding: 10px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; max-width: 100%; min-width: 0;
+}
+.quote-text-box { flex: 1 1 220px; min-width: 0; }
+.quote-text { font-size: 0.86rem; font-weight: 700; color: var(--text); font-style: italic; overflow-wrap: anywhere; }
+.quote-author { font-size: 0.74rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+.quote-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+.fk-promo-strip {
+background: linear-gradient(90deg, #eff6ff 0%, #f0fdfa 100%); border: 1px solid #bfdbfe; border-radius: 12px;
+padding: 9px 14px; margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 0.82rem; max-width: 100%; min-width: 0;
+}
+.fk-promo-strip > div { min-width: 0; flex: 1 1 220px; overflow-wrap: anywhere; }
+.fk-cat-chips { display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; max-width: 100%; -webkit-overflow-scrolling: touch; }
+.fk-cat-chip { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); padding: 5px 12px; border-radius: 999px; font-size: 0.76rem; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+.fk-cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+.fk-bottom-nav {
+display: none; position: fixed; bottom: 0; left: 0; right: 0; width: 100%; max-width: 100vw; background: #fff; border-top: 1px solid var(--border);
+z-index: 60; padding: 6px 6px; justify-content: space-around; align-items: center;
+}
+.fk-bnav-btn { background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 8px; font-size: 0.68rem; font-weight: 700; border-radius: 8px; position: relative; min-width: 0; }
+.fk-bnav-btn.active { color: var(--primary-dark); background: #f0fdfa; }
+.fk-bnav-badge { position: absolute; top: 0; right: 2px; background: var(--danger); color: #fff; font-size: 0.62rem; min-width: 16px; height: 16px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+
+@media (max-width: 780px) {
+body { padding-bottom: 78px; }
+header { padding: 12px 14px; }
+.brand { flex: 1 1 100%; }
+.nav-controls { width: 100%; }
+.row > * { flex: 1 1 100%; }
+.fk-bottom-nav { display: flex; }
+.toast-wrap { bottom: 78px; }
+}
+
+.tag-modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.tag-modal { background: #fff; border-radius: 16px; max-width: 780px; width: 100%; max-height: 90vh; overflow: auto; padding: 18px; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+.dialog-modal { max-width: 420px; }
+.dialog-msg { font-size: 0.86rem; color: var(--text); margin: 10px 0 12px; white-space: pre-line; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+
+.quick-bundle-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+.quick-bundle-chip { background:#fff7ed; border:1px solid #fdba74; color:#9a3412; padding:5px 10px; border-radius:999px; font-size:0.75rem; font-weight:700; }
+.quick-bundle-chip:hover { background:#ffedd5; }
+.dah-fab-wa { position:fixed; right:16px; bottom:84px; z-index:55; background:#16a34a; color:#fff; border-radius:999px; padding:10px 14px; font-size:0.8rem; font-weight:700; text-decoration:none; box-shadow:0 10px 24px rgba(22,163,74,0.32); display:inline-flex; align-items:center; gap:6px; }
+@media (min-width:781px) { .dah-fab-wa { bottom:20px; } }
+.promo-hint-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
+.promo-chip { background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; padding:3px 9px; border-radius:999px; font-size:0.72rem; font-weight:700; cursor:pointer; }
 </style>
 </head>
 <body>
 
+<div id="dah-welcome-splash" role="dialog" aria-label="Welcome">
+<div class="dah-welcome-art" id="dah-welcome-pic">🙏👔</div>
+<div class="dah-welcome-text">Namaste Jamshedpur washiyon dry at home mai aapka sawagat hai.</div>
+<button type="button" class="btn-outline btn-sm" id="dah-splash-skip" style="color:#064e3b;background:#fff;">Continue →</button>
+</div>
+
 <header>
-  <div class="brand">
-    <div id="brand-logo-wrap">🛵</div>
-    <div>
-      <h1>
-        <span id="header-shop-name">Dry at Home — Rider App</span>
-        <span id="net-status" class="net-pill"><span class="net-dot"></span><span id="net-status-text">Offline Ready</span></span>
-      </h1>
-      <p id="header-shop-sub">Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207</p>
-    </div>
-  </div>
-  <div class="nav-controls">
-    <button type="button" class="btn-outline btn-sm" id="btn-install-app" data-action="installPWA">📲 Install App</button>
-    <a href="tel:9097037207" class="btn-outline btn-sm" style="text-decoration:none;">📞 Call Hub</a>
-    <button type="button" class="btn-outline btn-sm" data-action="openFirebaseCfg">☁️ Firebase</button>
-  </div>
+<div class="brand">
+<div id="brand-logo-wrap"></div>
+<div>
+<h1>
+<span id="header-shop-name">Dry at Home v5</span>
+<span id="net-status" class="net-pill"><span class="net-dot"></span><span id="net-status-text">Offline Ready</span></span>
+</h1>
+<p id="header-shop-sub">Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207</p>
+</div>
+</div>
+<div class="nav-controls">
+<button class="btn-outline btn-sm" id="btn-install-app" data-action="installPWA">📲 Install App</button>
+<a data-app-link="support_tel" href="tel:9097037207" class="btn-outline btn-sm" style="text-decoration:none;">📞 Call Shop</a>
+</div>
 </header>
 
-<main class="container">
-  <!-- RIDER OTP LOGIN -->
-  <section id="rider-login-card" class="card" style="max-width:460px;margin:24px auto;">
-    <div style="text-align:center;margin-bottom:10px;">
-      <div style="font-size:2.2rem;">🛵</div>
-      <h2 style="justify-content:center;margin-bottom:4px;">Rider Mobile OTP Login</h2>
-      <p style="font-size:0.84rem;color:var(--muted);">Sirf registered rider apne <strong>10-digit Mobile Number</strong> par <strong>OTP</strong> verify karke duty dashboard khol sakte hain.</p>
-    </div>
-    <label style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:4px;">Registered Rider Mobile Number *</label>
-    <input type="tel" id="rider-quick-mobile" maxlength="14" placeholder="e.g. 9835011111" style="font-size:1rem;font-weight:700;">
-    <button type="button" class="btn-primary" data-action="sendRiderLoginOtp" style="width:100%;">📲 Send Login OTP</button>
-
-    <div id="rider-otp-step-box" class="hidden" style="padding:12px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:11px;margin-top:10px;">
-      <div id="rider-otp-sent-msg" style="font-size:0.8rem;font-weight:700;color:#115e59;margin-bottom:6px;"></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-        <a id="rider-otp-sms-link" href="#" class="btn-outline btn-sm" style="text-decoration:none;">💬 Send via SMS</a>
-        <a id="rider-otp-wa-link" href="#" target="_blank" class="btn-success btn-sm" style="text-decoration:none;">📲 Send via WhatsApp</a>
-      </div>
-      <input type="tel" id="rider-login-otp-input" maxlength="6" placeholder="Enter 4-digit OTP" style="font-size:1.08rem;font-weight:800;letter-spacing:0.2em;text-align:center;">
-      <button type="button" class="btn-primary" data-action="verifyRiderLoginOtp" style="width:100%;">🔓 Verify OTP & Open Duty</button>
-    </div>
-  </section>
-
-  <!-- RIDER DUTY DASHBOARD -->
-  <section id="rider-duty-dashboard" class="hidden">
-    <div class="card">
-      <h2>
-        <span>🛵 <span id="rider-logged-title">Rider Duty View</span></span>
-        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-          <span id="rider-solo-badge" class="badge badge-warn">Standby</span>
-          <button type="button" class="btn-outline btn-sm" data-action="syncNow">🔄 Sync</button>
-          <button type="button" class="btn-danger btn-sm" data-action="riderLogout">Logout</button>
-        </div>
-      </h2>
-      <div id="rider-logged-meta" style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;"></div>
-
-      <div class="row" style="margin-bottom:10px;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;">
-        <input type="tel" id="rider-active-switch-mobile" maxlength="14" placeholder="Switch Rider Mobile" style="margin:0;padding:6px 10px;font-size:0.84rem;">
-        <button type="button" class="btn-outline btn-sm" data-action="riderSwitchByMobile" style="flex:0.45;">🔄 Switch No.</button>
-      </div>
-
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;background:#f8fafc;border:1px solid var(--border);border-radius:10px;font-size:0.8rem;">
-        <div>
-          <strong>Duty Status:</strong> <span id="rider-duty-status-text" class="badge badge-ok">On Duty</span>
-          <span id="rider-last-sync-text" style="color:var(--muted);margin-left:6px;">Sync: Ready</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <label style="margin:0;display:inline-flex;align-items:center;gap:5px;font-weight:700;cursor:pointer;">
-            <input type="checkbox" id="rider-require-otp" checked style="width:auto;margin:0;">OTP Check
-          </label>
-          <button type="button" class="btn-outline btn-sm" data-action="toggleRiderDuty">Toggle Duty</button>
-        </div>
-      </div>
-
-      <div class="rider-kpi-grid" id="rider-duty-kpis"></div>
-
-      <div class="row">
-        <div>
-          <label style="font-size:0.78rem;font-weight:700;">Selected Active Order ID</label>
-          <select id="rider-solo-order" style="margin:0;"></select>
-        </div>
-        <div>
-          <label style="font-size:0.78rem;font-weight:700;">Jamshedpur Checkpoint Preset</label>
-          <select id="rider-solo-preset" style="margin:0;">
-            <option value="">-- Jump to Jamshedpur Area --</option>
-            <option value="22.8046, 86.1855">Kadma / Shastrinagar Hub</option>
-            <option value="22.7925, 86.1842">Bistupur Main Road</option>
-            <option value="22.8152, 86.1780">Sonari Airport Area</option>
-            <option value="22.8056, 86.2029">Sakchi Golchakkar</option>
-            <option value="22.7788, 86.2450">Telco Colony</option>
-            <option value="22.8285, 86.2185">Mango Chowk</option>
-            <option value="22.7875, 86.1550">Adityapur</option>
-          </select>
-        </div>
-        <div>
-          <label style="font-size:0.78rem;font-weight:700;">Live Coordinates</label>
-          <input type="text" id="rider-solo-coords" value="22.8046, 86.1855" readonly style="margin:0;">
-        </div>
-      </div>
-
-      <div class="row" style="margin-top:10px;">
-        <button type="button" class="btn-primary" id="btn-rider-solo-start" data-action="startSoloRiderWatch">📡 Start Live GPS</button>
-        <button type="button" class="btn-danger" id="btn-rider-solo-stop" data-action="stopSoloRiderWatch" disabled>⏹ Stop GPS</button>
-      </div>
-      <div class="row" style="margin-top:8px;">
-        <button type="button" class="btn-success" data-action="soloRiderWA">💬 Share Live GPS on WhatsApp</button>
-        <button type="button" class="btn-primary" data-action="soloRiderDeliver">✅ Mark Selected Order Delivered</button>
-      </div>
-      <button type="button" id="btn-rider-send-otp" class="btn-outline btn-sm" style="margin-top:8px;" data-action="sendOtpWA">📲 Send OTP to Customer (WhatsApp)</button>
-      <div id="rider-solo-log" style="margin-top:8px;font-size:0.8rem;color:var(--muted);">Ready to broadcast GPS...</div>
-    </div>
-
-    <div class="card">
-      <h2><span>📦 Mujhe Assign Kiye Gaye Orders</span><span class="badge badge-ok" id="rider-assigned-count">0 Orders</span></h2>
-      <div id="rider-assigned-orders-list"></div>
-    </div>
-
-    <div class="card">
-      <h2><span>📍 Live Navigation Map</span></h2>
-      <div class="map-wrapper">
-        <iframe id="rider-solo-map" src="https://maps.google.com/maps?q=22.8046,86.1855&z=16&output=embed" loading="lazy"></iframe>
-      </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:0.8rem;">
-        <span style="color:var(--muted);">Hub: Kadma, Shastrinagar, Jamshedpur</span>
-        <a id="rider-solo-ext" href="https://www.google.com/maps/dir/?api=1&destination=22.8046,86.1855" target="_blank" class="btn-primary btn-sm" style="text-decoration:none;">Navigate in Google Maps ↗</a>
-      </div>
-    </div>
-  </section>
-</main>
-
-<!-- FIREBASE CONFIG MODAL -->
-<div id="fb-cfg-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-  <div class="modal-card">
-    <h3 style="margin:0 0 8px;">☁️ Firebase Realtime DB & Auth</h3>
-    <label style="font-size:0.78rem;font-weight:700;">Database URL</label>
-    <input type="url" id="cfg-firebase-url" placeholder="https://dry-at-home-default-rtdb.asia-southeast1.firebasedatabase.app">
-    <label style="font-size:0.78rem;font-weight:700;">Web API Key (Optional for Auth)</label>
-    <input type="text" id="fb-api-key-input" placeholder="AIza...">
-    <label style="font-size:0.78rem;font-weight:700;">Rider Email (Optional)</label>
-    <input type="email" id="fb-auth-email" placeholder="rider@dryathome.in">
-    <label style="font-size:0.78rem;font-weight:700;">Password (Optional)</label>
-    <input type="password" id="fb-auth-password" placeholder="Password">
-    <div class="modal-actions">
-      <button type="button" class="btn-outline btn-sm" data-action="closeFirebaseCfg">Close</button>
-      <button type="button" class="btn-primary btn-sm" data-action="saveFirebaseCfg">Save & Connect</button>
-    </div>
-  </div>
+<div class="container">
+<section id="section-customer">
+<div class="quote-strip" id="customer-quote-strip">
+<div class="quote-text-box">
+<div class="quote-text" id="active-quote-text">“Jamshedpur walo, thand bht badh gayi hai! Aap rajai ke andar raho, kapde hum wash karke le aayenge!”</div>
+<div class="quote-author" id="active-quote-author">— Dry at Home • Jamshedpur</div>
+</div>
+<div class="quote-actions">
+<button type="button" class="btn-outline btn-sm" data-action="prevQuote">‹</button>
+<button type="button" class="btn-outline btn-sm" data-action="nextQuote">›</button>
+<button type="button" class="btn-outline btn-sm" data-action="copyQuote">📋 Copy</button>
+</div>
 </div>
 
-<!-- DIALOG MODAL -->
-<div id="async-dialog-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
-  <div class="modal-card">
-    <h3 id="async-dialog-title" style="margin:0;">Confirm</h3>
-    <p id="async-dialog-message" style="font-size:0.88rem;margin:10px 0;"></p>
-    <input type="text" id="async-dialog-input" class="hidden" autocomplete="off">
-    <div class="modal-actions">
-      <button type="button" class="btn-outline btn-sm" id="async-dialog-cancel">Cancel</button>
-      <button type="button" class="btn-primary btn-sm" id="async-dialog-confirm">Confirm</button>
-    </div>
-  </div>
+<div class="fk-promo-strip">
+<div><strong>⚡ Express 24-Hr & Free Doorstep Pickup (Min. Order ₹299)</strong> in Kadma, Bistupur, Sakchi, Sonari & across Jamshedpur</div>
+<span class="badge badge-ok">Code: FIRST20 (20% OFF • 1st Order) + Wallet Credit</span>
 </div>
+
+<div class="card">
+<h2>
+<span>📡 Live Order & Rider Tracking</span>
+<span class="badge badge-ok">● OFFLINE + LIVE READY</span>
+</h2>
+<div class="row">
+<input type="text" id="track-input" placeholder="Enter Order ID (e.g. DAH-1001) or Mobile Number" style="margin:0;">
+<button class="btn-primary" data-action="trackOrder" style="flex:0.35;">Track Order</button>
+</div>
+<div id="track-output"></div>
+
+<div id="customer-upi-qr-box" class="hidden" style="margin-top:12px;padding:12px;background:#f8fafc;border:1px solid var(--border);border-radius:12px;">
+<div class="summary-line" style="margin-bottom:6px;">
+<strong>📱 Instant UPI Scan & Pay</strong>
+<span class="badge badge-ok" id="upi-qr-id-badge">UPI</span>
+</div>
+<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+<img id="upi-qr-img" alt="UPI QR Code" style="width:138px;height:138px;border-radius:10px;border:1px solid var(--border);background:#fff;padding:4px;">
+<div style="flex:1;min-width:190px;font-size:0.82rem;">
+<div><strong>Payee:</strong> <span id="upi-qr-payee">Dry at Home</span></div>
+<div><strong>UPI ID:</strong> <code id="upi-qr-vpa">9097037207@upi</code></div>
+<div><strong>Amount:</strong> <strong id="upi-qr-amt" style="color:var(--primary-dark);">₹0</strong></div>
+<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+<a id="upi-qr-intent-link" href="#" class="btn-primary btn-sm" style="text-decoration:none;">💳 Open UPI App</a>
+<button type="button" class="btn-outline btn-sm" data-action="copyUpiId">📋 Copy UPI ID</button>
+</div>
+</div>
+</div>
+</div>
+
+<div id="customer-history-box" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--border);">
+<div class="summary-line" style="margin-bottom:8px;">
+<strong>📜 My Order History & Wallet Passbook</strong>
+<span class="badge" id="history-count-badge">0 Orders</span>
+</div>
+<div class="row" style="margin-bottom:6px;">
+<input type="tel" id="history-phone-input" maxlength="14" placeholder="Apna 10-digit Mobile Number dalein" style="margin:0;">
+<button type="button" class="btn-outline" data-action="loadMyOrderHistory" style="flex:0.45;">🔍 View My Orders</button>
+<button type="button" class="btn-outline btn-sm" data-action="hideMyOrderHistory" style="flex:0.25;">Hide</button>
+</div>
+<div id="history-otp-gate" class="hidden" style="margin-bottom:8px;padding:8px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;">
+<div style="font-size:0.78rem;font-weight:700;color:#92400e;margin-bottom:6px;">
+🔒 Privacy Check: Apne latest order ka 4-digit OTP dalein (ya <button type="button" class="btn-outline btn-sm" data-action="sendHistoryOtpWA" style="padding:2px 7px;">📲 WhatsApp par OTP mangwayein</button>)
+</div>
+<div class="row" style="margin:0;">
+<input type="tel" id="history-otp-input" maxlength="6" placeholder="4-digit OTP" style="margin:0;">
+<button type="button" class="btn-primary btn-sm" data-action="verifyHistoryOtp" style="flex:0.45;">Unlock History</button>
+</div>
+</div>
+<div id="history-wallet-passbook" class="hidden" style="margin-bottom:8px;padding:10px 12px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:11px;font-size:0.8rem;"></div>
+<div id="history-orders-list"></div>
+</div>
+
+<div id="customer-map-box" class="hidden" style="margin-top:12px;">
+<div class="summary-line">
+<strong>🗺️ Live Rider GPS Map (Jamshedpur)</strong>
+<span class="badge badge-ok"><span class="pulse-dot"></span>Live GPS</span>
+</div>
+<div class="map-wrapper">
+<iframe id="customer-live-map" src="https://maps.google.com/maps?q=22.8046,86.1855&z=15&output=embed" loading="lazy"></iframe>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px;font-size:0.8rem;">
+<span id="customer-map-caption" style="color:var(--muted);">Coords: 22.8046, 86.1855</span>
+<a id="customer-ext-map" href="https://www.google.com/maps?q=22.8046,86.1855" target="_blank" class="btn-outline btn-sm" style="text-decoration:none;">Open Google Maps ↗</a>
+</div>
+</div>
+</div>
+
+<div class="grid-2">
+<div>
+<div class="card">
+<h2>
+<span>👔 Garment Dry Clean Catalog</span>
+<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+<input type="search" id="catalog-search" placeholder="Search garment..." style="margin:0;padding:5px 9px;width:155px;max-width:100%;font-size:0.8rem;">
+<button class="btn-outline btn-sm" data-action="toggleLang" id="btn-lang">हिंदी / Hinglish</button>
+</div>
+</h2>
+<div class="fk-cat-chips" id="fk-cat-chips">
+<button class="fk-cat-chip active" data-action="fkCat" data-cat="all">All</button>
+<button class="fk-cat-chip" data-action="fkCat" data-cat="daily">Daily & Formal</button>
+<button class="fk-cat-chip" data-action="fkCat" data-cat="ethnic">Ethnic & Bridal</button>
+<button class="fk-cat-chip" data-action="fkCat" data-cat="winter">Winter & Home</button>
+<button class="fk-cat-chip" data-action="fkCat" data-cat="extras">Footwear & Bags</button>
+</div>
+<div class="quick-bundle-bar" id="quick-bundle-bar">
+<button type="button" class="quick-bundle-chip" data-action="applyBundle" data-bundle="office">⚡ Office Week Pack (₹390)</button>
+<button type="button" class="quick-bundle-chip" data-action="applyBundle" data-bundle="winter">❄️ Rajai & Blanket Pack (₹520)</button>
+<button type="button" class="quick-bundle-chip" data-action="applyBundle" data-bundle="wedding">✨ Ethnic / Party Pack (₹410)</button>
+</div>
+<div class="garment-grid" id="garment-grid"></div>
+</div>
+</div>
+
+<div>
+<div class="card">
+<h2>
+<span>🧺 Pickup Basket</span>
+<button class="btn-outline btn-sm" data-action="clearBasket">Clear</button>
+</h2>
+<div id="basket-list"><p style="color:var(--muted);font-size:0.86rem;">Tap garments from catalog to add.</p></div>
+<hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">
+<div class="row" style="margin-bottom:4px;">
+<div>
+<label style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:4px;">Service Speed</label>
+<select id="service-speed" style="margin:0;">
+<option value="standard">Standard (48–72 Hrs • ₹0)</option>
+<option value="express">Express 24-Hr (+25%)</option>
+</select>
+</div>
+</div>
+<label style="font-size:0.8rem;font-weight:700;display:block;margin-top:4px;margin-bottom:4px;">Promo Code (1st Order Only)</label>
+<div class="row">
+<div class="promo-hint-row">
+<button type="button" class="promo-chip" data-action="fillPromo" data-code="FIRST20">Use FIRST20 (20% Off)</button>
+<button type="button" class="promo-chip" data-action="fillPromo" data-code="JSR50">JSR50 (Info)</button>
+</div>
+<input type="text" id="promo-code" value="FIRST20" placeholder="Enter Promo Code" style="margin:0;">
+<button class="btn-outline" data-action="applyPromo" style="flex:0.35;">Apply</button>
+</div>
+<div id="wallet-redeem-box" class="hidden" style="margin-top:8px;padding:8px 10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.8rem;">
+<span id="wallet-balance-label" style="font-weight:700;color:#065f46;">🪙 Wallet Balance: ₹0</span>
+<label style="margin:0;display:inline-flex;align-items:center;gap:6px;font-weight:700;cursor:pointer;">
+<input type="checkbox" id="use-wallet-credit" style="width:auto;margin:0;"> Apply Wallet
+</label>
+</div>
+<div id="bill-box" style="margin-top:8px;"></div>
+
+<div class="row" style="margin-top:8px;">
+<div>
+<label style="font-size:0.8rem;font-weight:700;display:block;margin-bottom:4px;">Preferred Payment Mode <span style="color:var(--danger);">*</span></label>
+<select id="cust-pay-mode" required style="margin:0;">
+<option value="">-- Select Payment Mode (Required) --</option>
+<option value="UPI / QR at Doorstep">UPI / QR at Doorstep</option>
+<option value="Cash on Delivery (COD)">Cash on Delivery (COD)</option>
+<option value="Wallet + UPI">Wallet + UPI</option>
+</select>
+</div>
+</div>
+<h4 style="margin-top:14px;">📍 Jamshedpur Doorstep Pickup Details</h4>
+<input type="tel" id="cust-phone" placeholder="Mobile Number (10 digits) *">
+<div id="repeat-cust-wrap" class="hidden" style="margin-bottom:8px;padding:8px 10px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:10px;">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+<span id="same-no-autofill-label" style="font-size:0.78rem;font-weight:700;color:#115e59;">✅ Same Mobile Number Found</span>
+<button type="button" class="btn-primary btn-sm" id="btn-apply-same-phone" data-action="applySamePhoneMatch">⚡ Auto-Fill Customer</button>
+</div>
+</div>
+<input type="text" id="cust-name" placeholder="Customer Name *">
+<div class="row">
+<select id="cust-locality" style="margin:0;">
+<option value="Kadma">Kadma</option><option value="Shastrinagar">Shastrinagar</option>
+<option value="Bistupur">Bistupur</option><option value="Sonari">Sonari</option>
+<option value="Sakchi">Sakchi</option><option value="Bagbera">Bagbera</option>
+<option value="Telco / Golmuri">Telco / Golmuri</option><option value="Mango">Mango</option>
+<option value="Adityapur">Adityapur</option>
+</select>
+<select id="cust-slot" style="margin:0;">
+<option value="Morning (9 AM - 12 PM)">Morning (9 AM – 12 PM)</option>
+<option value="Afternoon (12 PM - 4 PM)">Afternoon (12 PM – 4 PM)</option>
+<option value="Evening (4 PM - 8 PM)">Evening (4 PM – 8 PM)</option>
+</select>
+</div>
+<div class="row" style="margin-top:8px;">
+<input type="text" id="cust-gps" placeholder="GPS Pin Location" readonly style="margin:0;">
+<button class="btn-outline" data-action="pinGPS" style="flex:0.55;">📍 Pin My GPS</button>
+</div>
+<input type="text" id="cust-address" placeholder="House / Flat / Landmark Address" style="margin-top:8px;">
+<input type="text" id="cust-notes" placeholder="Fabric / Stain Notes (e.g. Oil stain on collar, delicate zari)">
+<div id="garment-defect-box" class="hidden" style="margin-top:6px;margin-bottom:6px;padding:9px 10px;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;">
+<div style="font-size:0.78rem;font-weight:700;color:#92400e;margin-bottom:6px;">🏷️ Per-Garment Stain / Tear / Special Note</div>
+<div id="garment-defect-rows"></div>
+</div>
+<div class="row" style="margin-top:6px;">
+<button class="btn-primary" data-action="confirmPickup">✅ Confirm Pickup & Track</button>
+<button class="btn-success" data-action="bookWhatsApp">💬 Book via WhatsApp</button>
+<button class="btn-outline hidden" id="btn-copy-sync" data-action="copyLastSync">📋 Copy Sync Code</button>
+</div>
+</div>
+</div>
+</div>
+</section>
+</div>
+
+<nav class="fk-bottom-nav">
+<button class="fk-bnav-btn active" data-action="fkJumpHome" id="bnav-customer"><span>🏠</span><span>Home</span></button>
+<button class="fk-bnav-btn" data-action="fkJumpBasket" id="bnav-basket"><span>🧺</span><span>Basket</span><span class="fk-bnav-badge hidden" id="bnav-basket-count">0</span></button>
+<button class="fk-bnav-btn" data-action="fkJumpTrack" id="bnav-track"><span>📡</span><span>Track</span></button>
+<button class="fk-bnav-btn" data-action="fkJumpHistory" id="bnav-history"><span>📜</span><span>Orders</span></button>
+</nav>
 
 <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+<a id="dah-fab-wa" data-app-link="whatsapp_share" class="dah-fab-wa" href="https://wa.me/919097037207?text=Namaste%20Dry%20at%20Home%2C%20mujhe%20pickup%20book%20karna%20hai." target="_blank" rel="noopener">💬 WhatsApp Help</a>
+<footer style="text-align:center;padding:12px 16px 24px;font-size:0.75rem;color:var(--muted);">
+<span>Dry at Home • Jamshedpur</span>
+</footer>
+
+<div id="dah-global-update-modal" class="tag-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dah-upd-title">
+<div class="tag-modal dialog-modal">
+<h3 id="dah-upd-title" style="margin:0;">🚀 Update Available (<span id="dah-upd-ver"></span>)</h3>
+<p id="dah-upd-msg" class="dialog-msg"></p>
+<div class="dialog-actions">
+<button type="button" class="btn-outline btn-sm" id="dah-upd-later">Baad Mein</button>
+<a id="dah-upd-go" href="#" target="_blank" rel="noopener" class="btn-primary btn-sm" style="text-decoration:none;">Update Now</a>
+</div>
+</div>
+</div>
+
+<div id="async-dialog-modal" class="tag-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="async-dialog-title">
+<div class="tag-modal dialog-modal">
+<h3 id="async-dialog-title" style="margin:0;">Confirm</h3>
+<p id="async-dialog-message" class="dialog-msg"></p>
+<input type="text" id="async-dialog-input" class="hidden" autocomplete="off">
+<div class="dialog-actions">
+<button type="button" class="btn-outline btn-sm" id="async-dialog-cancel">Cancel</button>
+<button type="button" class="btn-primary btn-sm" id="async-dialog-confirm">Confirm</button>
+</div>
+</div>
+</div>
 
 <script>
 (() => {
+const DEFAULT_SVG = `<svg viewBox="0 0 64 64" fill="none"><path d="M32 10C32 10 27 12 27 16C27 18.5 29.5 20 32 20" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M16 27L32 19L48 27" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 27L13 35L19 38L22 33V50H42V33L45 38L51 35L46 27" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="M32 31C32 31 26 38 26 42C26 45.3 28.7 48 32 48C35.3 48 38 45.3 38 42C38 38 32 31 32 31Z" fill="#38bdf8"/></svg>`;
+const DEFAULT_GARMENTS = [
+{ id:1, en:"Shirt / T-Shirt", hi:"शर्ट / टी-शर्ट", price:60, icon:"👕" }, { id:2, en:"Trousers / Jeans", hi:"पैंट / जींस", price:70, icon:"👖" },
+{ id:3, en:"2-Piece Suit", hi:"2-पीस सूट", price:240, icon:"🤵" }, { id:4, en:"3-Piece Suit", hi:"3-पीस सूट", price:300, icon:"🕴️" },
+{ id:5, en:"Blazer / Coat", hi:"ब्लेज़र / कोट", price:180, icon:"🧥" }, { id:6, en:"Silk Saree", hi:"सिल्क साड़ी", price:160, icon:"🥻" },
+{ id:7, en:"Cotton / Fancy Saree", hi:"कॉटन / फैंसी साड़ी", price:120, icon:"👘" }, { id:8, en:"Lehenga (Heavy)", hi:"भारी लहंगा", price:350, icon:"👗" },
+{ id:9, en:"Kurta Pajama Set", hi:"कुर्ता पजामा सेट", price:130, icon:"🕌" }, { id:10, en:"Salwar Kameez", hi:"सलवार कमीज़", price:120, icon:"👚" },
+{ id:11, en:"Sherwani", hi:"शेरवानी", price:280, icon:"👑" }, { id:12, en:"Winter Jacket", hi:"विंटर जैकेट", price:190, icon:"🧤" },
+{ id:13, en:"Sweater / Cardigan", hi:"स्वेटर / कार्डिगन", price:110, icon:"🧶" }, { id:14, en:"Shawl / Stole", hi:"शॉल / स्टोल", price:100, icon:"🧣" },
+{ id:15, en:"Single Blanket", hi:"सिंगल कंबल", price:200, icon:"🛏️" }, { id:16, en:"Double Blanket", hi:"डबल कंबल", price:300, icon:"🛌" },
+{ id:17, en:"Quilt / Razai", hi:"रजाई", price:320, icon:"🛋️" }, { id:18, en:"Bedsheet Set", hi:"बेडशीट सेट", price:120, icon:"🪟" },
+{ id:19, en:"Curtain (Per Panel)", hi:"पर्दा (प्रति पैनल)", price:110, icon:"🚪" }, { id:20, en:"Sofa Cover (Per Seat)", hi:"सोफा कवर", price:90, icon:"🪑" },
+{ id:21, en:"Shoes / Sneakers", hi:"जूते / स्नीकर्स", price:150, icon:"👟" }, { id:22, en:"Handbag / Backpack", hi:"हैंडबैग / बैग", price:140, icon:"🎒" },
+{ id:23, en:"Soft Toy (Medium)", hi:"सॉफ्ट टॉय", price:120, icon:"🧸" }, { id:24, en:"Tie / Scarf", hi:"टाई / स्कार्फ", price:40, icon:"👔" }
+];
+const DEFAULT_QUOTES = [
+{ text:"Jamshedpur walo, thand bht badh gayi hai! Itni thand mein kaha jaoge? Aap rajai ke andar raho, kapde hum wash karke le aayenge!", author:"Dry at Home • Jamshedpur" },
+{ text:"Jugsalai, Kadma, Sakchi sab thand se thithur rahe hain! Bahar nikal ke freeze hone se achha hai rajai mein pack ho jao, kapdon ki chinta hum par chhod do.", author:"Dry at Home Care" },
+{ text:"Thand itni hai ki haath nikaalo toh ungliyan bhi bole—bhai rehne de! Rajai ke andar chill karo, dry clean hum kar denge.", author:"Winter Care Quote" },
+{ text:"Aajkal Jamshedpur ki hawa mein AC free mil raha hai! Kaha jaoge itni sardi mein? Rajai odho, garam chai piyo aur kapde humare bharose chhod do.", author:"Dry at Home Promise" },
+{ text:"Bahar nikaloge toh kulfi ban jaoge Jamshedpur walo! Rajai mein raho, kapde hum dho-press karke la denge.", author:"Daily Fun Quote" }
+];
+const FK_CAT_MAP = { daily:[1,2,3,4,5,24], ethnic:[6,7,8,9,10,11], winter:[12,13,14,15,16,17,18,19,20], extras:[21,22,23] };
 const STAGES = ["Booked","Picked Up","Washing","Steam Press","Out for Delivery","Delivered"];
+const MIN_ORDER_AMOUNT = 299;
 const DEFAULT_FIREBASE_DB_URL = "https://dry-at-home-default-rtdb.asia-southeast1.firebasedatabase.app";
-const FB_AUTH_KEY = "dah_v10_fb_auth_session";
-const FB_API_KEY_STORAGE = "dah_v10_fb_api_key";
-const RIDER_GPS_THROTTLE_MS = 10000;
+const FB_PUSH_QUEUE_KEY = "dah_v10_fb_push_queue";
+const USED_PROMO_KEY = "dah_v10_first20_used_phones";
+const USED_FIRST20_KEY = "dah_v10_used_first20_phones";
+const WALLET_KEY = "dah_v10_wallet";
+const WALLET_PROFILES_KEY = "dah_v10_wallet_profiles";
+const WALLET_LEDGER_KEY = "dah_v10_wallet_ledger";
+const APP_CONFIG_KEY = "dah_v10_app_config";
+const LOCAL_APP_VERSION = "1.0.5";
 const $ = id => document.getElementById(id);
 
+const DEFAULT_APP_CONFIG = {
+version: LOCAL_APP_VERSION,
+force_update: false,
+updated_at: 0,
+message: "Dry at Home ka naya update aa gaya hai—behtar speed ke liye update karein.",
+links: {
+customer_apk: "",
+rider_apk: "",
+customer_web: window.location.href,
+rider_web: window.location.href,
+whatsapp_share: "https://wa.me/919097037207?text=Namaste%20Dry%20at%20Home%2C%20mujhe%20pickup%20book%20karna%20hai.",
+support_tel: "tel:+919097037207"
+}
+};
+
 const escapeHtml = v => String(v == null ? "" : v)
-  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+.replace(/&/g, "&amp;")
+.replace(/</g, "&lt;")
+.replace(/>/g, "&gt;")
+.replace(/"/g, "&quot;")
+.replace(/'/g, "&#39;");
+
 const load = (k, d) => { try { const r = localStorage.getItem(k); return r === null ? d : JSON.parse(r); } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
 const showToast = (msg, type="info") => {
-  const wrap = $("toast-wrap"); if (!wrap) return;
-  const el = document.createElement("div"); el.className = `toast ${type}`; el.textContent = msg; wrap.appendChild(el);
-  setTimeout(() => el.remove(), 3400);
+const wrap = $("toast-wrap"); if (!wrap) return;
+const el = document.createElement("div"); el.className = `toast ${type}`; el.textContent = msg; wrap.appendChild(el);
+setTimeout(() => el.remove(), 3400);
 };
-const normalizePhoneKey = p => {
-  const d = String(p || "").replace(/\D+/g, "");
-  return d.length > 10 && (d.startsWith("91") || d.startsWith("0")) ? d.slice(-10) : d;
-};
-const parseRiderParts = str => {
-  if (!str || str === "Unassigned") return { name:"Unassigned", phone:"", vehicle:"" };
-  const p = str.includes("|") ? str.split("|") : str.split("-");
-  return { name:(p[0]||"").trim(), phone:(p[1]||"").trim(), vehicle:(p[2]||"").trim() };
-};
-const isOrderAssignedToRider = (o, rStr) => {
-  if (!o || !rStr || !o.rider || String(o.rider).toLowerCase() === "unassigned") return false;
-  const tp = parseRiderParts(rStr), op = parseRiderParts(o.rider);
-  const tPh = normalizePhoneKey(tp.phone || rStr), oPh = normalizePhoneKey(op.phone || o.rider);
-  if (tPh && oPh && tPh === oPh) return true;
-  const tN = (tp.name || rStr).toLowerCase(), oN = (op.name || o.rider).toLowerCase();
-  return Boolean(tN && oN && (tN === oN || String(o.rider).toLowerCase().includes(tN)));
-};
-const mapUrlForOrder = o => (o.gps && o.gps.includes(","))
-  ? `https://www.google.com/maps?q=${encodeURIComponent(o.gps.trim())}`
-  : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([o.address,o.locality,"Jamshedpur"].filter(Boolean).join(", "))}`;
 
 let activeDialogResolver = null;
-function openDialogModal({ title="Confirm", message="", placeholder="", defaultValue="", inputType="text", confirmText="Confirm", isPrompt=false } = {}) {
-  if (activeDialogResolver) { activeDialogResolver(isPrompt ? null : false); activeDialogResolver = null; }
-  const backdrop = $("async-dialog-modal"), inputEl = $("async-dialog-input"), cancelBtn = $("async-dialog-cancel"), confirmBtn = $("async-dialog-confirm");
-  $("async-dialog-title").textContent = title;
-  $("async-dialog-message").textContent = message;
-  inputEl.classList.toggle("hidden", !isPrompt);
-  inputEl.type = inputType; inputEl.placeholder = placeholder; inputEl.value = defaultValue;
-  confirmBtn.textContent = confirmText;
-  backdrop.classList.remove("hidden");
-  return new Promise(resolve => {
-    activeDialogResolver = resolve;
-    const done = val => {
-      backdrop.classList.add("hidden");
-      cancelBtn.removeEventListener("click", onCancel);
-      confirmBtn.removeEventListener("click", onOk);
-      activeDialogResolver = null;
-      resolve(val);
-    };
-    const onCancel = () => done(isPrompt ? null : false);
-    const onOk = () => done(isPrompt ? inputEl.value : true);
-    cancelBtn.addEventListener("click", onCancel);
-    confirmBtn.addEventListener("click", onOk);
-  });
+function closeDialogModal(result) {
+const backdrop = $("async-dialog-modal");
+if (backdrop) backdrop.classList.add("hidden");
+const resolve = activeDialogResolver;
+activeDialogResolver = null;
+if (resolve) resolve(result);
 }
-const asyncPrompt = (message, title, placeholder, inputType="text", defaultValue="") => openDialogModal({ title, message, placeholder, defaultValue, inputType, isPrompt:true });
+function openDialogModal({ type = "confirm", title = "Confirm", message = "", placeholder = "", defaultValue = "", inputType = "text", confirmText = "Confirm", cancelText = "Cancel", danger = false } = {}) {
+if (activeDialogResolver) closeDialogModal(type === "prompt" ? null : false);
+const backdrop = $("async-dialog-modal");
+const titleEl = $("async-dialog-title");
+const msgEl = $("async-dialog-message");
+const inputEl = $("async-dialog-input");
+const cancelBtn = $("async-dialog-cancel");
+const confirmBtn = $("async-dialog-confirm");
+if (!backdrop || !titleEl || !msgEl || !inputEl || !cancelBtn || !confirmBtn) return Promise.resolve(type === "prompt" ? "" : false);
+titleEl.textContent = title;
+msgEl.textContent = message;
+cancelBtn.textContent = cancelText;
+confirmBtn.textContent = confirmText;
+confirmBtn.className = `${danger ? "btn-danger" : "btn-primary"} btn-sm`;
+const isPrompt = type === "prompt";
+inputEl.classList.toggle("hidden", !isPrompt);
+inputEl.type = inputType;
+inputEl.placeholder = placeholder;
+inputEl.value = isPrompt ? String(defaultValue ?? "") : "";
+backdrop.classList.remove("hidden");
+return new Promise(resolve => {
+activeDialogResolver = resolve;
+const onCancel = () => { cleanup(); closeDialogModal(isPrompt ? null : false); };
+const onConfirm = () => { const val = isPrompt ? inputEl.value : true; cleanup(); closeDialogModal(val); };
+const onBackdrop = e => { if (e.target === backdrop) onCancel(); };
+const onKey = e => { if (e.key === "Escape") { e.preventDefault(); onCancel(); } else if (e.key === "Enter") { e.preventDefault(); onConfirm(); } };
+const cleanup = () => {
+cancelBtn.removeEventListener("click", onCancel); confirmBtn.removeEventListener("click", onConfirm);
+backdrop.removeEventListener("click", onBackdrop); document.removeEventListener("keydown", onKey, true);
+};
+cancelBtn.addEventListener("click", onCancel); confirmBtn.addEventListener("click", onConfirm);
+backdrop.addEventListener("click", onBackdrop); document.addEventListener("keydown", onKey, true);
+setTimeout(() => { if (isPrompt) { inputEl.focus(); if (inputEl.value) inputEl.select(); } else confirmBtn.focus(); }, 10);
+});
+}
 
-let state = {
-  shop: load("dah_v6_shop", { name:"Dry at Home — Rider App", sub:"Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207", commPct:10, commMin:15 }),
-  riders: load("dah_v6_riders", ["Ravi Kumar | 9835011111 | JH05-DA-1101", "Amit Sharma | 9835022222 | JH05-DA-2204"]),
-  orders: load("dah_v6_orders", []),
-  loggedRider: null
+const normalizePhoneKey = p => {
+const d = String(p || "").replace(/\D+/g, "");
+return d.length > 10 && (d.startsWith("91") || d.startsWith("0")) ? d.slice(-10) : d;
+};
+const normalizeIdKey = v => String(v || "").trim().toLowerCase();
+const orderIdAliases = o => {
+if (!o || typeof o !== "object") return [];
+const list = [o.id, o.orderId, o.clientOrderId, o.intakeId, o.sourceBookingId, o.legacyId];
+if (Array.isArray(o.aliases)) list.push(...o.aliases);
+return [...new Set(list.map(normalizeIdKey).filter(Boolean))];
 };
 
-let pendingRiderOtpChallenge = null;
-let soloRiderWatchId = null;
-let lastRiderPushAt = 0;
-let orderStreamSource = null;
-let orderPollTimer = null;
-let deferredPrompt = null;
-let firebaseAuthSession = load(FB_AUTH_KEY, null);
+let walletMap = load(WALLET_KEY, {});
+let walletProfiles = load(WALLET_PROFILES_KEY, {});
+let walletLedger = load(WALLET_LEDGER_KEY, []);
+const getWalletBalance = phone => {
+const k = normalizePhoneKey(phone);
+return k.length >= 10 ? Math.max(0, Number(walletMap[k] || 0)) : 0;
+};
+function recordWalletTx({ phone, type, amount, source, note, createdBy }) {
+const k = normalizePhoneKey(phone);
+if (k.length < 10) return;
+walletLedger.unshift({ id: "WTX-" + Date.now().toString(36).toUpperCase(), phone: k, type, amount: Number(amount || 0), source: source || "CUSTOMER", note: note || "", createdBy: createdBy || "customer", createdAt: Date.now() });
+walletLedger = walletLedger.slice(0, 500);
+save(WALLET_LEDGER_KEY, walletLedger);
+}
+function ensureCustomerWallet({ phone, name, locality, address, source = "ORDER_BOOKING" }) {
+const k = normalizePhoneKey(phone);
+if (k.length < 10) return null;
+const isNew = !walletProfiles[k] && !(k in walletMap);
+const prevProf = walletProfiles[k] || {};
+walletProfiles[k] = { phone: k, name: (name || prevProf.name || "Customer").trim(), locality: (locality || prevProf.locality || "Kadma").trim(), address: (address || prevProf.address || "").trim(), updatedAt: Date.now() };
+if (!(k in walletMap)) walletMap[k] = 0;
+save(WALLET_PROFILES_KEY, walletProfiles);
+save(WALLET_KEY, walletMap);
+if (isNew) recordWalletTx({ phone: k, type: "OPEN", amount: 0, source, note: "Customer wallet created", createdBy: "customer" });
+return walletProfiles[k];
+}
+const adjustWalletBalance = (phone, delta, meta = {}) => {
+const k = normalizePhoneKey(phone);
+if (k.length < 10) return 0;
+ensureCustomerWallet({ phone: k, name: meta.name, locality: meta.locality, address: meta.address });
+const next = Math.max(0, getWalletBalance(k) + Number(delta || 0));
+walletMap[k] = next;
+save(WALLET_KEY, walletMap);
+if (Number(delta || 0) !== 0) recordWalletTx({ phone: k, type: Number(delta) > 0 ? "CREDIT" : "DEBIT", amount: Math.abs(Number(delta)), source: meta.source || "ORDER", note: meta.note || "", createdBy: "customer" });
+return next;
+};
+
+const initialOrders = load("dah_v6_orders", []);
+const maxSeq = initialOrders.reduce((m, o) => { const mm = String(o.id||"").match(/DAH-(\d+)/); return mm ? Math.max(m, Number(mm[1])) : m; }, 1000);
+
+let state = {
+lang:"en", fkCat:"all", promoApplied:false, catalogQuery:"",
+shop: load("dah_v6_shop", { name:"Dry at Home v5", sub:"Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207", upi:"9097037207@upi", commPct:10, commMin:15, gstPct:0 }),
+garments: (() => { const g = load("dah_v7_garments", DEFAULT_GARMENTS); return Array.isArray(g) && g.length ? g : DEFAULT_GARMENTS.slice(); })(),
+quotes: (() => { const q = load("dah_v7_quotes", DEFAULT_QUOTES); return Array.isArray(q) && q.length ? q : DEFAULT_QUOTES.slice(); })(),
+logo: load("dah_v6_logo", { type:"svg", emoji:"👔", dataUrl:"" }),
+orders: initialOrders, orderSeq: load("dah_v6_order_seq", maxSeq),
+appConfig: (() => { const c = load(APP_CONFIG_KEY, DEFAULT_APP_CONFIG); return { ...DEFAULT_APP_CONFIG, ...(c || {}), links: { ...DEFAULT_APP_CONFIG.links, ...((c && c.links) || {}) } }; })(),
+basket:[], lastOrderForSync:null
+};
+
+let quoteIndex = 0, unlockedHistoryPhoneKey = "", matchedSamePhoneCustomer = null;
+let appConfigStreamSource = null, orderPollTimer = null, deferredPrompt = null, dismissedUpdateVersion = "";
+let pendingPushQueue = load(FB_PUSH_QUEUE_KEY, []), flushingPushQueue = false;
+let usedFirst20Phones = new Set(load(USED_FIRST20_KEY, []));
+const alertedCustomerSigs = new Set();
+const FIRST20_VOICE_TEXT = "Aap ek time FIRST 20 use kar chuke ho! Ab kya bacche ki jaan loge?";
 const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("dah_v9_live_sync") : null;
 const broadcast = type => { if (syncChannel) try { syncChannel.postMessage({ type, ts:Date.now() }); } catch {} };
 
+function compareVersions(a, b) {
+const pa = String(a || "0").split(".").map(n => parseInt(n, 10) || 0);
+const pb = String(b || "0").split(".").map(n => parseInt(n, 10) || 0);
+for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+const diff = (pa[i] || 0) - (pb[i] || 0);
+if (diff !== 0) return diff;
+}
+return 0;
+}
+
+function syncAllAppLinks(links = {}) {
+window.DRY_AT_HOME_LINKS = links;
+document.querySelectorAll("[data-app-link]").forEach(el => {
+const key = el.getAttribute("data-app-link");
+const url = links[key];
+if (url) el.setAttribute("href", url);
+});
+}
+
+function applyGlobalAppConfig(cfg, showNotice = false) {
+if (!cfg || typeof cfg !== "object") return;
+state.appConfig = { ...DEFAULT_APP_CONFIG, ...state.appConfig, ...cfg, links: { ...DEFAULT_APP_CONFIG.links, ...(state.appConfig.links || {}), ...(cfg.links || {}) } };
+save(APP_CONFIG_KEY, state.appConfig);
+syncAllAppLinks(state.appConfig.links);
+const modal = $("dah-global-update-modal");
+const laterBtn = $("dah-upd-later");
+const goBtn = $("dah-upd-go");
+if (modal && state.appConfig.version && compareVersions(state.appConfig.version, LOCAL_APP_VERSION) > 0) {
+const isForce = Boolean(state.appConfig.force_update);
+if (!isForce && dismissedUpdateVersion === String(state.appConfig.version)) return;
+if ($("dah-upd-ver")) $("dah-upd-ver").textContent = state.appConfig.version;
+if ($("dah-upd-msg")) $("dah-upd-msg").textContent = state.appConfig.message || "Naya version available hai.";
+if (goBtn) goBtn.href = state.appConfig.links.customer_apk || state.appConfig.links.customer_web || "#";
+if (laterBtn) {
+laterBtn.classList.toggle("hidden", isForce);
+laterBtn.onclick = () => { dismissedUpdateVersion = String(state.appConfig.version); modal.classList.add("hidden"); };
+}
+modal.classList.remove("hidden");
+if (showNotice) showToast(`🚀 New App Update v${state.appConfig.version} synced!`);
+}
+}
+
+const getUsedPromoPhones = () => { const arr = load(USED_PROMO_KEY, []); return Array.isArray(arr) ? arr : []; };
+function markFirst20Used(rawPhone) {
+const pKey = normalizePhoneKey(rawPhone);
+if (pKey.length < 10) return;
+usedFirst20Phones.add(pKey); save(USED_FIRST20_KEY, [...usedFirst20Phones]);
+const set = new Set(getUsedPromoPhones()); set.add(pKey); save(USED_PROMO_KEY, [...set]);
+}
+function hasUsedFirst20(rawPhone) {
+const pKey = normalizePhoneKey(rawPhone);
+if (pKey.length < 10) return false;
+if (usedFirst20Phones.has(pKey) || getUsedPromoPhones().includes(pKey)) return true;
+return state.orders.some(o => normalizePhoneKey(o.phone) === pKey && (String(o.promoCode || "").toUpperCase().includes("FIRST20") || Number(o.disc || 0) > 0));
+}
+
+function playAlertBeep(freq = 880, duration = 0.22) {
+try {
+const Ctx = window.AudioContext || window.webkitAudioContext;
+if (!Ctx) return;
+const ctx = new Ctx();
+const osc = ctx.createOscillator(); const gain = ctx.createGain();
+osc.type = "sine"; osc.frequency.value = freq; gain.gain.value = 0.08;
+osc.connect(gain); gain.connect(ctx.destination); osc.start();
+setTimeout(() => { osc.stop(); ctx.close().catch(()=>{}); }, duration * 1000);
+} catch {}
+}
+function playFunnyPromoSound() {
+playAlertBeep(360, 0.25);
+try {
+if ("speechSynthesis" in window) {
+window.speechSynthesis.cancel();
+const utter = new SpeechSynthesisUtterance(FIRST20_VOICE_TEXT);
+utter.lang = "hi-IN";
+window.speechSynthesis.speak(utter);
+}
+} catch {}
+}
+
 const normalizeFirebaseUrl = raw => {
-  let u = String(raw || "").trim().replace(/^"+|"+$/g,"").replace(/\/+$/,"");
-  return /^https?:\/\//i.test(u) ? u : DEFAULT_FIREBASE_DB_URL;
+let u = String(raw || "").trim().replace(/^"+|"+$/g,"").replace(/\/+$/,"").replace(/^HTTPS:\/\//i,"https://");
+return /^https?:\/\//i.test(u) && !u.includes("YOUR_DB_URL") ? u : DEFAULT_FIREBASE_DB_URL;
 };
 const getFirebaseUrl = () => normalizeFirebaseUrl(localStorage.getItem("dah_v6_firebase_url") || DEFAULT_FIREBASE_DB_URL);
-const withAuthQuery = (url, tok) => tok ? `${url}${url.includes("?")?"&":"?"}auth=${encodeURIComponent(tok)}` : url;
-async function getValidFirebaseIdToken() {
-  return (firebaseAuthSession && firebaseAuthSession.idToken) ? firebaseAuthSession.idToken : "";
-}
-async function signInFirebaseEmail(email, password, apiKey) {
-  const key = String(apiKey || localStorage.getItem(FB_API_KEY_STORAGE) || "").trim();
-  if (!key) throw new Error("Firebase Web API Key required");
-  localStorage.setItem(FB_API_KEY_STORAGE, key);
-  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(key)}`, {
-    method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ email, password, returnSecureToken:true })
-  });
-  const data = await res.json();
-  if (!res.ok || !data.idToken) throw new Error((data.error && data.error.message) || "Sign-in failed");
-  firebaseAuthSession = { email:data.email||email, idToken:data.idToken, refreshToken:data.refreshToken, expiresAt:Date.now()+Number(data.expiresIn||3600)*1000 };
-  save(FB_AUTH_KEY, firebaseAuthSession);
-  return firebaseAuthSession.idToken;
+
+function enqueueFirebasePush(item) {
+if (!item || !item.kind) return;
+pendingPushQueue = pendingPushQueue.filter(x => `${x.kind}:${x.id || ""}` !== `${item.kind}:${item.id || ""}`);
+pendingPushQueue.push({ ...item, queuedAt: Date.now() });
+save(FB_PUSH_QUEUE_KEY, pendingPushQueue.slice(-100));
 }
 
-async function pushOrderToFirebase(ord) {
-  if (!ord || !ord.id || !navigator.onLine) return false;
-  const safeId = String(ord.id).replace(/[.#$[\]/]/g, "-");
-  const tok = await getValidFirebaseIdToken();
-  try {
-    const r = await fetch(withAuthQuery(`${getFirebaseUrl()}/orders/${encodeURIComponent(safeId)}.json`, tok), {
-      method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(ord)
-    });
-    return r.ok;
-  } catch { return false; }
-}
-
-async function pushRiderLiveGpsToFirebase(ord, coords, updatedAt) {
-  if (!ord || !ord.id || !navigator.onLine) return false;
-  const safeId = String(ord.id).replace(/[.#$[\]/]/g, "-");
-  const tok = await getValidFirebaseIdToken();
-  try {
-    const r = await fetch(withAuthQuery(`${getFirebaseUrl()}/orders/${encodeURIComponent(safeId)}.json`, tok), {
-      method:"PATCH", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({ riderLiveGps:coords, riderLiveGpsUpdatedAt:updatedAt, riderLiveGpsUpdatedAtIso:new Date(updatedAt).toISOString(), rider:ord.rider||"Unassigned" })
-    });
-    return r.ok;
-  } catch { return false; }
-}
-
-function applyOrdersSnapshot(data) {
-  const arr = [];
-  if (data && typeof data === "object") {
-    for (const [k, v] of Object.entries(data)) {
-      if (v && typeof v === "object") arr.push({ ...v, id: v.id || k });
-    }
-  }
-  arr.sort((a,b) => Number((String(b.id).match(/DAH-(\d+)/)||[])[1]||0) - Number((String(a.id).match(/DAH-(\d+)/)||[])[1]||0));
-  state.orders = arr;
-  save("dah_v6_orders", state.orders);
-  if (state.loggedRider) renderRiderDuty();
-}
-
-async function pullOrdersFromFirebase() {
-  if (!navigator.onLine) return;
-  const tok = await getValidFirebaseIdToken();
-  try {
-    const r = await fetch(withAuthQuery(`${getFirebaseUrl()}/orders.json`, tok), { cache:"no-store" });
-    if (r.ok) applyOrdersSnapshot(await r.json());
-  } catch {}
-}
-
-async function pullConfigFromFirebase() {
-  if (!navigator.onLine) return;
-  const tok = await getValidFirebaseIdToken();
-  try {
-    const r = await fetch(withAuthQuery(`${getFirebaseUrl()}/config.json`, tok), { cache:"no-store" });
-    if (!r.ok) return;
-    const cfg = await r.json();
-    if (cfg && Array.isArray(cfg.riders) && cfg.riders.length) { state.riders = cfg.riders; save("dah_v6_riders", state.riders); }
-    if (cfg && cfg.shop) { state.shop = { ...state.shop, ...cfg.shop }; save("dah_v6_shop", state.shop); }
-  } catch {}
-}
-
-async function startFirebaseSync() {
-  await pullConfigFromFirebase();
-  await pullOrdersFromFirebase();
-  if (orderStreamSource) { orderStreamSource.close(); orderStreamSource = null; }
-  if (navigator.onLine) {
-    const tok = await getValidFirebaseIdToken();
-    const es = new EventSource(withAuthQuery(`${getFirebaseUrl()}/orders.json`, tok));
-    orderStreamSource = es;
-    const onEv = () => pullOrdersFromFirebase();
-    es.addEventListener("put", onEv);
-    es.addEventListener("patch", onEv);
-    es.onerror = () => { es.close(); };
-  }
-  if (orderPollTimer) clearInterval(orderPollTimer);
-  orderPollTimer = setInterval(() => { pullOrdersFromFirebase(); }, 10000);
-}
-
-const ensureOrderOtp = o => {
-  if (!o) return "1234";
-  if (!o.otp) { const n = (Number(String(o.id||"1234").replace(/\D+/g,"")||1234)*73+1047)%9000+1000; o.otp = String(n); }
-  return String(o.otp);
+async function pushIntakeBookingToFirebase(ord, skipQueue = false) {
+if (!ord || !ord.id) return false;
+if (!navigator.onLine) { if (!skipQueue) enqueueFirebasePush({ kind: "intake", id: ord.id, order: ord }); return false; }
+const safeId = String(ord.id).replace(/[.#$[\]/]/g, "-");
+const payload = {
+orderId: String(ord.id).trim(), clientOrderId: String(ord.id).trim(),
+customerName: String(ord.name || "Customer").trim(), phone: String(ord.phone || "").trim(),
+pickupSlot: String(ord.slot || "Standard"), locality: String(ord.locality || ""),
+address: String(ord.address || ""), gps: String(ord.gps || ""),
+notes: String(ord.notes || ""), garmentNotes: ord.garmentNotes || {},
+items: (ord.items || []).map(i => `${i.name}x${i.qty}`).join(", "), itemsList: ord.items || [],
+total: Number(ord.total || 0), disc: Number(ord.disc || 0),
+walletUsed: Number(ord.walletUsed || 0), promoCode: String(ord.promoCode || ""),
+payMode: String(ord.payMode || ""), express: Boolean(ord.express),
+createdAt: Date.now(), source: "customer-pwa"
 };
-
-async function verifyOtpIfRequired(o, label) {
-  if (!$("rider-require-otp") || !$("rider-require-otp").checked) return true;
-  const exp = ensureOrderOtp(o);
-  const ent = await asyncPrompt(`Customer OTP dalein (${o.id} — ${o.name})`, "OTP Verification", "4-digit OTP", "tel");
-  if (ent === null) return false;
-  if (ent.trim() !== exp) { showToast("Galat OTP", "error"); return false; }
-  showToast(`OTP verified for ${label}!`);
-  return true;
+try {
+const r = await fetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(safeId)}.json`, {
+method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true
+});
+if (r.ok) return true;
+if (!skipQueue) enqueueFirebasePush({ kind: "intake", id: ord.id, order: ord });
+return false;
+} catch {
+if (!skipQueue) enqueueFirebasePush({ kind: "intake", id: ord.id, order: ord });
+return false;
+}
 }
 
-function renderRiderDuty() {
-  if (!state.loggedRider) return;
-  const rp = parseRiderParts(state.loggedRider);
-  $("rider-logged-title").textContent = `${rp.name || "Rider"} Duty View`;
-  $("rider-logged-meta").textContent = [rp.phone ? `📞 ${rp.phone}` : "", rp.vehicle ? `🏍️ ${rp.vehicle}` : ""].filter(Boolean).join(" • ");
-  const mine = state.orders.filter(o => isOrderAssignedToRider(o, state.loggedRider));
-  const active = mine.filter(o => Number(o.stage || 0) < 5);
-  const today = new Date().toLocaleDateString("en-IN");
-  const delToday = mine.filter(o => Number(o.stage || 0) >= 5 && o.date === today);
-  const pct = Number(state.shop.commPct ?? 10) / 100, minPay = Number(state.shop.commMin ?? 15);
-  $("rider-duty-kpis").innerHTML = [
-    { l:"Active Assigned", v:active.length },
-    { l:"Delivered Today", v:delToday.length },
-    { l:"COD Due Today", v:"₹" + delToday.filter(o => !o.paid).reduce((s,o) => s + Number(o.total || 0), 0) },
-    { l:"Est. Earning", v:"₹" + delToday.reduce((s,o) => s + Math.max(minPay, Math.round(Number(o.total || 0) * pct)), 0) }
-  ].map(k => `<div class="rider-kpi"><span>${escapeHtml(k.l)}</span><strong>${escapeHtml(k.v)}</strong></div>`).join("");
-  $("rider-last-sync-text").textContent = `Sync: ${new Date().toLocaleTimeString("en-IN")}`;
-  $("rider-assigned-count").textContent = `${active.length} Active / ${mine.length} Total`;
-
-  const sel = $("rider-solo-order"), prev = sel.value;
-  const pool = active.length ? active : mine;
-  sel.innerHTML = pool.length
-    ? pool.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.id)} — ${escapeHtml(o.name)} (${escapeHtml(o.locality)})</option>`).join("")
-    : `<option value="">Koi Order Assign Nahi Hai</option>`;
-  if (prev && [...sel.options].some(x => x.value === prev)) sel.value = prev;
-
-  $("rider-assigned-orders-list").innerHTML = mine.length ? mine.map(o => `
-    <div class="rider-order-card ${o.id === sel.value ? "active-ord" : ""}">
-      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-        <strong>${escapeHtml(o.id)}</strong> — ${escapeHtml(o.name)} (${escapeHtml(o.phone)})
-        <span class="otp-pill">OTP: ${escapeHtml(ensureOrderOtp(o))}</span>
-        <span class="badge ${Number(o.stage) >= 5 ? "badge-ok" : ""}">${escapeHtml(STAGES[o.stage] || "Booked")}</span>
-      </div>
-      <div style="font-size:0.8rem;color:var(--muted);margin-top:4px;">📍 ${escapeHtml(o.locality)} ${o.address ? "— " + escapeHtml(o.address) : ""} • <strong>₹${Number(o.total || 0)}</strong></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-        <button type="button" class="btn-outline btn-sm" data-action="selectRiderOrder" data-order-id="${escapeHtml(o.id)}">🎯 Select GPS</button>
-        <a href="${escapeHtml(mapUrlForOrder(o))}" target="_blank" class="btn-accent btn-sm" style="text-decoration:none;">🗺️ Map</a>
-        ${Number(o.stage||0) < 1 ? `<button type="button" class="btn-outline btn-sm" data-action="markOrderPickedUp" data-order-id="${escapeHtml(o.id)}">📦 Picked Up</button>` : ""}
-        ${Number(o.stage||0) < 5 ? `<button type="button" class="btn-primary btn-sm" data-action="markSpecificOrderDelivered" data-order-id="${escapeHtml(o.id)}">✅ Delivered</button>` : ""}
-      </div>
-    </div>
-  `).join("") : `<p style="color:var(--muted);font-size:0.84rem;">Abhi koi order assign nahi hai.</p>`;
+async function flushPendingFirebaseQueue() {
+if (flushingPushQueue || !navigator.onLine || !pendingPushQueue.length) return;
+flushingPushQueue = true;
+try {
+const rem = [];
+for (const item of pendingPushQueue) {
+const ok = item.kind === "intake" && item.order ? await pushIntakeBookingToFirebase(item.order, true) : true;
+if (!ok) rem.push(item);
+}
+pendingPushQueue = rem; save(FB_PUSH_QUEUE_KEY, pendingPushQueue);
+} finally { flushingPushQueue = false; }
 }
 
-function lockRider(silent = false) {
-  if (soloRiderWatchId !== null) { navigator.geolocation.clearWatch(soloRiderWatchId); soloRiderWatchId = null; }
-  pendingRiderOtpChallenge = null; state.loggedRider = null;
-  $("rider-duty-dashboard").classList.add("hidden");
-  $("rider-login-card").classList.remove("hidden");
-  $("rider-otp-step-box").classList.add("hidden");
-  if (!silent) showToast("Rider session locked.");
+async function pullAppConfigFromFirebase() {
+if (!navigator.onLine) return;
+try {
+const r = await fetch(`${getFirebaseUrl()}/app_config.json`, { cache: "no-store" });
+if (r.ok) { const d = await r.json(); if (d && typeof d === "object") applyGlobalAppConfig(d, false); }
+} catch {}
+}
+
+function startFirebaseSync() {
+flushPendingFirebaseQueue().catch(() => {});
+pullAppConfigFromFirebase();
+if (appConfigStreamSource) { appConfigStreamSource.close(); appConfigStreamSource = null; }
+if (!navigator.onLine) return;
+const es = new EventSource(`${getFirebaseUrl()}/app_config.json`);
+appConfigStreamSource = es;
+const onEv = ev => {
+try {
+const p = JSON.parse(ev.data);
+const nextCfg = (p && p.path === "/") ? p.data : (p && p.data && typeof p.data === "object" ? { ...state.appConfig, ...p.data } : null);
+if (nextCfg) applyGlobalAppConfig(nextCfg, true);
+} catch {}
+};
+es.addEventListener("put", onEv); es.addEventListener("patch", onEv);
+es.onerror = () => { if (!navigator.onLine) es.close(); };
+if (orderPollTimer) clearInterval(orderPollTimer);
+orderPollTimer = setInterval(() => { flushPendingFirebaseQueue().catch(() => {}); pullAppConfigFromFirebase(); }, 12000);
+}
+
+function syncBottomNav() {
+const qty = state.basket.reduce((s,i)=>s+i.qty,0);
+if ($("bnav-basket-count")) { $("bnav-basket-count").textContent = String(qty); $("bnav-basket-count").classList.toggle("hidden", qty<=0); }
+}
+
+function renderHeader() {
+$("header-shop-name").textContent = state.shop.name || "Dry at Home v5";
+$("header-shop-sub").textContent = state.shop.sub || "Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207";
+const w = $("brand-logo-wrap");
+if (state.logo.type === "emoji") w.textContent = state.logo.emoji || "👔";
+else if (state.logo.type === "image" && state.logo.dataUrl && /^data:image\/(png|jpe?g|gif|webp);base64,/i.test(state.logo.dataUrl)) {
+const img = document.createElement("img"); img.src = state.logo.dataUrl; img.alt = "Logo"; w.replaceChildren(img);
+} else w.innerHTML = DEFAULT_SVG;
+syncAllAppLinks(state.appConfig.links || {});
+}
+
+function renderQuotesWidget() {
+if (!state.quotes.length) state.quotes = DEFAULT_QUOTES.slice();
+quoteIndex = ((quoteIndex % state.quotes.length) + state.quotes.length) % state.quotes.length;
+const q = state.quotes[quoteIndex];
+$("active-quote-text").textContent = `“${q.text}”`;
+$("active-quote-author").textContent = `— ${q.author || "Dry at Home • Jamshedpur"}`;
+}
+
+function getGarmentCat(g) {
+if (g && g.cat) return g.cat;
+for (const [k, arr] of Object.entries(FK_CAT_MAP)) if (arr.includes(Number(g.id))) return k;
+return "all";
+}
+
+function renderCatalog() {
+const q = state.catalogQuery.trim().toLowerCase();
+const visible = state.garments.filter(g => !g.hidden);
+const list = (state.fkCat !== "all" ? visible.filter(g => getGarmentCat(g) === state.fkCat) : visible).filter(g => !q || g.en.toLowerCase().includes(q) || g.hi.toLowerCase().includes(q));
+$("garment-grid").innerHTML = list.length ? list.map(g => {
+const qty = (state.basket.find(b => b.id === g.id) || {}).qty || 0;
+return `<div class="g-card ${qty?"has-qty":""}"><div class="g-icon">${escapeHtml(g.icon)}</div><div class="g-name">${escapeHtml(state.lang==="hi"?g.hi:g.en)}</div><div class="g-price">₹${Number(g.price||0)}</div><div class="qty-bar"><button class="qty-btn" data-action="dec" data-id="${Number(g.id)}">−</button><strong>${qty}</strong><button class="qty-btn" data-action="inc" data-id="${Number(g.id)}">+</button></div></div>`;
+}).join("") : `<p style="color:var(--muted);grid-column:1/-1;">No matching garments found.</p>`;
+syncBottomNav();
+}
+
+function calcBill() {
+const baseSub = state.basket.reduce((s,i)=>s+i.price*i.qty,0);
+const isExpress = $("service-speed").value === "express";
+const expressFee = isExpress ? Math.round(baseSub*0.25) : 0;
+const sub = baseSub + expressFee;
+const disc = state.promoApplied ? Math.round(sub*0.20) : 0;
+const afterDisc = Math.max(0, sub - disc);
+const walletAvail = getWalletBalance($("cust-phone")?.value || "");
+const useWallet = Boolean($("use-wallet-credit")?.checked);
+const walletUsed = useWallet ? Math.min(walletAvail, afterDisc) : 0;
+const gstPct = Math.max(0, Number(state.shop.gstPct || 0));
+const gst = gstPct > 0 ? Math.round(Math.max(0, afterDisc - walletUsed) * (gstPct / 100)) : 0;
+return { baseSub, expressFee, sub, disc, walletAvail, walletUsed, gstPct, gst, total:Math.max(0, afterDisc - walletUsed + gst), isExpress };
+}
+
+function getDefectMap() {
+const m = {};
+document.querySelectorAll(".garment-defect-inp").forEach(i => { if (i.dataset.gkey && i.value.trim()) m[i.dataset.gkey] = i.value.trim(); });
+return m;
+}
+
+function renderBasket() {
+const prev = getDefectMap();
+$("basket-list").innerHTML = state.basket.length
+? state.basket.map(i => `<div class="summary-line"><span>${escapeHtml(i.name)} × ${Number(i.qty||1)}</span><strong>₹${Number(i.price||0)*Number(i.qty||1)}</strong></div>`).join("")
+: `<p style="color:var(--muted);font-size:0.86rem;">Tap garments from catalog to add.</p>`;
+const b = calcBill(), rem = Math.max(0, MIN_ORDER_AMOUNT - (b.total + b.walletUsed));
+const wBox = $("wallet-redeem-box");
+if (wBox) { wBox.classList.toggle("hidden", b.walletAvail <= 0); if ($("wallet-balance-label")) $("wallet-balance-label").textContent = `🪙 Wallet Balance: ₹${b.walletAvail}`; }
+$("bill-box").innerHTML = `
+<div class="summary-line"><span>Garment Subtotal</span><span>₹${b.baseSub}</span></div>
+${b.expressFee?`<div class="summary-line" style="color:var(--accent);"><span>Express 24-Hr (+25%)</span><span>+₹${b.expressFee}</span></div>`:""}
+${b.disc?`<div class="summary-line" style="color:var(--success);"><span>FIRST20 (20%)</span><span>−₹${b.disc}</span></div>`:""}
+${b.walletUsed?`<div class="summary-line" style="color:var(--success);"><span>Wallet Credit Used</span><span>−₹${b.walletUsed}</span></div>`:""}
+${b.gstPct > 0 ? `<div class="summary-line"><span>GST (${b.gstPct}%)</span><span>₹${b.gst}</span></div>` : ""}
+<div class="summary-line summary-total"><span>Total Payable</span><span>₹${b.total}</span></div>
+<div style="margin-top:8px;padding:6px 10px;border-radius:9px;font-size:0.78rem;font-weight:700;${rem>0?"background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;":"background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;"}">
+${rem>0?`⚠️ Minimum order ₹${MIN_ORDER_AMOUNT} hai (₹${rem} aur add karein).`:`✅ Minimum order ₹${MIN_ORDER_AMOUNT} complete!`}
+</div>`;
+const box = $("garment-defect-box"), wrap = $("garment-defect-rows");
+if (!state.basket.length) { box.classList.add("hidden"); wrap.innerHTML = ""; }
+else {
+box.classList.remove("hidden");
+const rows = [];
+state.basket.forEach(it => {
+for (let i=1;i<=Math.min(Number(it.qty||1),10);i++) {
+const k = `${it.name} #${i}`;
+rows.push(`<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px;flex-wrap:wrap;"><span style="font-size:0.75rem;font-weight:700;min-width:118px;">${escapeHtml(k)}</span><input type="text" class="garment-defect-inp" data-gkey="${escapeHtml(k)}" value="${escapeHtml(prev[k]||"")}" placeholder="Stain / tear / note..." style="margin:0;padding:5px 8px;font-size:0.78rem;flex:1;min-width:140px;"></div>`);
+}
+});
+wrap.innerHTML = rows.join("");
+}
+syncBottomNav();
+}
+
+const upiLinkForOrder = o => `upi://pay?pa=${encodeURIComponent(state.shop.upi||"9097037207@upi")}&pn=${encodeURIComponent(state.shop.name||"Dry at Home")}&am=${o.total}&cu=INR&tn=${encodeURIComponent("Order "+o.id)}`;
+
+function renderUpiQr(ord) {
+const box = $("customer-upi-qr-box");
+if (!ord || ord.paid) { box.classList.add("hidden"); return; }
+const vpa = (state.shop.upi || "9097037207@upi").trim(), payee = (state.shop.name || "Dry at Home").trim();
+const link = `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${encodeURIComponent(payee)}&am=${encodeURIComponent(ord.total)}&cu=INR&tn=${encodeURIComponent("Order "+ord.id)}`;
+box.classList.remove("hidden");
+$("upi-qr-id-badge").textContent = ord.id; $("upi-qr-payee").textContent = payee; $("upi-qr-vpa").textContent = vpa;
+$("upi-qr-amt").textContent = `₹${ord.total}`; $("upi-qr-intent-link").href = link;
+$("upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(link)}`;
+}
+
+function renderTrackedOrder(showNotFound=false) {
+const rawQ = $("track-input").value.trim(), q = normalizeIdKey(rawQ);
+if (!q) return;
+const phoneKey = normalizePhoneKey(rawQ);
+const matches = state.orders.filter(o => orderIdAliases(o).includes(q) || (phoneKey.length >= 10 && normalizePhoneKey(o.phone) === phoneKey));
+if (!matches.length) {
+if (showNotFound) $("track-output").innerHTML = `<p style="color:var(--danger);margin-top:8px;font-size:0.86rem;">Order not found.</p>`;
+$("customer-upi-qr-box").classList.add("hidden"); return;
+}
+$("track-output").innerHTML = matches.map(ord => `
+<div style="margin-top:10px;padding:12px;background:var(--card-subtle);border-radius:11px;border:1px solid var(--border);">
+<div class="summary-line"><strong>${escapeHtml(ord.orderId || ord.id)} — ${escapeHtml(ord.name)}</strong><div style="display:flex;gap:6px;flex-wrap:wrap;">${ord.paid?`<span class="badge badge-ok">PAID</span>`:`<a href="${escapeHtml(upiLinkForOrder(ord))}" class="badge badge-warn" style="text-decoration:none;">💳 Pay ₹${Number(ord.total||0)}</a>`}<span class="badge">${escapeHtml(STAGES[ord.stage]||"Booked")}</span></div></div>
+<small>Rider: <strong>${escapeHtml(ord.rider||"Unassigned")}</strong> | Slot: ${escapeHtml(ord.slot||"Standard")} | Total: ₹${Number(ord.total||0)} | Wallet Bal: ₹${getWalletBalance(ord.phone)}</small>
+<div class="stage-bar">${STAGES.map((s,i)=>`<div class="stage-step ${i<=ord.stage?"done":""}">${escapeHtml(s)}</div>`).join("")}</div>
+</div>`).join("");
+renderUpiQr(matches[0]);
+const coords = (matches[0].riderLiveGps && matches[0].riderLiveGps.includes(",")) ? matches[0].riderLiveGps : ((matches[0].gps && matches[0].gps.includes(",")) ? matches[0].gps : "22.8046, 86.1855");
+const clean = coords.replace(/\s+/g,"");
+$("customer-map-box").classList.remove("hidden");
+$("customer-live-map").src = `https://maps.google.com/maps?q=${encodeURIComponent(clean)}&z=15&output=embed`;
+$("customer-map-caption").textContent = `Location: ${coords}`;
+$("customer-ext-map").href = `https://www.google.com/maps?q=${encodeURIComponent(clean)}`;
+}
+
+function renderMyOrderHistory(rawPhone, requireOtp=true) {
+const pKey = normalizePhoneKey(rawPhone);
+const orders = pKey.length>=10 ? state.orders.filter(o => normalizePhoneKey(o.phone)===pKey) : [];
+const hasWallet = pKey.length>=10 && (Boolean(walletProfiles[pKey]) || (pKey in walletMap));
+const listEl = $("history-orders-list"), badgeEl = $("history-count-badge"), gate = $("history-otp-gate"), passbook = $("history-wallet-passbook");
+if (!orders.length && !hasWallet) {
+badgeEl.textContent = "0 Orders"; gate.classList.add("hidden"); passbook.classList.add("hidden");
+listEl.innerHTML = `<p style="color:${pKey.length>=10?"var(--danger)":"var(--muted)"};font-size:0.8rem;">${pKey.length>=10?`Is number (${escapeHtml(pKey)}) se koi order nahi mila.`:`10-digit mobile number dalein.`}</p>`;
+return;
+}
+if (requireOtp && orders.length && orders[0].otp && unlockedHistoryPhoneKey !== pKey) {
+badgeEl.textContent = `${orders.length} Found (Locked)`; gate.classList.remove("hidden"); passbook.classList.add("hidden");
+listEl.innerHTML = `<p style="color:var(--muted);font-size:0.8rem;">Privacy ke liye OTP verify karein.</p>`; return;
+}
+gate.classList.add("hidden");
+const wBal = getWalletBalance(pKey);
+badgeEl.textContent = `${orders.length} Order${orders.length===1?"":"s"} • Wallet ₹${wBal}`;
+passbook.classList.remove("hidden");
+passbook.innerHTML = `<strong>🪙 Wallet Balance: ₹${wBal}</strong>`;
+listEl.innerHTML = orders.map((o,i) => `
+<div style="padding:10px 12px;margin-bottom:8px;background:var(--card-subtle);border:1px solid var(--border);border-radius:11px;">
+<div class="summary-line"><div><strong>${escapeHtml(o.orderId || o.id)}</strong> <small style="color:var(--muted);">${escapeHtml(o.date||"")}</small></div><span class="badge">${escapeHtml(STAGES[o.stage]||"Booked")}</span></div>
+<div style="font-size:0.8rem;">${(o.items||[]).map(x=>`${escapeHtml(x.name)}×${Number(x.qty||1)}`).join(", ")}</div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:0.8rem;"><strong>₹${Number(o.total||0)}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-action="trackSpecificHistoryOrder" data-order-id="${escapeHtml(o.orderId || o.id)}">📡 Track</button><button type="button" class="btn-primary btn-sm" data-action="reorderFromHistory" data-hist-phone="${escapeHtml(pKey)}" data-hist-idx="${i}">🔁 Reorder</button></div></div>
+</div>`).join("");
+}
+
+function renderRepeatedCustomer() {
+const pKey = normalizePhoneKey($("cust-phone").value);
+const matches = pKey.length>=10 ? state.orders.filter(o => normalizePhoneKey(o.phone)===pKey) : [];
+const prof = pKey.length>=10 ? walletProfiles[pKey] : null;
+const match = matches[0] || (prof ? { name: prof.name, locality: prof.locality, address: prof.address, gps: "" } : null);
+matchedSamePhoneCustomer = match || null;
+$("repeat-cust-wrap").classList.toggle("hidden", !match);
+if (match) $("same-no-autofill-label").textContent = `✅ Repeat Customer: ${match.name} • Wallet ₹${getWalletBalance(pKey)}`;
+renderBasket();
 }
 
 document.addEventListener("click", async e => {
-  const btn = e.target.closest("[data-action]"); if (!btn) return;
-  const act = btn.dataset.action;
-
-  if (act === "openFirebaseCfg") {
-    $("cfg-firebase-url").value = getFirebaseUrl();
-    $("fb-api-key-input").value = localStorage.getItem(FB_API_KEY_STORAGE) || "";
-    $("fb-cfg-modal").classList.remove("hidden");
-  } else if (act === "closeFirebaseCfg") {
-    $("fb-cfg-modal").classList.add("hidden");
-  } else if (act === "saveFirebaseCfg") {
-    const norm = normalizeFirebaseUrl($("cfg-firebase-url").value);
-    localStorage.setItem("dah_v6_firebase_url", norm);
-    const email = ($("fb-auth-email").value || "").trim(), pass = ($("fb-auth-password").value || ""), key = ($("fb-api-key-input").value || "").trim();
-    if (email && pass) {
-      try { await signInFirebaseEmail(email, pass, key); showToast("Firebase Auth signed in!"); }
-      catch (err) { showToast(err.message || "Auth failed", "error"); }
-    }
-    $("fb-cfg-modal").classList.add("hidden");
-    startFirebaseSync();
-    showToast("Firebase connected!");
-  } else if (act === "syncNow") {
-    await pullConfigFromFirebase();
-    await pullOrdersFromFirebase();
-    showToast("Synced!");
-  } else if (act === "riderLogout") {
-    lockRider(false);
-  } else if (act === "sendRiderLoginOtp") {
-    const d = normalizePhoneKey($("rider-quick-mobile").value);
-    const r = state.riders.find(x => normalizePhoneKey(parseRiderParts(x).phone || x) === d);
-    if (!r) return showToast("Rider registered nahi hai.", "error");
-    pendingRiderOtpChallenge = { rider: r, otp: String(Math.floor(1000 + Math.random() * 9000)) };
-    $("rider-otp-step-box").classList.remove("hidden");
-    $("rider-otp-sent-msg").textContent = `OTP generated for ${parseRiderParts(r).name}. Send via SMS/WhatsApp below.`;
-    $("rider-otp-sms-link").href = `sms:${d}?body=${encodeURIComponent("Rider OTP: " + pendingRiderOtpChallenge.otp)}`;
-    $("rider-otp-wa-link").href = `https://wa.me/91${d}?text=${encodeURIComponent("Rider OTP: " + pendingRiderOtpChallenge.otp)}`;
-  } else if (act === "verifyRiderLoginOtp") {
-    if (!pendingRiderOtpChallenge || $("rider-login-otp-input").value.trim() !== pendingRiderOtpChallenge.otp) return showToast("Galat OTP", "error");
-    state.loggedRider = pendingRiderOtpChallenge.rider;
-    pendingRiderOtpChallenge = null;
-    $("rider-login-card").classList.add("hidden");
-    $("rider-duty-dashboard").classList.remove("hidden");
-    renderRiderDuty();
-  } else if (act === "riderSwitchByMobile") {
-    lockRider(true);
-    $("rider-quick-mobile").value = $("rider-active-switch-mobile").value;
-    document.querySelector('[data-action="sendRiderLoginOtp"]')?.click();
-  } else if (act === "selectRiderOrder") {
-    $("rider-solo-order").value = btn.dataset.orderId;
-    renderRiderDuty();
-  } else if (act === "toggleRiderDuty") {
-    const b = $("rider-duty-status-text"), off = b.textContent.includes("Off");
-    b.textContent = off ? "On Duty" : "Off Duty";
-    b.className = off ? "badge badge-ok" : "badge badge-warn";
-  } else if (act === "markOrderPickedUp" || act === "markSpecificOrderDelivered") {
-    const o = state.orders.find(x => x.id === btn.dataset.orderId); if (!o) return;
-    const isDel = act === "markSpecificOrderDelivered";
-    if (!await verifyOtpIfRequired(o, isDel ? "Delivery" : "Pickup")) return;
-    o.stage = isDel ? 5 : 1; o.status = STAGES[o.stage];
-    if (state.loggedRider && o.rider === "Unassigned") o.rider = state.loggedRider;
-    save("dah_v6_orders", state.orders);
-    await pushOrderToFirebase(o);
-    broadcast("orders_updated");
-    renderRiderDuty();
-  } else if (act === "soloRiderDeliver") {
-    const o = state.orders.find(x => x.id === $("rider-solo-order").value);
-    if (!o || !await verifyOtpIfRequired(o, "Delivery")) return;
-    o.stage = 5; o.status = STAGES[5];
-    save("dah_v6_orders", state.orders);
-    await pushOrderToFirebase(o);
-    broadcast("orders_updated");
-    renderRiderDuty();
-  } else if (act === "sendOtpWA") {
-    const o = state.orders.find(x => x.id === $("rider-solo-order").value); if (!o) return;
-    window.open(`https://wa.me/91${normalizePhoneKey(o.phone)}?text=${encodeURIComponent(`Order ${o.id} OTP: *${ensureOrderOtp(o)}*`)}`, "_blank");
-  } else if (act === "startSoloRiderWatch") {
-    if (!navigator.geolocation) return showToast("Geolocation supported nahi hai.", "warn");
-    $("btn-rider-solo-start").disabled = true; $("btn-rider-solo-stop").disabled = false;
-    $("rider-solo-badge").textContent = "Live"; $("rider-solo-badge").className = "badge badge-ok";
-    soloRiderWatchId = navigator.geolocation.watchPosition(p => {
-      const c = `${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`;
-      $("rider-solo-coords").value = c;
-      $("rider-solo-map").src = `https://maps.google.com/maps?q=${encodeURIComponent(c.replace(/\s+/g,""))}&z=16&output=embed`;
-      const now = Date.now();
-      if (now - lastRiderPushAt < RIDER_GPS_THROTTLE_MS) return;
-      lastRiderPushAt = now;
-      const o = state.orders.find(x => x.id === $("rider-solo-order").value);
-      if (o) {
-        o.riderLiveGps = c; o.riderLiveGpsUpdatedAt = now; o.riderLiveGpsUpdatedAtIso = new Date(now).toISOString();
-        save("dah_v6_orders", state.orders);
-        pushRiderLiveGpsToFirebase(o, c, now);
-        broadcast("orders_updated");
-      }
-      $("rider-solo-log").textContent = `Broadcasting ${c} at ${new Date(now).toLocaleTimeString("en-IN")}`;
-    });
-  } else if (act === "stopSoloRiderWatch") {
-    if (soloRiderWatchId !== null) { navigator.geolocation.clearWatch(soloRiderWatchId); soloRiderWatchId = null; }
-    $("btn-rider-solo-start").disabled = false; $("btn-rider-solo-stop").disabled = true;
-    $("rider-solo-badge").textContent = "Standby"; $("rider-solo-badge").className = "badge badge-warn";
-    $("rider-solo-log").textContent = "GPS stopped.";
-  } else if (act === "soloRiderWA") {
-    window.open(`https://wa.me/?text=${encodeURIComponent("Live GPS: https://www.google.com/maps?q=" + $("rider-solo-coords").value.replace(/\s+/g,""))}`, "_blank");
-  } else if (act === "installPWA") {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      const res = await deferredPrompt.userChoice.catch(() => null);
-      if (res && res.outcome === "accepted") showToast("App install ho raha hai!");
-      deferredPrompt = null;
-    } else {
-      openDialogModal({
-        title: "📲 Install Dry at Home — Rider App",
-        message: "Browser menu (⋮ ya Share button) kholein aur 'Install app' ya 'Add to Home screen' select karein. Android Chrome/Edge par HTTPS hosting ke saath direct install prompt milta hai.",
-        confirmText: "Theek hai",
-        isPrompt: false
-      });
-    }
-  }
+const btn = e.target.closest("[data-action]"); if (!btn) return;
+const act = btn.dataset.action;
+if (act==="fkJumpHome") window.scrollTo({top:0,behavior:"smooth"});
+else if (act==="fkJumpBasket") $("basket-list").scrollIntoView({behavior:"smooth"});
+else if (act==="fkJumpTrack") $("track-input").focus();
+else if (act==="fkJumpHistory") $("customer-history-box").scrollIntoView({behavior:"smooth"});
+else if (act==="fkCat") { state.fkCat=btn.dataset.cat||"all"; document.querySelectorAll(".fk-cat-chip").forEach(c=>c.classList.toggle("active",c.dataset.cat===state.fkCat)); renderCatalog(); }
+else if (act==="toggleLang") { state.lang=state.lang==="en"?"hi":"en"; renderCatalog(); }
+else if (act==="inc"||act==="dec") {
+const id=Number(btn.dataset.id), g=state.garments.find(x=>x.id===id), idx=state.basket.findIndex(x=>x.id===id);
+if (!g) return;
+if (act==="inc") idx>-1?state.basket[idx].qty++:state.basket.push({id:g.id,name:g.en,price:g.price,qty:1});
+else if (idx>-1) { state.basket[idx].qty--; if (state.basket[idx].qty<=0) state.basket.splice(idx,1); }
+renderCatalog(); renderBasket();
+} else if (act==="fillPromo") { $("promo-code").value = btn.dataset.code || "FIRST20"; document.querySelector('[data-action="applyPromo"]')?.click(); }
+else if (act==="applyBundle") {
+const map = { office:[{id:1,qty:3},{id:2,qty:3}], winter:[{id:17,qty:1},{id:15,qty:1}], wedding:[{id:6,qty:1},{id:3,qty:1}] };
+(map[btn.dataset.bundle]||[]).forEach(p => {
+const g = state.garments.find(x => Number(x.id) === p.id); if (!g) return;
+const idx = state.basket.findIndex(b => Number(b.id) === p.id);
+if (idx > -1) state.basket[idx].qty += p.qty; else state.basket.push({ id:g.id, name:g.en, price:g.price, qty:p.qty });
+});
+renderCatalog(); renderBasket(); showToast("🧺 Pack basket mein add ho gaya!");
+} else if (act==="clearBasket") { state.basket=[]; state.promoApplied=false; if ($("use-wallet-credit")) $("use-wallet-credit").checked=false; renderCatalog(); renderBasket(); }
+else if (act==="applyPromo") {
+const code = $("promo-code").value.trim().toUpperCase();
+if (code !== "FIRST20") { state.promoApplied=false; showToast("Invalid code","warn"); renderBasket(); return; }
+const pKey = normalizePhoneKey($("cust-phone").value);
+if (pKey.length < 10) { state.promoApplied=false; showToast("Pehle 10-digit mobile number dalein.","warn"); renderBasket(); return; }
+if (hasUsedFirst20(pKey)) { state.promoApplied=false; playFunnyPromoSound(); showToast("😂 Aap 1 time use kar chuke ho!","error"); renderBasket(); return; }
+state.promoApplied=true; showToast("🎉 FIRST20 applied! (20% OFF)"); renderBasket();
+} else if (act==="pinGPS") navigator.geolocation && navigator.geolocation.getCurrentPosition(p=>$("cust-gps").value=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`);
+else if (act==="applySamePhoneMatch" && matchedSamePhoneCustomer) {
+const m=matchedSamePhoneCustomer; $("cust-name").value=m.name||""; $("cust-address").value=m.address||""; $("cust-gps").value=m.gps||"";
+if (m.locality) $("cust-locality").value=m.locality; if (m.slot) $("cust-slot").value=m.slot;
+} else if (act==="confirmPickup"||act==="bookWhatsApp") {
+const b=calcBill(), name=$("cust-name").value.trim(), phone=$("cust-phone").value.trim();
+if (!state.basket.length) return showToast("Basket khali hai.","warn");
+if (state.promoApplied && hasUsedFirst20(phone)) { state.promoApplied=false; playFunnyPromoSound(); renderBasket(); return showToast("😂 FIRST20 pehle use ho chuka hai!","error"); }
+if ((b.total + b.walletUsed)<MIN_ORDER_AMOUNT) return showToast(`Min order ₹${MIN_ORDER_AMOUNT} zaroori hai.`,"error");
+if (!name||!phone) return showToast("Name aur Phone dalein.","warn");
+const payModeSel = ($("cust-pay-mode")?.value || "").trim();
+if (!payModeSel) { $("cust-pay-mode")?.focus(); return showToast("Please payment option select karein.","warn"); }
+state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
+const oid = `DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), promoCode:state.promoApplied?"FIRST20":"", express:b.isExpress, paid:false, payMode:payModeSel, items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
+state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders);
+ensureCustomerWallet({ phone, name, locality:ord.locality, address:ord.address, source:"ORDER_BOOKING" });
+if (b.walletUsed > 0) adjustWalletBalance(phone, -b.walletUsed, { name, locality:ord.locality, address:ord.address, source:"REDEEM", note:`Order ${oid}` });
+if (state.promoApplied && ord.disc > 0) markFirst20Used(phone);
+pushIntakeBookingToFirebase(ord);
+broadcast("orders_updated");
+$("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden");
+playAlertBeep(880, 0.22); showToast(`✅ Order ${ord.id} booked!`);
+if (act==="bookWhatsApp") {
+const itemsText = (ord.items||[]).map(i=>`${i.name} × ${i.qty}`).join(", ") || "Custom";
+const msg = `*${state.shop.name||"Dry at Home"} — Pickup Request*\nOrder ID: ${ord.id}\nName: ${name} (${phone})\nArea: ${ord.locality} • Slot: ${ord.slot}\nItems: ${itemsText}\nPayment: ${payModeSel} | Total: ₹${ord.total}`;
+window.open(`https://wa.me/919097037207?text=${encodeURIComponent(msg)}`,"_blank");
+}
+state.basket=[]; state.promoApplied=false; if ($("use-wallet-credit")) $("use-wallet-credit").checked=false; $("cust-notes").value=""; renderCatalog(); renderBasket(); renderRepeatedCustomer();
+} else if (act==="copyLastSync") {
+const ord=state.lastOrderForSync||state.orders[0]; if(!ord) return;
+const code="DAH_SYNC:"+btoa(unescape(encodeURIComponent(JSON.stringify(ord))));
+navigator.clipboard?.writeText(code).then(()=>showToast("Sync code copied!"));
+} else if (act==="copyUpiId") navigator.clipboard?.writeText(state.shop.upi||"9097037207@upi").then(()=>showToast("UPI copied!"));
+else if (act==="trackOrder") renderTrackedOrder(true);
+else if (act==="trackSpecificHistoryOrder") { $("track-input").value=btn.dataset.orderId; renderTrackedOrder(true); $("track-input").scrollIntoView({behavior:"smooth"}); }
+else if (act==="loadMyOrderHistory") renderMyOrderHistory($("history-phone-input").value||$("cust-phone").value, true);
+else if (act==="hideMyOrderHistory") { $("history-orders-list").innerHTML=""; $("history-otp-gate").classList.add("hidden"); $("history-wallet-passbook").classList.add("hidden"); $("history-count-badge").textContent="0 Orders"; }
+else if (act==="sendHistoryOtpWA") {
+const pKey=normalizePhoneKey($("history-phone-input").value), ord=state.orders.find(o=>normalizePhoneKey(o.phone)===pKey);
+if (!ord) return showToast("Order nahi mila.","warn");
+window.open(`https://wa.me/91${pKey}?text=${encodeURIComponent(`Dry at Home OTP for ${ord.id}: *${ord.otp||"1234"}*`)}`,"_blank");
+} else if (act==="verifyHistoryOtp") {
+const pKey=normalizePhoneKey($("history-phone-input").value), ord=state.orders.find(o=>normalizePhoneKey(o.phone)===pKey);
+if (!ord || $("history-otp-input").value.trim()!==String(ord.otp)) return showToast("Galat OTP","error");
+unlockedHistoryPhoneKey=pKey; $("history-otp-input").value=""; renderMyOrderHistory(pKey,false); showToast("History unlocked!");
+} else if (act==="reorderFromHistory") {
+const pKey=btn.dataset.histPhone, idx=Number(btn.dataset.histIdx), ord=state.orders.filter(o=>normalizePhoneKey(o.phone)===pKey)[idx];
+if (!ord) return;
+state.basket=(ord.items||[]).map((it,i)=>{ const m=state.garments.find(g=>g.en.toLowerCase()===it.name.toLowerCase()); return {id:m?m.id:Date.now()+i,name:it.name,price:m?m.price:it.price,qty:it.qty}; });
+renderCatalog(); renderBasket(); showToast("Items basket mein add ho gaye!");
+} else if (act==="prevQuote") { quoteIndex--; renderQuotesWidget(); }
+else if (act==="nextQuote") { quoteIndex++; renderQuotesWidget(); }
+else if (act==="copyQuote") { const q=state.quotes[quoteIndex]||DEFAULT_QUOTES[0]; navigator.clipboard?.writeText(`“${q.text}” — ${q.author}`).then(()=>showToast("Quote copied!")); }
+else if (act==="installPWA") { if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;} else openDialogModal({type:"prompt",title:"Install Dry at Home",message:"Browser menu se Add to Home Screen karein.",defaultValue:window.location.href,confirmText:"Copy Link"}); }
 });
 
-document.addEventListener("change", e => {
-  const el = e.target;
-  if (el.id === "rider-solo-order") renderRiderDuty();
-  if (el.id === "rider-solo-preset" && el.value) {
-    $("rider-solo-coords").value = el.value;
-    $("rider-solo-map").src = `https://maps.google.com/maps?q=${encodeURIComponent(el.value.replace(/\s+/g,""))}&z=16&output=embed`;
-  }
-});
+document.addEventListener("change", e => { if (e.target.id==="service-speed" || e.target.id==="use-wallet-credit") renderBasket(); });
+$("catalog-search").addEventListener("input", e=>{state.catalogQuery=e.target.value;renderCatalog();});
+$("cust-phone").addEventListener("input", renderRepeatedCustomer);
+if (syncChannel) syncChannel.onmessage = ev => { if(ev.data && ev.data.type==="app_config_updated"){ applyGlobalAppConfig(load(APP_CONFIG_KEY,state.appConfig),true); } };
 
-if (syncChannel) syncChannel.onmessage = () => { state.orders = load("dah_v6_orders", state.orders); if (state.loggedRider) renderRiderDuty(); };
+const updateNetStatus = () => { const on=navigator.onLine; $("net-status").classList.toggle("offline",!on); $("net-status-text").textContent=on?"Online Sync":"Offline Ready"; if(on) startFirebaseSync(); };
+window.addEventListener("online", updateNetStatus); window.addEventListener("offline", updateNetStatus);
+window.addEventListener("beforeinstallprompt", e=>{e.preventDefault();deferredPrompt=e;$("btn-install-app").classList.remove("hidden");});
+window.addEventListener("appinstalled", ()=>{$("btn-install-app").classList.add("hidden");showToast("App installed!");});
 
-// Setup dynamic PWA manifest
+const splashEl = $("dah-welcome-splash");
+const dismissSplash = () => { if (!splashEl) return; splashEl.classList.add("splash-hide"); setTimeout(() => splashEl.remove(), 500); };
+$("dah-splash-skip")?.addEventListener("click", dismissSplash);
+setTimeout(dismissSplash, 2600);
+
 try {
-  const m = {
-    name: "Dry at Home — Rider App",
-    short_name: "Rider App",
-    start_url: ".",
-    display: "standalone",
-    background_color: "#064e3b",
-    theme_color: "#059669"
-  };
-  const blob = new Blob([JSON.stringify(m)], { type: "application/manifest+json" });
-  const link = $("pwa-manifest");
-  if (link) link.href = URL.createObjectURL(blob);
+const iconSvg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#064e3b"/><path d="M96 34c0 0-14 6-14 18 0 7 7 12 14 12" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/></svg>`);
+const mUrl = URL.createObjectURL(new Blob([JSON.stringify({ name:state.shop.name, short_name:"Dry at Home", start_url:"./", display:"standalone", theme_color:"#0f766e", icons:[{src:`data:image/svg+xml,${iconSvg}`,sizes:"192x192",type:"image/svg+xml"}] })], { type:"application/manifest+json" }));
+if ($("pwa-manifest")) $("pwa-manifest").href = mUrl;
 } catch {}
-window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; $("btn-install-app").classList.remove("hidden"); });
-const updNet = () => { $("net-status").classList.toggle("offline", !navigator.onLine); $("net-status-text").textContent = navigator.onLine ? "Online" : "Offline Mode"; };
-updNet();
-window.addEventListener("online", () => { updNet(); startFirebaseSync(); });
-window.addEventListener("offline", () => { updNet(); if (orderStreamSource) orderStreamSource.close(); });
 
-$("header-shop-name").textContent = (state.shop.name || "Dry at Home") + " — Rider";
-$("header-shop-sub").textContent = state.shop.sub || "Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207";
-startFirebaseSync();
+renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); updateNetStatus(); startFirebaseSync();
 })();
 </script>
 </body>
