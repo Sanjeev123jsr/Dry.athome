@@ -405,7 +405,6 @@ header { padding: 12px 14px; }
 <div class="row">
 <div class="promo-hint-row">
 <button type="button" class="promo-chip" data-action="fillPromo" data-code="FIRST20">Use FIRST20 (20% Off)</button>
-<button type="button" class="promo-chip" data-action="fillPromo" data-code="JSR50">JSR50 (Info)</button>
 </div>
 <input type="text" id="promo-code" value="FIRST20" placeholder="Enter Promo Code" style="margin:0;">
 <button class="btn-outline" data-action="applyPromo" style="flex:0.35;">Apply</button>
@@ -417,6 +416,36 @@ header { padding: 12px 14px; }
 </label>
 </div>
 <div id="bill-box" style="margin-top:8px;"></div>
+<div id="wallet-topup-box" style="margin-top:10px;padding:10px 12px;background:#f0fdf4;border:1px solid #86efac;border-radius:12px;">
+<div class="summary-line" style="margin-bottom:6px;">
+<strong>💳 Add Money to Wallet (UPI)</strong>
+<span class="badge badge-ok" id="wallet-topup-bal-badge">Bal: ₹0</span>
+</div>
+<div class="row" style="margin-bottom:6px;">
+<input type="number" id="wallet-topup-amt" min="50" max="50000" step="10" placeholder="Amount (e.g. 500)" style="margin:0;">
+<button type="button" class="btn-primary btn-sm" data-action="generateWalletUpi" style="flex:0.55;">Generate UPI QR</button>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+<button type="button" class="promo-chip" data-action="presetWalletAmt" data-amt="299">+₹299</button>
+<button type="button" class="promo-chip" data-action="presetWalletAmt" data-amt="500">+₹500</button>
+<button type="button" class="promo-chip" data-action="presetWalletAmt" data-amt="1000">+₹1000</button>
+</div>
+<div id="wallet-upi-qr-panel" class="hidden" style="margin-top:8px;padding:10px;background:#fff;border:1px solid var(--border);border-radius:10px;">
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+<img id="wallet-upi-qr-img" alt="Wallet UPI QR" style="width:124px;height:124px;border-radius:8px;border:1px solid var(--border);padding:3px;background:#fff;">
+<div style="flex:1;min-width:170px;font-size:0.79rem;">
+<div><strong>Ref:</strong> <code id="wallet-upi-ref">WTOP-</code></div>
+<div><strong>UPI ID:</strong> <code id="wallet-upi-vpa">9097037207@upi</code></div>
+<div><strong>Amount:</strong> <strong id="wallet-upi-amt-lbl" style="color:var(--primary-dark);">₹0</strong></div>
+<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+<a id="wallet-upi-intent" href="#" class="btn-primary btn-sm" style="text-decoration:none;">📲 Pay via UPI App</a>
+<button type="button" class="btn-success btn-sm" data-action="confirmWalletUpiAdd">✅ Maine Pay Kar Diya (Add)</button>
+</div>
+</div>
+</div>
+<input type="text" id="wallet-upi-utr" placeholder="UPI UTR / Ref No. (optional, for verification)" style="margin:8px 0 0;padding:6px 9px;font-size:0.78rem;">
+</div>
+</div>
 
 <div class="row" style="margin-top:8px;">
 <div>
@@ -684,7 +713,7 @@ appConfig: (() => { const c = load(APP_CONFIG_KEY, DEFAULT_APP_CONFIG); return {
 basket:[], lastOrderForSync:null
 };
 
-let quoteIndex = 0, unlockedHistoryPhoneKey = "", matchedSamePhoneCustomer = null;
+let quoteIndex = 0, unlockedHistoryPhoneKey = "", matchedSamePhoneCustomer = null, pendingWalletTopup = null;
 let appConfigStreamSource = null, orderPollTimer = null, deferredPrompt = null, dismissedUpdateVersion = "";
 let pendingPushQueue = load(FB_PUSH_QUEUE_KEY, []), flushingPushQueue = false;
 let usedFirst20Phones = new Set(load(USED_FIRST20_KEY, []));
@@ -820,11 +849,35 @@ flushingPushQueue = true;
 try {
 const rem = [];
 for (const item of pendingPushQueue) {
-const ok = item.kind === "intake" && item.order ? await pushIntakeBookingToFirebase(item.order, true) : true;
+const ok = item.kind === "intake" && item.order ? await pushIntakeBookingToFirebase(item.order, true) : (item.kind === "wallet_topup" && item.entry ? await pushWalletTopupToFirebase(item.entry) : true);
 if (!ok) rem.push(item);
 }
 pendingPushQueue = rem; save(FB_PUSH_QUEUE_KEY, pendingPushQueue);
 } finally { flushingPushQueue = false; }
+}
+
+async function pushWalletTopupToFirebase(entry) {
+if (!entry || !entry.id) return false;
+if (!navigator.onLine) { enqueueFirebasePush({ kind: "wallet_topup", id: entry.id, entry }); return false; }
+const safeId = String(entry.id).replace(/[.#$[\]/]/g, "-");
+try {
+const r = await fetch(`${getFirebaseUrl()}/wallet_topups/${encodeURIComponent(safeId)}.json`, {
+method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry), keepalive: true
+});
+if (r.ok) {
+const pKey = normalizePhoneKey(entry.phone);
+if (pKey.length >= 10) {
+await fetch(`${getFirebaseUrl()}/wallets/${encodeURIComponent(pKey)}.json`, {
+method: "PUT", headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ phone: pKey, balance: getWalletBalance(pKey), updatedAt: Date.now(), lastRef: entry.id }),
+keepalive: true
+}).catch(() => {});
+}
+return true;
+}
+} catch {}
+enqueueFirebasePush({ kind: "wallet_topup", id: entry.id, entry });
+return false;
 }
 
 async function pullAppConfigFromFirebase() {
@@ -835,10 +888,66 @@ if (r.ok) { const d = await r.json(); if (d && typeof d === "object") applyGloba
 } catch {}
 }
 
+function mergeRemoteOrders(remoteData) {
+if (!remoteData || typeof remoteData !== "object") return false;
+const list = Array.isArray(remoteData) ? remoteData : Object.values(remoteData);
+let changed = false;
+for (const rem of list) {
+if (!rem || typeof rem !== "object") continue;
+const remAliases = orderIdAliases(rem);
+if (!remAliases.length) continue;
+const idx = state.orders.findIndex(o => orderIdAliases(o).some(a => remAliases.includes(a)));
+if (idx > -1) {
+const cur = state.orders[idx];
+const merged = { ...cur, ...rem };
+if (JSON.stringify(cur.stage) !== JSON.stringify(merged.stage) ||
+    JSON.stringify(cur.status) !== JSON.stringify(merged.status) ||
+    JSON.stringify(cur.rider) !== JSON.stringify(merged.rider) ||
+    JSON.stringify(cur.paid) !== JSON.stringify(merged.paid) ||
+    JSON.stringify(cur.riderLiveGps) !== JSON.stringify(merged.riderLiveGps)) {
+state.orders[idx] = merged;
+changed = true;
+}
+} else {
+state.orders.unshift(rem);
+changed = true;
+}
+}
+for (const rem of list) {
+if (rem && rem.phone && (String(rem.promoCode || "").toUpperCase().includes("FIRST20") || Number(rem.disc || 0) > 0)) {
+markFirst20Used(rem.phone);
+}
+}
+if (changed) {
+save("dah_v6_orders", state.orders);
+if ($("track-input") && $("track-input").value.trim()) renderTrackedOrder(false);
+const hp = ($("history-phone-input")?.value || "").trim();
+if (hp && !$("history-orders-list")?.innerHTML.includes("Privacy")) {
+if (unlockedHistoryPhoneKey === normalizePhoneKey(hp)) renderMyOrderHistory(hp, false);
+}
+}
+return changed;
+}
+
+async function pullOrdersFromFirebase() {
+if (!navigator.onLine) return;
+try {
+const r = await fetch(`${getFirebaseUrl()}/orders.json`, { cache: "no-store" });
+if (r.ok) {
+const d = await r.json();
+if (d && typeof d === "object") mergeRemoteOrders(d);
+}
+} catch {}
+}
+
+let ordersStreamSource = null;
+
 function startFirebaseSync() {
 flushPendingFirebaseQueue().catch(() => {});
 pullAppConfigFromFirebase();
+pullOrdersFromFirebase();
 if (appConfigStreamSource) { appConfigStreamSource.close(); appConfigStreamSource = null; }
+if (ordersStreamSource) { ordersStreamSource.close(); ordersStreamSource = null; }
 if (!navigator.onLine) return;
 const es = new EventSource(`${getFirebaseUrl()}/app_config.json`);
 appConfigStreamSource = es;
@@ -851,8 +960,27 @@ if (nextCfg) applyGlobalAppConfig(nextCfg, true);
 };
 es.addEventListener("put", onEv); es.addEventListener("patch", onEv);
 es.onerror = () => { if (!navigator.onLine) es.close(); };
+
+try {
+const oes = new EventSource(`${getFirebaseUrl()}/orders.json`);
+ordersStreamSource = oes;
+const onOrdEv = ev => {
+try {
+const p = JSON.parse(ev.data);
+if (!p || !p.data) return;
+if (p.path === "/") {
+mergeRemoteOrders(p.data);
+} else {
+pullOrdersFromFirebase();
+}
+} catch {}
+};
+oes.addEventListener("put", onOrdEv); oes.addEventListener("patch", onOrdEv);
+oes.onerror = () => { if (!navigator.onLine) oes.close(); };
+} catch {}
+
 if (orderPollTimer) clearInterval(orderPollTimer);
-orderPollTimer = setInterval(() => { flushPendingFirebaseQueue().catch(() => {}); pullAppConfigFromFirebase(); }, 12000);
+orderPollTimer = setInterval(() => { flushPendingFirebaseQueue().catch(() => {}); pullAppConfigFromFirebase(); pullOrdersFromFirebase(); }, 10000);
 }
 
 function syncBottomNav() {
@@ -925,6 +1053,7 @@ $("basket-list").innerHTML = state.basket.length
 const b = calcBill(), rem = Math.max(0, MIN_ORDER_AMOUNT - (b.total + b.walletUsed));
 const wBox = $("wallet-redeem-box");
 if (wBox) { wBox.classList.toggle("hidden", b.walletAvail <= 0); if ($("wallet-balance-label")) $("wallet-balance-label").textContent = `🪙 Wallet Balance: ₹${b.walletAvail}`; }
+if ($("wallet-topup-bal-badge")) $("wallet-topup-bal-badge").textContent = `Bal: ₹${b.walletAvail}`;
 $("bill-box").innerHTML = `
 <div class="summary-line"><span>Garment Subtotal</span><span>₹${b.baseSub}</span></div>
 ${b.expressFee?`<div class="summary-line" style="color:var(--accent);"><span>Express 24-Hr (+25%)</span><span>+₹${b.expressFee}</span></div>`:""}
@@ -1017,6 +1146,11 @@ listEl.innerHTML = orders.map((o,i) => `
 
 function renderRepeatedCustomer() {
 const pKey = normalizePhoneKey($("cust-phone").value);
+if (state.promoApplied && pKey.length >= 10 && hasUsedFirst20(pKey)) {
+state.promoApplied = false;
+playFunnyPromoSound();
+showToast("😂 FIRST20 is number par pehle use ho chuka hai!", "error");
+}
 const matches = pKey.length>=10 ? state.orders.filter(o => normalizePhoneKey(o.phone)===pKey) : [];
 const prof = pKey.length>=10 ? walletProfiles[pKey] : null;
 const match = matches[0] || (prof ? { name: prof.name, locality: prof.locality, address: prof.address, gps: "" } : null);
@@ -1092,7 +1226,7 @@ const ord=state.lastOrderForSync||state.orders[0]; if(!ord) return;
 const code="DAH_SYNC:"+btoa(unescape(encodeURIComponent(JSON.stringify(ord))));
 navigator.clipboard?.writeText(code).then(()=>showToast("Sync code copied!"));
 } else if (act==="copyUpiId") navigator.clipboard?.writeText(state.shop.upi||"9097037207@upi").then(()=>showToast("UPI copied!"));
-else if (act==="trackOrder") renderTrackedOrder(true);
+else if (act==="trackOrder") { pullOrdersFromFirebase().finally(() => renderTrackedOrder(true)); }
 else if (act==="trackSpecificHistoryOrder") { $("track-input").value=btn.dataset.orderId; renderTrackedOrder(true); $("track-input").scrollIntoView({behavior:"smooth"}); }
 else if (act==="loadMyOrderHistory") renderMyOrderHistory($("history-phone-input").value||$("cust-phone").value, true);
 else if (act==="hideMyOrderHistory") { $("history-orders-list").innerHTML=""; $("history-otp-gate").classList.add("hidden"); $("history-wallet-passbook").classList.add("hidden"); $("history-count-badge").textContent="0 Orders"; }
@@ -1112,7 +1246,47 @@ renderCatalog(); renderBasket(); showToast("Items basket mein add ho gaye!");
 } else if (act==="prevQuote") { quoteIndex--; renderQuotesWidget(); }
 else if (act==="nextQuote") { quoteIndex++; renderQuotesWidget(); }
 else if (act==="copyQuote") { const q=state.quotes[quoteIndex]||DEFAULT_QUOTES[0]; navigator.clipboard?.writeText(`“${q.text}” — ${q.author}`).then(()=>showToast("Quote copied!")); }
-else if (act==="installPWA") { if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;} else openDialogModal({type:"prompt",title:"Install Dry at Home",message:"Browser menu se Add to Home Screen karein.",defaultValue:window.location.href,confirmText:"Copy Link"}); }
+else if (act==="presetWalletAmt") {
+const addAmt = Number(btn.dataset.amt || 0);
+const cur = Number($("wallet-topup-amt")?.value || 0);
+if ($("wallet-topup-amt")) $("wallet-topup-amt").value = String(cur + addAmt);
+} else if (act==="generateWalletUpi") {
+const phone = ($("cust-phone")?.value || $("history-phone-input")?.value || "").trim();
+const pKey = normalizePhoneKey(phone);
+if (pKey.length < 10) { $("cust-phone")?.focus(); return showToast("Pehle 10-digit mobile number dalein.", "warn"); }
+const amt = Math.round(Number($("wallet-topup-amt")?.value || 0));
+if (!Number.isFinite(amt) || amt < 10) return showToast("Kam se kam ₹10 amount dalein.", "warn");
+const name = ($("cust-name")?.value || walletProfiles[pKey]?.name || "Customer").trim();
+ensureCustomerWallet({ phone: pKey, name, locality: $("cust-locality")?.value || "Kadma", address: $("cust-address")?.value || "", source: "UPI_TOPUP" });
+const ref = "WTOP-" + Date.now().toString(36).toUpperCase();
+const vpa = (state.shop.upi || "9097037207@upi").trim();
+const payee = (state.shop.name || "Dry at Home").trim();
+const upiUrl = `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${encodeURIComponent(payee)}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent("Wallet " + ref)}`;
+pendingWalletTopup = { id: ref, phone: pKey, name, amount: amt, vpa, upiUrl, createdAt: Date.now() };
+$("wallet-upi-qr-panel")?.classList.remove("hidden");
+if ($("wallet-upi-ref")) $("wallet-upi-ref").textContent = ref;
+if ($("wallet-upi-vpa")) $("wallet-upi-vpa").textContent = vpa;
+if ($("wallet-upi-amt-lbl")) $("wallet-upi-amt-lbl").textContent = `₹${amt}`;
+if ($("wallet-upi-intent")) $("wallet-upi-intent").href = upiUrl;
+if ($("wallet-upi-qr-img")) $("wallet-upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUrl)}`;
+showToast(`📱 UPI QR ready for ₹${amt}`);
+} else if (act==="confirmWalletUpiAdd") {
+if (!pendingWalletTopup) return showToast("Pehle Generate UPI QR dabayein.", "warn");
+const utr = ($("wallet-upi-utr")?.value || "").trim();
+const entry = { ...pendingWalletTopup, utr, status: "PAID_SELF_DECLARED", confirmedAt: Date.now() };
+const nextBal = adjustWalletBalance(entry.phone, entry.amount, { name: entry.name, source: "UPI_TOPUP", note: utr ? `${entry.id} • UTR:${utr}` : entry.id });
+pushWalletTopupToFirebase(entry);
+broadcast("wallet_updated");
+pendingWalletTopup = null;
+if ($("wallet-upi-utr")) $("wallet-upi-utr").value = "";
+$("wallet-upi-qr-panel")?.classList.add("hidden");
+if ($("wallet-topup-amt")) $("wallet-topup-amt").value = "";
+if ($("use-wallet-credit")) $("use-wallet-credit").checked = true;
+renderRepeatedCustomer();
+renderBasket();
+playAlertBeep(960, 0.22);
+showToast(`✅ ₹${entry.amount} wallet mein add ho gaya! New Bal: ₹${nextBal}`);
+} else if (act==="installPWA") { if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;} else openDialogModal({type:"prompt",title:"Install Dry at Home",message:"Browser menu se Add to Home Screen karein.",defaultValue:window.location.href,confirmText:"Copy Link"}); }
 });
 
 document.addEventListener("change", e => { if (e.target.id==="service-speed" || e.target.id==="use-wallet-credit") renderBasket(); });
