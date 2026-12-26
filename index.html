@@ -880,33 +880,114 @@ enqueueFirebasePush({ kind: "wallet_topup", id: entry.id, entry });
 return false;
 }
 
+function applyRemoteShopConfig(cfg, showNotice = false) {
+if (!cfg || typeof cfg !== "object") return false;
+const nextShop = {
+...state.shop,
+...(cfg.shop && typeof cfg.shop === "object" ? cfg.shop : {}),
+};
+if (cfg.name !== undefined) nextShop.name = cfg.name;
+if (cfg.sub !== undefined) nextShop.sub = cfg.sub;
+if (cfg.upi !== undefined) nextShop.upi = cfg.upi;
+if (cfg.gstPct !== undefined) nextShop.gstPct = cfg.gstPct;
+if (cfg.commPct !== undefined) nextShop.commPct = cfg.commPct;
+if (cfg.commMin !== undefined) nextShop.commMin = cfg.commMin;
+const changed = JSON.stringify(state.shop) !== JSON.stringify(nextShop);
+state.shop = nextShop;
+save("dah_v6_shop", state.shop);
+if (changed) {
+renderHeader();
+renderBasket();
+if ($("track-input") && $("track-input").value.trim()) renderTrackedOrder(false);
+if (showNotice) {
+const gstTxt = Number(state.shop.gstPct || 0) > 0 ? `GST ${state.shop.gstPct}%` : "GST Off";
+showToast(`⚙️ Shop updated: UPI ${state.shop.upi || "—"} • ${gstTxt}`);
+}
+}
+return changed;
+}
+
+async function pullShopConfigFromFirebase() {
+if (!navigator.onLine) return;
+const suffix = getFirebaseAuthSuffix();
+const paths = ["shop_config.json", "app_config/shop.json"];
+for (const p of paths) {
+try {
+const r = await fetch(`${getFirebaseUrl()}/${p}${suffix}`, { cache: "no-store" });
+if (r.status === 401 || r.status === 403) {
+const now = Date.now();
+if (now - lastShopSyncAuthWarnAt > 60000) {
+lastShopSyncAuthWarnAt = now;
+showToast("⚠️ Firebase shop config read blocked (401/403).", "warn");
+}
+continue;
+}
+if (r.ok) {
+const d = await r.json();
+if (d && typeof d === "object") {
+const payload = (d.shop && typeof d.shop === "object") ? { ...d, ...d.shop } : d;
+if (payload.upi !== undefined || payload.gstPct !== undefined || payload.name !== undefined || payload.sub !== undefined) {
+applyRemoteShopConfig(payload, false);
+return;
+}
+}
+}
+} catch {}
+}
+}
+
 async function pullAppConfigFromFirebase() {
 if (!navigator.onLine) return;
 try {
-const r = await fetch(`${getFirebaseUrl()}/app_config.json`, { cache: "no-store" });
-if (r.ok) { const d = await r.json(); if (d && typeof d === "object") applyGlobalAppConfig(d, false); }
+const suffix = getFirebaseAuthSuffix();
+const r = await fetch(`${getFirebaseUrl()}/app_config.json${suffix}`, { cache: "no-store" });
+if (r.ok) {
+const d = await r.json();
+if (d && typeof d === "object") {
+applyGlobalAppConfig(d, false);
+if (d.shop || d.upi !== undefined || d.gstPct !== undefined) applyRemoteShopConfig(d, false);
+}
+}
 } catch {}
 }
 
+function getFirebaseAuthSuffix() {
+try {
+const tok = String(localStorage.getItem("dah_v6_firebase_id_token") || localStorage.getItem("dah_v6_firebase_auth_token") || "").trim();
+return tok ? `?auth=${encodeURIComponent(tok)}` : "";
+} catch { return ""; }
+}
+
+let lastOrderSyncAuthWarnAt = 0;
+
 function mergeRemoteOrders(remoteData) {
 if (!remoteData || typeof remoteData !== "object") return false;
-const list = Array.isArray(remoteData) ? remoteData : Object.values(remoteData);
+const entries = Array.isArray(remoteData)
+? remoteData.map((v, i) => [String(i), v])
+: Object.entries(remoteData);
+const list = [];
 let changed = false;
-for (const rem of list) {
-if (!rem || typeof rem !== "object") continue;
+let stageChangedOrder = null;
+
+for (const [key, rawRem] of entries) {
+if (!rawRem || typeof rawRem !== "object") continue;
+const rem = { ...rawRem };
+if (!rem.id && !rem.orderId && key) { rem.id = key; rem.orderId = key; }
+list.push(rem);
 const remAliases = orderIdAliases(rem);
 if (!remAliases.length) continue;
 const idx = state.orders.findIndex(o => orderIdAliases(o).some(a => remAliases.includes(a)));
 if (idx > -1) {
 const cur = state.orders[idx];
 const merged = { ...cur, ...rem };
-if (JSON.stringify(cur.stage) !== JSON.stringify(merged.stage) ||
-    JSON.stringify(cur.status) !== JSON.stringify(merged.status) ||
-    JSON.stringify(cur.rider) !== JSON.stringify(merged.rider) ||
-    JSON.stringify(cur.paid) !== JSON.stringify(merged.paid) ||
-    JSON.stringify(cur.riderLiveGps) !== JSON.stringify(merged.riderLiveGps)) {
+const stageDiff = cur.stage !== merged.stage || cur.status !== merged.status;
+if (stageDiff ||
+    cur.rider !== merged.rider ||
+    Boolean(cur.paid) !== Boolean(merged.paid) ||
+    cur.riderLiveGps !== merged.riderLiveGps) {
 state.orders[idx] = merged;
 changed = true;
+if (stageDiff) stageChangedOrder = merged;
 }
 } else {
 state.orders.unshift(rem);
@@ -920,6 +1001,10 @@ markFirst20Used(rem.phone);
 }
 if (changed) {
 save("dah_v6_orders", state.orders);
+if (stageChangedOrder) {
+const stLabel = STAGES[stageChangedOrder.stage] || stageChangedOrder.status || "Updated";
+showToast(`📡 Order ${stageChangedOrder.orderId || stageChangedOrder.id} update: ${stLabel}`);
+}
 if ($("track-input") && $("track-input").value.trim()) renderTrackedOrder(false);
 const hp = ($("history-phone-input")?.value || "").trim();
 if (hp && !$("history-orders-list")?.innerHTML.includes("Privacy")) {
@@ -932,7 +1017,16 @@ return changed;
 async function pullOrdersFromFirebase() {
 if (!navigator.onLine) return;
 try {
-const r = await fetch(`${getFirebaseUrl()}/orders.json`, { cache: "no-store" });
+const suffix = getFirebaseAuthSuffix();
+const r = await fetch(`${getFirebaseUrl()}/orders.json${suffix}`, { cache: "no-store" });
+if (r.status === 401 || r.status === 403) {
+const now = Date.now();
+if (now - lastOrderSyncAuthWarnAt > 60000) {
+lastOrderSyncAuthWarnAt = now;
+showToast("⚠️ Firebase /orders read permission blocked (401/403). Rules mein .read check karein.", "warn");
+}
+return;
+}
 if (r.ok) {
 const d = await r.json();
 if (d && typeof d === "object") mergeRemoteOrders(d);
@@ -940,38 +1034,70 @@ if (d && typeof d === "object") mergeRemoteOrders(d);
 } catch {}
 }
 
-let ordersStreamSource = null;
+let ordersStreamSource = null, shopConfigStreamSource = null, lastShopSyncAuthWarnAt = 0;
 
 function startFirebaseSync() {
 flushPendingFirebaseQueue().catch(() => {});
 pullAppConfigFromFirebase();
+pullShopConfigFromFirebase();
 pullOrdersFromFirebase();
 if (appConfigStreamSource) { appConfigStreamSource.close(); appConfigStreamSource = null; }
+if (shopConfigStreamSource) { shopConfigStreamSource.close(); shopConfigStreamSource = null; }
 if (ordersStreamSource) { ordersStreamSource.close(); ordersStreamSource = null; }
 if (!navigator.onLine) return;
-const es = new EventSource(`${getFirebaseUrl()}/app_config.json`);
+const suffix = getFirebaseAuthSuffix();
+const es = new EventSource(`${getFirebaseUrl()}/app_config.json${suffix}`);
 appConfigStreamSource = es;
 const onEv = ev => {
 try {
 const p = JSON.parse(ev.data);
 const nextCfg = (p && p.path === "/") ? p.data : (p && p.data && typeof p.data === "object" ? { ...state.appConfig, ...p.data } : null);
-if (nextCfg) applyGlobalAppConfig(nextCfg, true);
+if (nextCfg) {
+applyGlobalAppConfig(nextCfg, true);
+if (nextCfg.shop || nextCfg.upi !== undefined || nextCfg.gstPct !== undefined) applyRemoteShopConfig(nextCfg, true);
+}
 } catch {}
 };
 es.addEventListener("put", onEv); es.addEventListener("patch", onEv);
 es.onerror = () => { if (!navigator.onLine) es.close(); };
 
 try {
-const oes = new EventSource(`${getFirebaseUrl()}/orders.json`);
+const ses = new EventSource(`${getFirebaseUrl()}/shop_config.json${suffix}`);
+shopConfigStreamSource = ses;
+const onShopEv = ev => {
+try {
+const p = JSON.parse(ev.data);
+if (!p || p.data === undefined || p.data === null) return;
+if (p.path === "/" && typeof p.data === "object") {
+applyRemoteShopConfig(p.data, true);
+} else {
+const cleanKey = String(p.path || "").replace(/^\/+|\/+$/g, "");
+if (cleanKey && !cleanKey.includes("/")) applyRemoteShopConfig({ [cleanKey]: p.data }, true);
+else pullShopConfigFromFirebase();
+}
+} catch {}
+};
+ses.addEventListener("put", onShopEv); ses.addEventListener("patch", onShopEv);
+ses.onerror = () => { if (!navigator.onLine) ses.close(); };
+} catch {}
+
+try {
+const suffix = getFirebaseAuthSuffix();
+const oes = new EventSource(`${getFirebaseUrl()}/orders.json${suffix}`);
 ordersStreamSource = oes;
 const onOrdEv = ev => {
 try {
 const p = JSON.parse(ev.data);
-if (!p || !p.data) return;
+if (!p || p.data === undefined || p.data === null) return;
 if (p.path === "/") {
 mergeRemoteOrders(p.data);
 } else {
+const cleanKey = String(p.path || "").replace(/^\/+|\/+$/g, "");
+if (cleanKey && !cleanKey.includes("/") && typeof p.data === "object") {
+mergeRemoteOrders({ [cleanKey]: p.data });
+} else {
 pullOrdersFromFirebase();
+}
 }
 } catch {}
 };
@@ -980,7 +1106,7 @@ oes.onerror = () => { if (!navigator.onLine) oes.close(); };
 } catch {}
 
 if (orderPollTimer) clearInterval(orderPollTimer);
-orderPollTimer = setInterval(() => { flushPendingFirebaseQueue().catch(() => {}); pullAppConfigFromFirebase(); pullOrdersFromFirebase(); }, 10000);
+orderPollTimer = setInterval(() => { flushPendingFirebaseQueue().catch(() => {}); pullAppConfigFromFirebase(); pullShopConfigFromFirebase(); pullOrdersFromFirebase(); }, 10000);
 }
 
 function syncBottomNav() {
@@ -1259,7 +1385,7 @@ if (!Number.isFinite(amt) || amt < 10) return showToast("Kam se kam ₹10 amount
 const name = ($("cust-name")?.value || walletProfiles[pKey]?.name || "Customer").trim();
 ensureCustomerWallet({ phone: pKey, name, locality: $("cust-locality")?.value || "Kadma", address: $("cust-address")?.value || "", source: "UPI_TOPUP" });
 const ref = "WTOP-" + Date.now().toString(36).toUpperCase();
-const vpa = (state.shop.upi || "9097037207@upi").trim();
+const vpa = String(state.shop.upi || "9097037207@upi").trim();
 const payee = (state.shop.name || "Dry at Home").trim();
 const upiUrl = `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${encodeURIComponent(payee)}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent("Wallet " + ref)}`;
 pendingWalletTopup = { id: ref, phone: pKey, name, amount: amt, vpa, upiUrl, createdAt: Date.now() };
@@ -1292,7 +1418,7 @@ showToast(`✅ ₹${entry.amount} wallet mein add ho gaya! New Bal: ₹${nextBal
 document.addEventListener("change", e => { if (e.target.id==="service-speed" || e.target.id==="use-wallet-credit") renderBasket(); });
 $("catalog-search").addEventListener("input", e=>{state.catalogQuery=e.target.value;renderCatalog();});
 $("cust-phone").addEventListener("input", renderRepeatedCustomer);
-if (syncChannel) syncChannel.onmessage = ev => { if(ev.data && ev.data.type==="app_config_updated"){ applyGlobalAppConfig(load(APP_CONFIG_KEY,state.appConfig),true); } };
+if (syncChannel) syncChannel.onmessage = ev => { if(ev.data && ev.data.type==="app_config_updated"){ applyGlobalAppConfig(load(APP_CONFIG_KEY,state.appConfig),true); } else if(ev.data && ev.data.type==="shop_config_updated"){ applyRemoteShopConfig(load("dah_v6_shop",state.shop),true); } };
 
 const updateNetStatus = () => { const on=navigator.onLine; $("net-status").classList.toggle("offline",!on); $("net-status-text").textContent=on?"Online Sync":"Offline Ready"; if(on) startFirebaseSync(); };
 window.addEventListener("online", updateNetStatus); window.addEventListener("offline", updateNetStatus);
