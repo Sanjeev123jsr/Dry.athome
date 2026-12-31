@@ -122,6 +122,7 @@ font-size: 0.7rem; font-weight: 700; background: rgba(255, 255, 255, 0.18); bord
 }
 .net-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; }
 .net-pill.offline .net-dot { background: #fbbf24; }
+.net-pill.limited .net-dot { background: #38bdf8; }
 
 .nav-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-width: 0; }
 button {
@@ -245,6 +246,7 @@ header { padding: 12px 14px; }
 @media (min-width:781px) { .dah-fab-wa { bottom:20px; } }
 .promo-hint-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
 .promo-chip { background:#ecfdf5; border:1px solid #6ee7b7; color:#065f46; padding:3px 9px; border-radius:999px; font-size:0.72rem; font-weight:700; cursor:pointer; }
+.sync-meta { font-size:0.74rem; color:var(--muted); margin-top:6px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }
 </style>
 </head>
 <body>
@@ -267,7 +269,8 @@ header { padding: 12px 14px; }
 </div>
 </div>
 <div class="nav-controls">
-<button class="btn-outline btn-sm" id="btn-install-app" data-action="installPWA">📲 Install App</button>
+<button type="button" class="btn-outline btn-sm" id="btn-retry-sync" data-action="retrySync">🔄 Retry Sync</button>
+<button type="button" class="btn-outline btn-sm hidden" id="btn-install-app" data-action="installPWA">📲 Install App</button>
 <a data-app-link="support_tel" href="tel:9097037207" class="btn-outline btn-sm" style="text-decoration:none;">📞 Call Shop</a>
 </div>
 </header>
@@ -294,11 +297,15 @@ header { padding: 12px 14px; }
 <div class="card">
 <h2>
 <span>📡 Live Order & Rider Tracking</span>
-<span class="badge badge-ok">● OFFLINE + LIVE READY</span>
+<span class="badge badge-ok" id="sync-status-badge">● READY</span>
 </h2>
 <div class="row">
 <input type="text" id="track-input" placeholder="Enter Order ID (e.g. DAH-1001) or Mobile Number" style="margin:0;">
-<button class="btn-primary" data-action="trackOrder" style="flex:0.35;">Track Order</button>
+<button type="button" class="btn-primary" data-action="trackOrder" style="flex:0.35;">Track Order</button>
+</div>
+<div class="sync-meta">
+<span id="sync-queue-text">Queue: 0 pending</span>
+<span id="sync-last-text">Last sync: Never</span>
 </div>
 <div id="track-output"></div>
 
@@ -366,15 +373,15 @@ header { padding: 12px 14px; }
 <span>👔 Garment Dry Clean Catalog</span>
 <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
 <input type="search" id="catalog-search" placeholder="Search garment..." style="margin:0;padding:5px 9px;width:155px;max-width:100%;font-size:0.8rem;">
-<button class="btn-outline btn-sm" data-action="toggleLang" id="btn-lang">हिंदी / Hinglish</button>
+<button type="button" class="btn-outline btn-sm" data-action="toggleLang" id="btn-lang">हिंदी / Hinglish</button>
 </div>
 </h2>
 <div class="fk-cat-chips" id="fk-cat-chips">
-<button class="fk-cat-chip active" data-action="fkCat" data-cat="all">All</button>
-<button class="fk-cat-chip" data-action="fkCat" data-cat="daily">Daily & Formal</button>
-<button class="fk-cat-chip" data-action="fkCat" data-cat="ethnic">Ethnic & Bridal</button>
-<button class="fk-cat-chip" data-action="fkCat" data-cat="winter">Winter & Home</button>
-<button class="fk-cat-chip" data-action="fkCat" data-cat="extras">Footwear & Bags</button>
+<button type="button" class="fk-cat-chip active" data-action="fkCat" data-cat="all">All</button>
+<button type="button" class="fk-cat-chip" data-action="fkCat" data-cat="daily">Daily & Formal</button>
+<button type="button" class="fk-cat-chip" data-action="fkCat" data-cat="ethnic">Ethnic & Bridal</button>
+<button type="button" class="fk-cat-chip" data-action="fkCat" data-cat="winter">Winter & Home</button>
+<button type="button" class="fk-cat-chip" data-action="fkCat" data-cat="extras">Footwear & Bags</button>
 </div>
 <div class="quick-bundle-bar" id="quick-bundle-bar">
 <button type="button" class="quick-bundle-chip" data-action="applyBundle" data-bundle="office">⚡ Office Week Pack (₹390)</button>
@@ -389,7 +396,7 @@ header { padding: 12px 14px; }
 <div class="card">
 <h2>
 <span>🧺 Pickup Basket</span>
-<button class="btn-outline btn-sm" data-action="clearBasket">Clear</button>
+<button type="button" class="btn-outline btn-sm" data-action="clearBasket">Clear</button>
 </h2>
 <div id="basket-list"><p style="color:var(--muted);font-size:0.86rem;">Tap garments from catalog to add.</p></div>
 <hr style="border:none;border-top:1px solid var(--border);margin:10px 0;">
@@ -408,7 +415,7 @@ header { padding: 12px 14px; }
 <button type="button" class="promo-chip" data-action="fillPromo" data-code="FIRST20">Use FIRST20 (20% Off)</button>
 </div>
 <input type="text" id="promo-code" value="FIRST20" placeholder="Enter Promo Code" style="margin:0;">
-<button class="btn-outline" data-action="applyPromo" style="flex:0.35;">Apply</button>
+<button type="button" class="btn-outline" data-action="applyPromo" style="flex:0.35;">Apply</button>
 </div>
 <div id="wallet-redeem-box" class="hidden" style="margin-top:8px;padding:8px 10px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.8rem;">
 <span id="wallet-balance-label" style="font-weight:700;color:#065f46;">🪙 Wallet Balance: ₹0</span>
@@ -484,7 +491,7 @@ header { padding: 12px 14px; }
 </div>
 <div class="row" style="margin-top:8px;">
 <input type="text" id="cust-gps" placeholder="GPS Pin Location" readonly style="margin:0;">
-<button class="btn-outline" data-action="pinGPS" style="flex:0.55;">📍 Pin My GPS</button>
+<button type="button" class="btn-outline" data-action="pinGPS" style="flex:0.55;">📍 Pin My GPS</button>
 </div>
 <input type="text" id="cust-address" placeholder="House / Flat / Landmark Address" style="margin-top:8px;">
 <input type="text" id="cust-notes" placeholder="Fabric / Stain Notes (e.g. Oil stain on collar, delicate zari)">
@@ -493,9 +500,9 @@ header { padding: 12px 14px; }
 <div id="garment-defect-rows"></div>
 </div>
 <div class="row" style="margin-top:6px;">
-<button class="btn-primary" data-action="confirmPickup">✅ Confirm Pickup & Track</button>
-<button class="btn-success" data-action="bookWhatsApp">💬 Book via WhatsApp</button>
-<button class="btn-outline hidden" id="btn-copy-sync" data-action="copyLastSync">📋 Copy Sync Code</button>
+<button type="button" class="btn-primary" data-action="confirmPickup">✅ Confirm Pickup & Track</button>
+<button type="button" class="btn-success" data-action="bookWhatsApp">💬 Book via WhatsApp</button>
+<button type="button" class="btn-outline hidden" id="btn-copy-sync" data-action="copyLastSync">📋 Copy Sync Code</button>
 </div>
 </div>
 </div>
@@ -504,10 +511,10 @@ header { padding: 12px 14px; }
 </div>
 
 <nav class="fk-bottom-nav">
-<button class="fk-bnav-btn active" data-action="fkJumpHome" id="bnav-customer"><span>🏠</span><span>Home</span></button>
-<button class="fk-bnav-btn" data-action="fkJumpBasket" id="bnav-basket"><span>🧺</span><span>Basket</span><span class="fk-bnav-badge hidden" id="bnav-basket-count">0</span></button>
-<button class="fk-bnav-btn" data-action="fkJumpTrack" id="bnav-track"><span>📡</span><span>Track</span></button>
-<button class="fk-bnav-btn" data-action="fkJumpHistory" id="bnav-history"><span>📜</span><span>Orders</span></button>
+<button type="button" class="fk-bnav-btn active" data-action="fkJumpHome" id="bnav-customer"><span>🏠</span><span>Home</span></button>
+<button type="button" class="fk-bnav-btn" data-action="fkJumpBasket" id="bnav-basket"><span>🧺</span><span>Basket</span><span class="fk-bnav-badge hidden" id="bnav-basket-count">0</span></button>
+<button type="button" class="fk-bnav-btn" data-action="fkJumpTrack" id="bnav-track"><span>📡</span><span>Track</span></button>
+<button type="button" class="fk-bnav-btn" data-action="fkJumpHistory" id="bnav-history"><span>📜</span><span>Orders</span></button>
 </nav>
 
 <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
@@ -567,7 +574,8 @@ const FK_CAT_MAP = { daily:[1,2,3,4,5,24], ethnic:[6,7,8,9,10,11], winter:[12,13
 const STAGES = ["Booked","Picked Up","Washing","Steam Press","Out for Delivery","Delivered"];
 const MIN_ORDER_AMOUNT = 299;
 const DEFAULT_FIREBASE_DB_URL = "https://dry-at-home-default-rtdb.asia-southeast1.firebasedatabase.app";
-const FIREBASE_API_KEY = "YOUR_FIREBASE_WEB_API_KEY"; // Optional: set for Anonymous Auth
+// Set your Firebase Web API Key if Anonymous Auth is enabled; leave blank for public config/intake sync
+const FIREBASE_API_KEY = "";
 const FB_ANON_AUTH_KEY = "dah_v10_anon_auth";
 const FB_PUSH_QUEUE_KEY = "dah_v10_fb_push_queue";
 const USED_PROMO_KEY = "dah_v10_first20_used_phones";
@@ -721,9 +729,9 @@ let appConfigStreamSource = null, ordersStreamSource = null, shopConfigStreamSou
 let orderPollTimer = null, deferredPrompt = null, dismissedUpdateVersion = "";
 let pendingPushQueue = load(FB_PUSH_QUEUE_KEY, []), flushingPushQueue = false;
 let usedFirst20Phones = new Set(load(USED_FIRST20_KEY, []));
-let authBackoffUntil = 0, ordersReadDisabledForSession = false;
-let lastOrderSyncAuthWarnAt = 0, lastShopSyncAuthWarnAt = 0;
-let anonTokenPromise = null;
+let authBackoffUntil = 0, ordersReadRestricted = false, configReadRestricted = false;
+let lastOrderSyncAuthWarnAt = 0, lastShopSyncAuthWarnAt = 0, lastSyncAt = 0;
+let anonTokenPromise = null, isSyncingNow = false;
 const FIRST20_VOICE_TEXT = "Aap ek time FIRST 20 use kar chuke ho! Ab kya bacche ki jaan loge?";
 const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("dah_v9_live_sync") : null;
 const broadcast = type => { if (syncChannel) try { syncChannel.postMessage({ type, ts:Date.now() }); } catch {} };
@@ -813,34 +821,64 @@ return /^https?:\/\//i.test(u) && !u.includes("YOUR_DB_URL") ? u : DEFAULT_FIREB
 };
 const getFirebaseUrl = () => normalizeFirebaseUrl(localStorage.getItem("dah_v6_firebase_url") || DEFAULT_FIREBASE_DB_URL);
 
+function renderSyncMeta() {
+const qEl = $("sync-queue-text");
+const lEl = $("sync-last-text");
+const bEl = $("sync-status-badge");
+const nPill = $("net-status");
+const nTxt = $("net-status-text");
+if (qEl) qEl.textContent = `Queue: ${pendingPushQueue.length} pending`;
+if (lEl) lEl.textContent = lastSyncAt ? `Last sync: ${new Date(lastSyncAt).toLocaleTimeString("en-IN")}` : "Last sync: Offline / Pending";
+if (!navigator.onLine) {
+if (bEl) { bEl.textContent = "● OFFLINE"; bEl.className = "badge badge-warn"; }
+if (nPill) nPill.className = "net-pill offline";
+if (nTxt) nTxt.textContent = "Offline Ready";
+return;
+}
+if (ordersReadRestricted || configReadRestricted) {
+if (bEl) { bEl.textContent = "● LOCAL + PUSH"; bEl.className = "badge badge-warn"; }
+if (nPill) nPill.className = "net-pill limited";
+if (nTxt) nTxt.textContent = "Local + Push";
+} else {
+if (bEl) { bEl.textContent = "● LIVE SYNC"; bEl.className = "badge badge-ok"; }
+if (nPill) nPill.className = "net-pill";
+if (nTxt) nTxt.textContent = "Online Sync";
+}
+}
+
 async function ensureFirebaseAnonToken(forceRefresh = false) {
+const apiKey = String(localStorage.getItem("dah_v6_firebase_api_key") || FIREBASE_API_KEY || "").trim();
+if (!apiKey || apiKey.includes("YOUR_FIREBASE")) return "";
 const cached = load(FB_ANON_AUTH_KEY, null);
 const now = Date.now();
 if (!forceRefresh && cached && cached.idToken && cached.expiresAt > now + 60000) return cached.idToken;
-if (!navigator.onLine || !FIREBASE_API_KEY || FIREBASE_API_KEY.includes("YOUR_FIREBASE")) return "";
+if (!navigator.onLine) return "";
 if (anonTokenPromise) return anonTokenPromise;
 anonTokenPromise = (async () => {
 try {
 if (forceRefresh && cached && cached.refreshToken) {
-const rr = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+const rr = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(apiKey)}`, {
 method: "POST",
 headers: { "Content-Type": "application/x-www-form-urlencoded" },
 body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(cached.refreshToken)}`
 });
 if (rr.ok) {
 const rd = await rr.json();
+if (rd && rd.id_token) {
 const next = { idToken: rd.id_token, refreshToken: rd.refresh_token || cached.refreshToken, uid: rd.user_id || cached.uid, expiresAt: now + (Number(rd.expires_in || 3600) * 1000) };
 save(FB_ANON_AUTH_KEY, next);
 return next.idToken;
 }
 }
-const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+}
+const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(apiKey)}`, {
 method: "POST",
 headers: { "Content-Type": "application/json" },
 body: JSON.stringify({ returnSecureToken: true })
 });
 if (!r.ok) return "";
 const d = await r.json();
+if (!d || !d.idToken) return "";
 const next = { idToken: d.idToken, refreshToken: d.refreshToken, uid: d.localId, expiresAt: now + (Number(d.expiresIn || 3600) * 1000) };
 save(FB_ANON_AUTH_KEY, next);
 return next.idToken;
@@ -863,18 +901,34 @@ return "";
 }
 }
 
-function noteFirebaseAuthBlocked(scope) {
-authBackoffUntil = Date.now() + 120000;
-const now = Date.now();
-if (scope === "orders" && now - lastOrderSyncAuthWarnAt > 120000) {
-lastOrderSyncAuthWarnAt = now;
-ordersReadDisabledForSession = true;
-if (ordersStreamSource) { ordersStreamSource.close(); ordersStreamSource = null; }
-showToast("Offline tracking active (Firebase /orders read restricted).", "warn");
-} else if (scope === "shop" && now - lastShopSyncAuthWarnAt > 120000) {
-lastShopSyncAuthWarnAt = now;
-if (shopConfigStreamSource) { shopConfigStreamSource.close(); shopConfigStreamSource = null; }
+function clearStaleManualTokenIfNeeded() {
+const apiKey = String(localStorage.getItem("dah_v6_firebase_api_key") || FIREBASE_API_KEY || "").trim();
+if (apiKey && !apiKey.includes("YOUR_FIREBASE")) {
+localStorage.removeItem("dah_v6_firebase_id_token");
+localStorage.removeItem("dah_v6_firebase_auth_token");
 }
+}
+
+function noteFirebaseAuthBlocked(scope, silent = false) {
+authBackoffUntil = Date.now() + 90000;
+const now = Date.now();
+if (scope === "orders") {
+ordersReadRestricted = true;
+if (ordersStreamSource) { ordersStreamSource.close(); ordersStreamSource = null; }
+if (!silent && now - lastOrderSyncAuthWarnAt > 120000) {
+lastOrderSyncAuthWarnAt = now;
+showToast("Local + offline tracking active (/orders read requires auth).", "warn");
+}
+} else if (scope === "config" || scope === "shop") {
+configReadRestricted = true;
+if (shopConfigStreamSource) { shopConfigStreamSource.close(); shopConfigStreamSource = null; }
+if (appConfigStreamSource) { appConfigStreamSource.close(); appConfigStreamSource = null; }
+if (!silent && now - lastShopSyncAuthWarnAt > 120000) {
+lastShopSyncAuthWarnAt = now;
+showToast("Using saved config (Firebase config read restricted).", "warn");
+}
+}
+renderSyncMeta();
 }
 
 function enqueueFirebasePush(item) {
@@ -882,6 +936,23 @@ if (!item || !item.kind) return;
 pendingPushQueue = pendingPushQueue.filter(x => `${x.kind}:${x.id || ""}` !== `${item.kind}:${item.id || ""}`);
 pendingPushQueue.push({ ...item, queuedAt: Date.now() });
 save(FB_PUSH_QUEUE_KEY, pendingPushQueue.slice(-100));
+renderSyncMeta();
+}
+
+async function putFirebaseNode(path, payload, allowRetryRefresh = true) {
+const authQ = await getFirebaseAuthQuery(false);
+let r = await fetch(`${getFirebaseUrl()}/${path}.json${authQ}`, {
+method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true
+});
+if ((r.status === 401 || r.status === 403) && allowRetryRefresh) {
+const refQ = await getFirebaseAuthQuery(true);
+if (refQ && refQ !== authQ) {
+r = await fetch(`${getFirebaseUrl()}/${path}.json${refQ}`, {
+method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true
+});
+}
+}
+return r;
 }
 
 async function pushIntakeBookingToFirebase(ord, skipQueue = false) {
@@ -901,19 +972,12 @@ payMode: String(ord.payMode || ""), express: Boolean(ord.express),
 createdAt: Date.now(), source: "customer-pwa"
 };
 try {
-const authQ = await getFirebaseAuthQuery(false);
-let r = await fetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(safeId)}.json${authQ}`, {
-method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true
-});
-if (r.status === 401 || r.status === 403) {
-const refQ = await getFirebaseAuthQuery(true);
-if (refQ && refQ !== authQ) {
-r = await fetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(safeId)}.json${refQ}`, {
-method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true
-});
+const r = await putFirebaseNode(`bookings_intake/${encodeURIComponent(safeId)}`, payload, true);
+if (r.ok) {
+lastSyncAt = Date.now();
+renderSyncMeta();
+return true;
 }
-}
-if (r.ok) return true;
 if (!skipQueue) enqueueFirebasePush({ kind: "intake", id: ord.id, order: ord });
 return false;
 } catch {
@@ -922,50 +986,41 @@ return false;
 }
 }
 
+async function pushWalletTopupToFirebase(entry, skipQueue = false) {
+if (!entry || !entry.id) return false;
+if (!navigator.onLine) { if (!skipQueue) enqueueFirebasePush({ kind: "wallet_topup", id: entry.id, entry }); return false; }
+const safeId = String(entry.id).replace(/[.#$[\]/]/g, "-");
+try {
+const r = await putFirebaseNode(`wallet_topups/${encodeURIComponent(safeId)}`, entry, true);
+if (r.ok) {
+const pKey = normalizePhoneKey(entry.phone);
+if (pKey.length >= 10) {
+await putFirebaseNode(`wallets/${encodeURIComponent(pKey)}`, { phone: pKey, balance: getWalletBalance(pKey), updatedAt: Date.now(), lastRef: entry.id }, false).catch(() => {});
+}
+lastSyncAt = Date.now();
+renderSyncMeta();
+return true;
+}
+} catch {}
+if (!skipQueue) enqueueFirebasePush({ kind: "wallet_topup", id: entry.id, entry });
+return false;
+}
+
 async function flushPendingFirebaseQueue() {
 if (flushingPushQueue || !navigator.onLine || !pendingPushQueue.length) return;
 flushingPushQueue = true;
 try {
 const rem = [];
 for (const item of pendingPushQueue) {
-const ok = item.kind === "intake" && item.order ? await pushIntakeBookingToFirebase(item.order, true) : (item.kind === "wallet_topup" && item.entry ? await pushWalletTopupToFirebase(item.entry, true) : true);
+const ok = item.kind === "intake" && item.order
+? await pushIntakeBookingToFirebase(item.order, true)
+: (item.kind === "wallet_topup" && item.entry ? await pushWalletTopupToFirebase(item.entry, true) : true);
 if (!ok) rem.push(item);
 }
-pendingPushQueue = rem; save(FB_PUSH_QUEUE_KEY, pendingPushQueue);
+pendingPushQueue = rem;
+save(FB_PUSH_QUEUE_KEY, pendingPushQueue);
+renderSyncMeta();
 } finally { flushingPushQueue = false; }
-}
-
-async function pushWalletTopupToFirebase(entry, skipQueue = false) {
-if (!entry || !entry.id) return false;
-if (!navigator.onLine) { if (!skipQueue) enqueueFirebasePush({ kind: "wallet_topup", id: entry.id, entry }); return false; }
-const safeId = String(entry.id).replace(/[.#$[\]/]/g, "-");
-try {
-const authQ = await getFirebaseAuthQuery(false);
-let r = await fetch(`${getFirebaseUrl()}/wallet_topups/${encodeURIComponent(safeId)}.json${authQ}`, {
-method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry), keepalive: true
-});
-if (r.status === 401 || r.status === 403) {
-const refQ = await getFirebaseAuthQuery(true);
-if (refQ && refQ !== authQ) {
-r = await fetch(`${getFirebaseUrl()}/wallet_topups/${encodeURIComponent(safeId)}.json${refQ}`, {
-method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry), keepalive: true
-});
-}
-}
-if (r.ok) {
-const pKey = normalizePhoneKey(entry.phone);
-if (pKey.length >= 10) {
-await fetch(`${getFirebaseUrl()}/wallets/${encodeURIComponent(pKey)}.json${authQ}`, {
-method: "PUT", headers: { "Content-Type": "application/json" },
-body: JSON.stringify({ phone: pKey, balance: getWalletBalance(pKey), updatedAt: Date.now(), lastRef: entry.id }),
-keepalive: true
-}).catch(() => {});
-}
-return true;
-}
-} catch {}
-if (!skipQueue) enqueueFirebasePush({ kind: "wallet_topup", id: entry.id, entry });
-return false;
 }
 
 function applyRemoteShopConfig(cfg, showNotice = false) {
@@ -995,18 +1050,21 @@ showToast(`⚙️ Shop updated: UPI ${state.shop.upi || "—"} • ${gstTxt}`);
 return changed;
 }
 
-async function pullShopConfigFromFirebase() {
-if (!navigator.onLine || Date.now() < authBackoffUntil) return;
+async function pullShopConfigFromFirebase(silent = false) {
+if (!navigator.onLine) return;
 const suffix = await getFirebaseAuthQuery(false);
 const paths = ["shop_config.json", "app_config/shop.json"];
 for (const p of paths) {
 try {
 const r = await fetch(`${getFirebaseUrl()}/${p}${suffix}`, { cache: "no-store" });
 if (r.status === 401 || r.status === 403) {
-noteFirebaseAuthBlocked("shop");
+noteFirebaseAuthBlocked("shop", silent);
 continue;
 }
 if (r.ok) {
+configReadRestricted = false;
+lastSyncAt = Date.now();
+renderSyncMeta();
 const d = await r.json();
 if (d && typeof d === "object") {
 const payload = (d.shop && typeof d.shop === "object") ? { ...d, ...d.shop } : d;
@@ -1020,16 +1078,19 @@ return;
 }
 }
 
-async function pullAppConfigFromFirebase() {
-if (!navigator.onLine || Date.now() < authBackoffUntil) return;
+async function pullAppConfigFromFirebase(silent = false) {
+if (!navigator.onLine) return;
 try {
 const suffix = await getFirebaseAuthQuery(false);
 const r = await fetch(`${getFirebaseUrl()}/app_config.json${suffix}`, { cache: "no-store" });
 if (r.status === 401 || r.status === 403) {
-noteFirebaseAuthBlocked("app_config");
+noteFirebaseAuthBlocked("config", silent);
 return;
 }
 if (r.ok) {
+configReadRestricted = false;
+lastSyncAt = Date.now();
+renderSyncMeta();
 const d = await r.json();
 if (d && typeof d === "object") {
 applyGlobalAppConfig(d, false);
@@ -1090,46 +1151,56 @@ if (unlockedHistoryPhoneKey === normalizePhoneKey(hp)) renderMyOrderHistory(hp, 
 return changed;
 }
 
-async function pullOrdersFromFirebase() {
-if (!navigator.onLine || ordersReadDisabledForSession || Date.now() < authBackoffUntil) return;
+async function pullOrdersFromFirebase(silent = false) {
+if (!navigator.onLine) return false;
 try {
 const suffix = await getFirebaseAuthQuery(false);
 const r = await fetch(`${getFirebaseUrl()}/orders.json${suffix}`, { cache: "no-store" });
 if (r.status === 401 || r.status === 403) {
-noteFirebaseAuthBlocked("orders");
-return;
+noteFirebaseAuthBlocked("orders", silent);
+return false;
 }
 if (r.ok) {
+ordersReadRestricted = false;
+lastSyncAt = Date.now();
+renderSyncMeta();
 const d = await r.json();
 if (d && typeof d === "object") mergeRemoteOrders(d);
+return true;
 }
 } catch {}
+return false;
 }
 
-async function startFirebaseSync() {
-flushPendingFirebaseQueue().catch(() => {});
+function closeStreams() {
 if (appConfigStreamSource) { appConfigStreamSource.close(); appConfigStreamSource = null; }
 if (shopConfigStreamSource) { shopConfigStreamSource.close(); shopConfigStreamSource = null; }
 if (ordersStreamSource) { ordersStreamSource.close(); ordersStreamSource = null; }
+}
+
+async function startFirebaseSync(forceResetAuthLock = false) {
+if (isSyncingNow) return;
+isSyncingNow = true;
+try {
+if (forceResetAuthLock) {
+authBackoffUntil = 0;
+ordersReadRestricted = false;
+configReadRestricted = false;
+clearStaleManualTokenIfNeeded();
+}
+await flushPendingFirebaseQueue().catch(() => {});
+closeStreams();
+renderSyncMeta();
 if (!navigator.onLine) return;
 
-await pullAppConfigFromFirebase();
-await pullShopConfigFromFirebase();
-if (!ordersReadDisabledForSession) await pullOrdersFromFirebase();
-
-if (Date.now() < authBackoffUntil) {
-if (!orderPollTimer) {
-orderPollTimer = setInterval(() => {
-flushPendingFirebaseQueue().catch(() => {});
-if (Date.now() >= authBackoffUntil) startFirebaseSync();
-}, 30000);
-}
-return;
-}
+await pullAppConfigFromFirebase(false);
+await pullShopConfigFromFirebase(false);
+if (!ordersReadRestricted) await pullOrdersFromFirebase(false);
 
 const suffix = await getFirebaseAuthQuery(false);
 const base = getFirebaseUrl();
 
+if (!configReadRestricted) {
 try {
 const es = new EventSource(`${base}/app_config.json${suffix}`);
 appConfigStreamSource = es;
@@ -1159,15 +1230,16 @@ applyRemoteShopConfig(p.data, true);
 } else {
 const cleanKey = String(p.path || "").replace(/^\/+|\/+$/g, "");
 if (cleanKey && !cleanKey.includes("/")) applyRemoteShopConfig({ [cleanKey]: p.data }, true);
-else pullShopConfigFromFirebase();
+else pullShopConfigFromFirebase(true);
 }
 } catch {}
 };
 ses.addEventListener("put", onShopEv); ses.addEventListener("patch", onShopEv);
 ses.onerror = () => { if (!navigator.onLine) ses.close(); };
 } catch {}
+}
 
-if (!ordersReadDisabledForSession) {
+if (!ordersReadRestricted) {
 try {
 const oes = new EventSource(`${base}/orders.json${suffix}`);
 ordersStreamSource = oes;
@@ -1182,7 +1254,7 @@ const cleanKey = String(p.path || "").replace(/^\/+|\/+$/g, "");
 if (cleanKey && !cleanKey.includes("/") && typeof p.data === "object") {
 mergeRemoteOrders({ [cleanKey]: p.data });
 } else {
-pullOrdersFromFirebase();
+pullOrdersFromFirebase(true);
 }
 }
 } catch {}
@@ -1193,13 +1265,17 @@ oes.onerror = () => { if (!navigator.onLine) oes.close(); };
 }
 
 if (orderPollTimer) clearInterval(orderPollTimer);
-orderPollTimer = setInterval(() => {
-flushPendingFirebaseQueue().catch(() => {});
+orderPollTimer = setInterval(async () => {
+await flushPendingFirebaseQueue().catch(() => {});
+if (!navigator.onLine) return;
 if (Date.now() < authBackoffUntil) return;
-pullAppConfigFromFirebase();
-pullShopConfigFromFirebase();
-if (!ordersReadDisabledForSession) pullOrdersFromFirebase();
+await pullAppConfigFromFirebase(true);
+await pullShopConfigFromFirebase(true);
+if (!ordersReadRestricted) await pullOrdersFromFirebase(true);
 }, 15000);
+} finally {
+isSyncingNow = false;
+}
 }
 
 function syncBottomNav() {
@@ -1238,7 +1314,7 @@ const visible = state.garments.filter(g => !g.hidden);
 const list = (state.fkCat !== "all" ? visible.filter(g => getGarmentCat(g) === state.fkCat) : visible).filter(g => !q || g.en.toLowerCase().includes(q) || g.hi.toLowerCase().includes(q));
 $("garment-grid").innerHTML = list.length ? list.map(g => {
 const qty = (state.basket.find(b => b.id === g.id) || {}).qty || 0;
-return `<div class="g-card ${qty?"has-qty":""}"><div class="g-icon">${escapeHtml(g.icon)}</div><div class="g-name">${escapeHtml(state.lang==="hi"?g.hi:g.en)}</div><div class="g-price">₹${Number(g.price||0)}</div><div class="qty-bar"><button class="qty-btn" data-action="dec" data-id="${Number(g.id)}">−</button><strong>${qty}</strong><button class="qty-btn" data-action="inc" data-id="${Number(g.id)}">+</button></div></div>`;
+return `<div class="g-card ${qty?"has-qty":""}"><div class="g-icon">${escapeHtml(g.icon)}</div><div class="g-name">${escapeHtml(state.lang==="hi"?g.hi:g.en)}</div><div class="g-price">₹${Number(g.price||0)}</div><div class="qty-bar"><button type="button" class="qty-btn" data-action="dec" data-id="${Number(g.id)}">−</button><strong>${qty}</strong><button type="button" class="qty-btn" data-action="inc" data-id="${Number(g.id)}">+</button></div></div>`;
 }).join("") : `<p style="color:var(--muted);grid-column:1/-1;">No matching garments found.</p>`;
 syncBottomNav();
 }
@@ -1318,7 +1394,7 @@ if (!q) return;
 const phoneKey = normalizePhoneKey(rawQ);
 const matches = state.orders.filter(o => orderIdAliases(o).includes(q) || (phoneKey.length >= 10 && normalizePhoneKey(o.phone) === phoneKey));
 if (!matches.length) {
-if (showNotFound) $("track-output").innerHTML = `<p style="color:var(--danger);margin-top:8px;font-size:0.86rem;">Order not found locally. WhatsApp ${escapeHtml(state.shop.upi ? "9097037207" : "support")} par Order ID bhej kar live status le sakte hain.</p>`;
+if (showNotFound) $("track-output").innerHTML = `<p style="color:var(--danger);margin-top:8px;font-size:0.86rem;">Order not found locally. WhatsApp 9097037207 par Order ID bhej kar live status le sakte hain.</p>`;
 $("customer-upi-qr-box").classList.add("hidden"); return;
 }
 $("track-output").innerHTML = matches.map(ord => `
@@ -1430,22 +1506,26 @@ state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",stat
 ensureCustomerWallet({ phone, name, locality:ord.locality, address:ord.address, source:"ORDER_BOOKING" });
 if (b.walletUsed > 0) adjustWalletBalance(phone, -b.walletUsed, { name, locality:ord.locality, address:ord.address, source:"REDEEM", note:`Order ${oid}` });
 if (state.promoApplied && ord.disc > 0) markFirst20Used(phone);
-pushIntakeBookingToFirebase(ord);
+const pushed = await pushIntakeBookingToFirebase(ord);
 broadcast("orders_updated");
 $("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden");
-playAlertBeep(880, 0.22); showToast(`✅ Order ${ord.id} booked!`);
+playAlertBeep(880, 0.22); showToast(pushed ? `✅ Order ${ord.id} booked & synced!` : `✅ Order ${ord.id} saved (queued for sync).`);
 if (act==="bookWhatsApp") {
 const itemsText = (ord.items||[]).map(i=>`${i.name} × ${i.qty}`).join(", ") || "Custom";
 const msg = `*${state.shop.name||"Dry at Home"} — Pickup Request*\nOrder ID: ${ord.id}\nName: ${name} (${phone})\nArea: ${ord.locality} • Slot: ${ord.slot}\nItems: ${itemsText}\nPayment: ${payModeSel} | Total: ₹${ord.total}`;
 window.open(`https://wa.me/919097037207?text=${encodeURIComponent(msg)}`,"_blank","noopener");
 }
 state.basket=[]; state.promoApplied=false; if ($("use-wallet-credit")) $("use-wallet-credit").checked=false; $("cust-notes").value=""; renderCatalog(); renderBasket(); renderRepeatedCustomer();
+} else if (act==="retrySync") {
+showToast("🔄 Syncing...");
+await startFirebaseSync(true);
+renderSyncMeta();
 } else if (act==="copyLastSync") {
 const ord=state.lastOrderForSync||state.orders[0]; if(!ord) return;
 const code="DAH_SYNC:"+btoa(unescape(encodeURIComponent(JSON.stringify(ord))));
 navigator.clipboard?.writeText(code).then(()=>showToast("Sync code copied!"));
 } else if (act==="copyUpiId") navigator.clipboard?.writeText(state.shop.upi||"9097037207@upi").then(()=>showToast("UPI copied!"));
-else if (act==="trackOrder") { await pullOrdersFromFirebase(); renderTrackedOrder(true); }
+else if (act==="trackOrder") { await pullOrdersFromFirebase(false); renderTrackedOrder(true); }
 else if (act==="trackSpecificHistoryOrder") { $("track-input").value=btn.dataset.orderId; renderTrackedOrder(true); $("track-input").scrollIntoView({behavior:"smooth"}); }
 else if (act==="loadMyOrderHistory") renderMyOrderHistory($("history-phone-input").value||$("cust-phone").value, true);
 else if (act==="hideMyOrderHistory") { $("history-orders-list").innerHTML=""; $("history-otp-gate").classList.add("hidden"); $("history-wallet-passbook").classList.add("hidden"); $("history-count-badge").textContent="0 Orders"; }
@@ -1494,7 +1574,7 @@ if (!pendingWalletTopup) return showToast("Pehle Generate UPI QR dabayein.", "wa
 const utr = ($("wallet-upi-utr")?.value || "").trim();
 const entry = { ...pendingWalletTopup, utr, status: "PAID_SELF_DECLARED", confirmedAt: Date.now() };
 const nextBal = adjustWalletBalance(entry.phone, entry.amount, { name: entry.name, source: "UPI_TOPUP", note: utr ? `${entry.id} • UTR:${utr}` : entry.id });
-pushWalletTopupToFirebase(entry);
+const pushed = await pushWalletTopupToFirebase(entry);
 broadcast("wallet_updated");
 pendingWalletTopup = null;
 if ($("wallet-upi-utr")) $("wallet-upi-utr").value = "";
@@ -1504,7 +1584,7 @@ if ($("use-wallet-credit")) $("use-wallet-credit").checked = true;
 renderRepeatedCustomer();
 renderBasket();
 playAlertBeep(960, 0.22);
-showToast(`✅ ₹${entry.amount} wallet mein add ho gaya! New Bal: ₹${nextBal}`);
+showToast(pushed ? `✅ ₹${entry.amount} wallet mein add & synced! Bal: ₹${nextBal}` : `✅ ₹${entry.amount} added locally (queued for sync). Bal: ₹${nextBal}`);
 } else if (act==="installPWA") { if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;} else openDialogModal({type:"prompt",title:"Install Dry at Home",message:"Browser menu se Add to Home Screen karein.",defaultValue:window.location.href,confirmText:"Copy Link"}); }
 });
 
@@ -1513,8 +1593,13 @@ $("catalog-search").addEventListener("input", e=>{state.catalogQuery=e.target.va
 $("cust-phone").addEventListener("input", renderRepeatedCustomer);
 if (syncChannel) syncChannel.onmessage = ev => { if(ev.data && ev.data.type==="app_config_updated"){ applyGlobalAppConfig(load(APP_CONFIG_KEY,state.appConfig),true); } else if(ev.data && ev.data.type==="shop_config_updated"){ applyRemoteShopConfig(load("dah_v6_shop",state.shop),true); } };
 
-const updateNetStatus = () => { const on=navigator.onLine; $("net-status").classList.toggle("offline",!on); $("net-status-text").textContent=on?"Online Sync":"Offline Ready"; if(on) startFirebaseSync(); };
-window.addEventListener("online", updateNetStatus); window.addEventListener("offline", updateNetStatus);
+const updateNetStatus = () => {
+renderSyncMeta();
+if (navigator.onLine) startFirebaseSync(false);
+else closeStreams();
+};
+window.addEventListener("online", updateNetStatus);
+window.addEventListener("offline", updateNetStatus);
 window.addEventListener("beforeinstallprompt", e=>{e.preventDefault();deferredPrompt=e;$("btn-install-app").classList.remove("hidden");});
 window.addEventListener("appinstalled", ()=>{$("btn-install-app").classList.add("hidden");showToast("App installed!");});
 
