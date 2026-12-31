@@ -25,7 +25,6 @@
 --warn: #d97706;
 --radius: 18px;
 --shadow-sm: 0 4px 14px rgba(15, 23, 42, 0.05);
---shadow-md: 0 14px 30px rgba(6, 78, 59, 0.11);
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 html, body {
@@ -135,9 +134,8 @@ button:active { transform: scale(0.98); }
 .btn-primary:hover { background: var(--primary-dark); }
 .btn-accent { background: var(--accent); color: #fff; }
 .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-.btn-danger { background: var(--danger); color: #fff; }
 .btn-success { background: var(--success); color: #fff; }
-.btn-warn { background: var(--warn); color: #fff; }
+.btn-danger { background: var(--danger); color: #fff; }
 .btn-sm { padding: 5px 10px; font-size: 0.78rem; border-radius: 7px; }
 
 .container { max-width: 1280px; width: 100%; margin: 18px auto 32px; padding: 0 14px; min-width: 0; }
@@ -152,7 +150,7 @@ width: 100%; max-width: 100%; min-width: 0; overflow-x: hidden;
 }
 .card h2, .card h3, .card h4 { margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0; }
 .card h2 { font-size: 1.05rem; }
-.card h3 { font-size: 0.98rem; }
+.card h4 { font-size: 0.94rem; }
 
 .garment-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; width: 100%; min-width: 0; }
 .g-card {
@@ -181,7 +179,6 @@ font-size: 0.86rem; margin-bottom: 8px; background: #fff; color: var(--text);
 .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; background: #e0f2fe; color: #0369a1; max-width: 100%; }
 .badge-ok { background: #dcfce7; color: #15803d; }
 .badge-warn { background: #fef3c7; color: #b45309; }
-.badge-danger { background: #fee2e2; color: #b91c1c; }
 .hidden { display: none !important; }
 
 .stage-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin: 10px 0 2px; }
@@ -252,13 +249,13 @@ header { padding: 12px 14px; }
 </head>
 <body>
 
-<div id="dah-welcome-splash" class="no-print" role="dialog" aria-label="Welcome">
+<div id="dah-welcome-splash" role="dialog" aria-label="Welcome">
 <div class="dah-welcome-art" id="dah-welcome-pic">🙏👔</div>
 <div class="dah-welcome-text">Namaste Jamshedpur washiyon dry at home mai aapka sawagat hai.</div>
 <button type="button" class="btn-outline btn-sm" id="dah-splash-skip" style="color:#064e3b;background:#fff;">Continue →</button>
 </div>
 
-<header class="no-print">
+<header>
 <div class="brand">
 <div id="brand-logo-wrap"></div>
 <div>
@@ -270,12 +267,12 @@ header { padding: 12px 14px; }
 </div>
 </div>
 <div class="nav-controls">
-<button class="btn-outline btn-sm hidden" id="btn-install-app" data-action="installPWA">📲 Install App</button>
+<button class="btn-outline btn-sm" id="btn-install-app" data-action="installPWA">📲 Install App</button>
 <a data-app-link="support_tel" href="tel:9097037207" class="btn-outline btn-sm" style="text-decoration:none;">📞 Call Shop</a>
 </div>
 </header>
 
-<div class="container no-print">
+<div class="container">
 <section id="section-customer">
 <div class="quote-strip" id="customer-quote-strip">
 <div class="quote-text-box">
@@ -291,7 +288,7 @@ header { padding: 12px 14px; }
 
 <div class="fk-promo-strip">
 <div><strong>⚡ Express 24-Hr & Free Doorstep Pickup (Min. Order ₹299)</strong> in Kadma, Bistupur, Sakchi, Sonari & across Jamshedpur</div>
-<span class="badge badge-ok">Code: FIRST20 (20% OFF • 1st Order) + Owner Wallet Credit</span>
+<span class="badge badge-ok">Code: FIRST20 (20% OFF • 1st Order) + Wallet Credit</span>
 </div>
 
 <div class="card">
@@ -357,7 +354,7 @@ header { padding: 12px 14px; }
 </div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;flex-wrap:wrap;gap:8px;font-size:0.8rem;">
 <span id="customer-map-caption" style="color:var(--muted);">Coords: 22.8046, 86.1855</span>
-<a id="customer-ext-map" href="https://www.google.com/maps?q=22.8046,86.1855" target="_blank" class="btn-outline btn-sm" style="text-decoration:none;">Open Google Maps ↗</a>
+<a id="customer-ext-map" href="https://www.google.com/maps?q=22.8046,86.1855" target="_blank" rel="noopener" class="btn-outline btn-sm" style="text-decoration:none;">Open Google Maps ↗</a>
 </div>
 </div>
 </div>
@@ -409,7 +406,6 @@ header { padding: 12px 14px; }
 <div class="row">
 <div class="promo-hint-row">
 <button type="button" class="promo-chip" data-action="fillPromo" data-code="FIRST20">Use FIRST20 (20% Off)</button>
-<button type="button" class="promo-chip" data-action="fillPromo" data-code="JSR50">JSR50 (Info)</button>
 </div>
 <input type="text" id="promo-code" value="FIRST20" placeholder="Enter Promo Code" style="margin:0;">
 <button class="btn-outline" data-action="applyPromo" style="flex:0.35;">Apply</button>
@@ -421,6 +417,36 @@ header { padding: 12px 14px; }
 </label>
 </div>
 <div id="bill-box" style="margin-top:8px;"></div>
+<div id="wallet-topup-box" style="margin-top:10px;padding:10px 12px;background:#f0fdf4;border:1px solid #86efac;border-radius:12px;">
+<div class="summary-line" style="margin-bottom:6px;">
+<strong>💳 Add Money to Wallet (UPI)</strong>
+<span class="badge badge-ok" id="wallet-topup-bal-badge">Bal: ₹0</span>
+</div>
+<div class="row" style="margin-bottom:6px;">
+<input type="number" id="wallet-topup-amt" min="50" max="50000" step="10" placeholder="Amount (e.g. 500)" style="margin:0;">
+<button type="button" class="btn-primary btn-sm" data-action="generateWalletUpi" style="flex:0.55;">Generate UPI QR</button>
+</div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
+<button type="button" class="promo-chip" data-action="presetWalletAmt" data-amt="299">+₹299</button>
+<button type="button" class="promo-chip" data-action="presetWalletAmt" data-amt="500">+₹500</button>
+<button type="button" class="promo-chip" data-action="presetWalletAmt" data-amt="1000">+₹1000</button>
+</div>
+<div id="wallet-upi-qr-panel" class="hidden" style="margin-top:8px;padding:10px;background:#fff;border:1px solid var(--border);border-radius:10px;">
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+<img id="wallet-upi-qr-img" alt="Wallet UPI QR" style="width:124px;height:124px;border-radius:8px;border:1px solid var(--border);padding:3px;background:#fff;">
+<div style="flex:1;min-width:170px;font-size:0.79rem;">
+<div><strong>Ref:</strong> <code id="wallet-upi-ref">WTOP-</code></div>
+<div><strong>UPI ID:</strong> <code id="wallet-upi-vpa">9097037207@upi</code></div>
+<div><strong>Amount:</strong> <strong id="wallet-upi-amt-lbl" style="color:var(--primary-dark);">₹0</strong></div>
+<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+<a id="wallet-upi-intent" href="#" class="btn-primary btn-sm" style="text-decoration:none;">📲 Pay via UPI App</a>
+<button type="button" class="btn-success btn-sm" data-action="confirmWalletUpiAdd">✅ Maine Pay Kar Diya (Add)</button>
+</div>
+</div>
+</div>
+<input type="text" id="wallet-upi-utr" placeholder="UPI UTR / Ref No. (optional, for verification)" style="margin:8px 0 0;padding:6px 9px;font-size:0.78rem;">
+</div>
+</div>
 
 <div class="row" style="margin-top:8px;">
 <div>
@@ -477,20 +503,20 @@ header { padding: 12px 14px; }
 </section>
 </div>
 
-<nav class="fk-bottom-nav no-print">
+<nav class="fk-bottom-nav">
 <button class="fk-bnav-btn active" data-action="fkJumpHome" id="bnav-customer"><span>🏠</span><span>Home</span></button>
 <button class="fk-bnav-btn" data-action="fkJumpBasket" id="bnav-basket"><span>🧺</span><span>Basket</span><span class="fk-bnav-badge hidden" id="bnav-basket-count">0</span></button>
 <button class="fk-bnav-btn" data-action="fkJumpTrack" id="bnav-track"><span>📡</span><span>Track</span></button>
 <button class="fk-bnav-btn" data-action="fkJumpHistory" id="bnav-history"><span>📜</span><span>Orders</span></button>
 </nav>
 
-<div id="toast-wrap" class="toast-wrap no-print" aria-live="polite"></div>
-<a id="dah-fab-wa" data-app-link="whatsapp_share" class="dah-fab-wa no-print" href="https://wa.me/919097037207?text=Namaste%20Dry%20at%20Home%2C%20mujhe%20pickup%20book%20karna%20hai." target="_blank" rel="noopener">💬 WhatsApp Help</a>
-<footer class="no-print" style="text-align:center;padding:12px 16px 24px;font-size:0.75rem;color:var(--muted);">
+<div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+<a id="dah-fab-wa" data-app-link="whatsapp_share" class="dah-fab-wa" href="https://wa.me/919097037207?text=Namaste%20Dry%20at%20Home%2C%20mujhe%20pickup%20book%20karna%20hai." target="_blank" rel="noopener">💬 WhatsApp Help</a>
+<footer style="text-align:center;padding:12px 16px 24px;font-size:0.75rem;color:var(--muted);">
 <span>Dry at Home • Jamshedpur</span>
 </footer>
 
-<div id="dah-global-update-modal" class="tag-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="dah-upd-title">
+<div id="dah-global-update-modal" class="tag-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dah-upd-title">
 <div class="tag-modal dialog-modal">
 <h3 id="dah-upd-title" style="margin:0;">🚀 Update Available (<span id="dah-upd-ver"></span>)</h3>
 <p id="dah-upd-msg" class="dialog-msg"></p>
@@ -501,7 +527,7 @@ header { padding: 12px 14px; }
 </div>
 </div>
 
-<div id="async-dialog-modal" class="tag-modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="async-dialog-title">
+<div id="async-dialog-modal" class="tag-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="async-dialog-title">
 <div class="tag-modal dialog-modal">
 <h3 id="async-dialog-title" style="margin:0;">Confirm</h3>
 <p id="async-dialog-message" class="dialog-msg"></p>
@@ -541,8 +567,11 @@ const FK_CAT_MAP = { daily:[1,2,3,4,5,24], ethnic:[6,7,8,9,10,11], winter:[12,13
 const STAGES = ["Booked","Picked Up","Washing","Steam Press","Out for Delivery","Delivered"];
 const MIN_ORDER_AMOUNT = 299;
 const DEFAULT_FIREBASE_DB_URL = "https://dry-at-home-default-rtdb.asia-southeast1.firebasedatabase.app";
+const FIREBASE_API_KEY = "YOUR_FIREBASE_WEB_API_KEY"; // Optional: set for Anonymous Auth
+const FB_ANON_AUTH_KEY = "dah_v10_anon_auth";
 const FB_PUSH_QUEUE_KEY = "dah_v10_fb_push_queue";
 const USED_PROMO_KEY = "dah_v10_first20_used_phones";
+const USED_FIRST20_KEY = "dah_v10_used_first20_phones";
 const WALLET_KEY = "dah_v10_wallet";
 const WALLET_PROFILES_KEY = "dah_v10_wallet_profiles";
 const WALLET_LEDGER_KEY = "dah_v10_wallet_ledger";
@@ -557,7 +586,9 @@ updated_at: 0,
 message: "Dry at Home ka naya update aa gaya hai—behtar speed ke liye update karein.",
 links: {
 customer_apk: "",
+rider_apk: "",
 customer_web: window.location.href,
+rider_web: window.location.href,
 whatsapp_share: "https://wa.me/919097037207?text=Namaste%20Dry%20at%20Home%2C%20mujhe%20pickup%20book%20karna%20hai.",
 support_tel: "tel:+919097037207"
 }
@@ -594,9 +625,7 @@ const msgEl = $("async-dialog-message");
 const inputEl = $("async-dialog-input");
 const cancelBtn = $("async-dialog-cancel");
 const confirmBtn = $("async-dialog-confirm");
-if (!backdrop || !titleEl || !msgEl || !inputEl || !cancelBtn || !confirmBtn) {
-return Promise.resolve(type === "prompt" ? "" : false);
-}
+if (!backdrop || !titleEl || !msgEl || !inputEl || !cancelBtn || !confirmBtn) return Promise.resolve(type === "prompt" ? "" : false);
 titleEl.textContent = title;
 msgEl.textContent = message;
 cancelBtn.textContent = cancelText;
@@ -608,34 +637,19 @@ inputEl.type = inputType;
 inputEl.placeholder = placeholder;
 inputEl.value = isPrompt ? String(defaultValue ?? "") : "";
 backdrop.classList.remove("hidden");
-
 return new Promise(resolve => {
 activeDialogResolver = resolve;
 const onCancel = () => { cleanup(); closeDialogModal(isPrompt ? null : false); };
 const onConfirm = () => { const val = isPrompt ? inputEl.value : true; cleanup(); closeDialogModal(val); };
 const onBackdrop = e => { if (e.target === backdrop) onCancel(); };
-const onKey = e => {
-if (e.key === "Escape") { e.preventDefault(); onCancel(); }
-else if (e.key === "Enter") { e.preventDefault(); onConfirm(); }
-};
+const onKey = e => { if (e.key === "Escape") { e.preventDefault(); onCancel(); } else if (e.key === "Enter") { e.preventDefault(); onConfirm(); } };
 const cleanup = () => {
-cancelBtn.removeEventListener("click", onCancel);
-confirmBtn.removeEventListener("click", onConfirm);
-backdrop.removeEventListener("click", onBackdrop);
-document.removeEventListener("keydown", onKey, true);
+cancelBtn.removeEventListener("click", onCancel); confirmBtn.removeEventListener("click", onConfirm);
+backdrop.removeEventListener("click", onBackdrop); document.removeEventListener("keydown", onKey, true);
 };
-cancelBtn.addEventListener("click", onCancel);
-confirmBtn.addEventListener("click", onConfirm);
-backdrop.addEventListener("click", onBackdrop);
-document.addEventListener("keydown", onKey, true);
-setTimeout(() => {
-if (isPrompt) {
-inputEl.focus();
-if (inputEl.value) inputEl.select();
-} else {
-confirmBtn.focus();
-}
-}, 10);
+cancelBtn.addEventListener("click", onCancel); confirmBtn.addEventListener("click", onConfirm);
+backdrop.addEventListener("click", onBackdrop); document.addEventListener("keydown", onKey, true);
+setTimeout(() => { if (isPrompt) { inputEl.focus(); if (inputEl.value) inputEl.select(); } else confirmBtn.focus(); }, 10);
 });
 }
 
@@ -654,96 +668,46 @@ return [...new Set(list.map(normalizeIdKey).filter(Boolean))];
 let walletMap = load(WALLET_KEY, {});
 let walletProfiles = load(WALLET_PROFILES_KEY, {});
 let walletLedger = load(WALLET_LEDGER_KEY, []);
-
 const getWalletBalance = phone => {
 const k = normalizePhoneKey(phone);
 return k.length >= 10 ? Math.max(0, Number(walletMap[k] || 0)) : 0;
 };
-
 function recordWalletTx({ phone, type, amount, source, note, createdBy }) {
 const k = normalizePhoneKey(phone);
 if (k.length < 10) return;
-walletLedger.unshift({
-id: "WTX-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2,5).toUpperCase(),
-phone: k,
-type,
-amount: Number(amount || 0),
-source: source || "CUSTOMER",
-note: note || "",
-createdBy: createdBy || "customer",
-createdAt: Date.now()
-});
+walletLedger.unshift({ id: "WTX-" + Date.now().toString(36).toUpperCase(), phone: k, type, amount: Number(amount || 0), source: source || "CUSTOMER", note: note || "", createdBy: createdBy || "customer", createdAt: Date.now() });
 walletLedger = walletLedger.slice(0, 500);
 save(WALLET_LEDGER_KEY, walletLedger);
 }
-
-function ensureCustomerWallet({ phone, name, locality, address, source = "ORDER_BOOKING", initialBalance = 0 }) {
+function ensureCustomerWallet({ phone, name, locality, address, source = "ORDER_BOOKING" }) {
 const k = normalizePhoneKey(phone);
 if (k.length < 10) return null;
 const isNew = !walletProfiles[k] && !(k in walletMap);
 const prevProf = walletProfiles[k] || {};
-walletProfiles[k] = {
-phone: k,
-name: (name || prevProf.name || "Customer").trim(),
-locality: (locality || prevProf.locality || "Kadma").trim(),
-address: (address || prevProf.address || "").trim(),
-updatedAt: Date.now()
-};
-if (!(k in walletMap)) {
-walletMap[k] = Math.max(0, Number(initialBalance || 0));
-}
+walletProfiles[k] = { phone: k, name: (name || prevProf.name || "Customer").trim(), locality: (locality || prevProf.locality || "Kadma").trim(), address: (address || prevProf.address || "").trim(), updatedAt: Date.now() };
+if (!(k in walletMap)) walletMap[k] = 0;
 save(WALLET_PROFILES_KEY, walletProfiles);
 save(WALLET_KEY, walletMap);
-if (isNew) {
-recordWalletTx({
-phone: k,
-type: Number(initialBalance || 0) > 0 ? "CREDIT" : "OPEN",
-amount: Number(initialBalance || 0),
-source,
-note: "Customer wallet auto-created",
-createdBy: "customer"
-});
-}
+if (isNew) recordWalletTx({ phone: k, type: "OPEN", amount: 0, source, note: "Customer wallet created", createdBy: "customer" });
 return walletProfiles[k];
 }
-
 const adjustWalletBalance = (phone, delta, meta = {}) => {
 const k = normalizePhoneKey(phone);
 if (k.length < 10) return 0;
 ensureCustomerWallet({ phone: k, name: meta.name, locality: meta.locality, address: meta.address });
-const cur = getWalletBalance(k);
-const next = Math.max(0, cur + Number(delta || 0));
+const next = Math.max(0, getWalletBalance(k) + Number(delta || 0));
 walletMap[k] = next;
 save(WALLET_KEY, walletMap);
-if (Number(delta || 0) !== 0) {
-recordWalletTx({
-phone: k,
-type: Number(delta) > 0 ? "CREDIT" : "DEBIT",
-amount: Math.abs(Number(delta)),
-source: meta.source || "CUSTOMER_ORDER",
-note: meta.note || "",
-createdBy: meta.createdBy || "customer"
-});
-}
-broadcast("wallets_updated");
+if (Number(delta || 0) !== 0) recordWalletTx({ phone: k, type: Number(delta) > 0 ? "CREDIT" : "DEBIT", amount: Math.abs(Number(delta)), source: meta.source || "ORDER", note: meta.note || "", createdBy: "customer" });
 return next;
 };
-
-function syncAllOrdersToWallets() {
-state.orders.forEach(o => {
-const k = normalizePhoneKey(o.phone);
-if (k.length >= 10) {
-ensureCustomerWallet({ phone: k, name: o.name, locality: o.locality, address: o.address });
-}
-});
-}
 
 const initialOrders = load("dah_v6_orders", []);
 const maxSeq = initialOrders.reduce((m, o) => { const mm = String(o.id||"").match(/DAH-(\d+)/); return mm ? Math.max(m, Number(mm[1])) : m; }, 1000);
 
 let state = {
 lang:"en", fkCat:"all", promoApplied:false, catalogQuery:"",
-shop: load("dah_v6_shop", { name:"Dry at Home v5", sub:"Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207", upi:"9097037207@upi", gstPct:0 }),
+shop: load("dah_v6_shop", { name:"Dry at Home v5", sub:"Kadma, Shastrinagar, Jamshedpur - 831005 | 📞 9097037207", upi:"9097037207@upi", commPct:10, commMin:15, gstPct:0 }),
 garments: (() => { const g = load("dah_v7_garments", DEFAULT_GARMENTS); return Array.isArray(g) && g.length ? g : DEFAULT_GARMENTS.slice(); })(),
 quotes: (() => { const q = load("dah_v7_quotes", DEFAULT_QUOTES); return Array.isArray(q) && q.length ? q : DEFAULT_QUOTES.slice(); })(),
 logo: load("dah_v6_logo", { type:"svg", emoji:"👔", dataUrl:"" }),
@@ -752,18 +716,15 @@ appConfig: (() => { const c = load(APP_CONFIG_KEY, DEFAULT_APP_CONFIG); return {
 basket:[], lastOrderForSync:null
 };
 
-syncAllOrdersToWallets();
-
-let quoteIndex = 0, unlockedHistoryPhoneKey = "", matchedSamePhoneCustomer = null;
-let orderStreamSource = null, configStreamSource = null, appConfigStreamSource = null, orderPollTimer = null, deferredPrompt = null;
-let dismissedUpdateVersion = "";
-let pendingPushQueue = load(FB_PUSH_QUEUE_KEY, []);
-let flushingPushQueue = false;
-let customerAlertsInitialized = false;
-const alertedCustomerSigs = new Set();
-const FIRST20_VOICE_TEXT = "Aap ek time FIRST 20 use kar chuke ho! Ab kya bacche ki jaan loge?";
-const USED_FIRST20_KEY = "dah_v10_used_first20_phones";
+let quoteIndex = 0, unlockedHistoryPhoneKey = "", matchedSamePhoneCustomer = null, pendingWalletTopup = null;
+let appConfigStreamSource = null, ordersStreamSource = null, shopConfigStreamSource = null;
+let orderPollTimer = null, deferredPrompt = null, dismissedUpdateVersion = "";
+let pendingPushQueue = load(FB_PUSH_QUEUE_KEY, []), flushingPushQueue = false;
 let usedFirst20Phones = new Set(load(USED_FIRST20_KEY, []));
+let authBackoffUntil = 0, ordersReadDisabledForSession = false;
+let lastOrderSyncAuthWarnAt = 0, lastShopSyncAuthWarnAt = 0;
+let anonTokenPromise = null;
+const FIRST20_VOICE_TEXT = "Aap ek time FIRST 20 use kar chuke ho! Ab kya bacche ki jaan loge?";
 const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("dah_v9_live_sync") : null;
 const broadcast = type => { if (syncChannel) try { syncChannel.postMessage({ type, ts:Date.now() }); } catch {} };
 
@@ -788,403 +749,457 @@ if (url) el.setAttribute("href", url);
 
 function applyGlobalAppConfig(cfg, showNotice = false) {
 if (!cfg || typeof cfg !== "object") return;
-state.appConfig = {
-...DEFAULT_APP_CONFIG,
-...state.appConfig,
-...cfg,
-links: { ...DEFAULT_APP_CONFIG.links, ...(state.appConfig.links || {}), ...(cfg.links || {}) }
-};
+state.appConfig = { ...DEFAULT_APP_CONFIG, ...state.appConfig, ...cfg, links: { ...DEFAULT_APP_CONFIG.links, ...(state.appConfig.links || {}), ...(cfg.links || {}) } };
 save(APP_CONFIG_KEY, state.appConfig);
 syncAllAppLinks(state.appConfig.links);
-
 const modal = $("dah-global-update-modal");
 const laterBtn = $("dah-upd-later");
 const goBtn = $("dah-upd-go");
 if (modal && state.appConfig.version && compareVersions(state.appConfig.version, LOCAL_APP_VERSION) > 0) {
 const isForce = Boolean(state.appConfig.force_update);
 if (!isForce && dismissedUpdateVersion === String(state.appConfig.version)) return;
-const targetUrl = state.appConfig.links.customer_apk || state.appConfig.links.customer_web || "#";
 if ($("dah-upd-ver")) $("dah-upd-ver").textContent = state.appConfig.version;
 if ($("dah-upd-msg")) $("dah-upd-msg").textContent = state.appConfig.message || "Naya version available hai.";
-if (goBtn) goBtn.href = targetUrl;
+if (goBtn) goBtn.href = state.appConfig.links.customer_apk || state.appConfig.links.customer_web || "#";
 if (laterBtn) {
 laterBtn.classList.toggle("hidden", isForce);
 laterBtn.onclick = () => { dismissedUpdateVersion = String(state.appConfig.version); modal.classList.add("hidden"); };
 }
 modal.classList.remove("hidden");
-if (showNotice) showToast(`🚀 New App Update v${state.appConfig.version} available!`);
+if (showNotice) showToast(`🚀 New App Update v${state.appConfig.version} synced!`);
 }
 }
 
-function getUsedPromoPhones() {
-const arr = load(USED_PROMO_KEY, []);
-return Array.isArray(arr) ? arr : [];
-}
+const getUsedPromoPhones = () => { const arr = load(USED_PROMO_KEY, []); return Array.isArray(arr) ? arr : []; };
 function markFirst20Used(rawPhone) {
 const pKey = normalizePhoneKey(rawPhone);
 if (pKey.length < 10) return;
-usedFirst20Phones.add(pKey);
-save(USED_FIRST20_KEY, [...usedFirst20Phones]);
-const set = new Set(getUsedPromoPhones());
-set.add(pKey);
-save(USED_PROMO_KEY, [...set]);
+usedFirst20Phones.add(pKey); save(USED_FIRST20_KEY, [...usedFirst20Phones]);
+const set = new Set(getUsedPromoPhones()); set.add(pKey); save(USED_PROMO_KEY, [...set]);
 }
 function hasUsedFirst20(rawPhone) {
 const pKey = normalizePhoneKey(rawPhone);
 if (pKey.length < 10) return false;
 if (usedFirst20Phones.has(pKey) || getUsedPromoPhones().includes(pKey)) return true;
-return state.orders.some(o => {
-if (normalizePhoneKey(o.phone) !== pKey) return false;
-return String(o.promoCode || "").toUpperCase().includes("FIRST20") || Number(o.disc || 0) > 0;
-});
+return state.orders.some(o => normalizePhoneKey(o.phone) === pKey && (String(o.promoCode || "").toUpperCase().includes("FIRST20") || Number(o.disc || 0) > 0));
 }
+
 function playAlertBeep(freq = 880, duration = 0.22) {
 try {
 const Ctx = window.AudioContext || window.webkitAudioContext;
 if (!Ctx) return;
 const ctx = new Ctx();
-const osc = ctx.createOscillator();
-const gain = ctx.createGain();
+const osc = ctx.createOscillator(); const gain = ctx.createGain();
 osc.type = "sine"; osc.frequency.value = freq; gain.gain.value = 0.08;
 osc.connect(gain); gain.connect(ctx.destination); osc.start();
 setTimeout(() => { osc.stop(); ctx.close().catch(()=>{}); }, duration * 1000);
 } catch {}
 }
-function playFirst20VoiceAlert(message = FIRST20_VOICE_TEXT) {
-const audio = new Audio("./promo_alert.mp3");
-audio.play().catch(() => {
-playAlertBeep(520, 0.35);
+function playFunnyPromoSound() {
+playAlertBeep(360, 0.25);
 try {
 if ("speechSynthesis" in window) {
 window.speechSynthesis.cancel();
-const utter = new SpeechSynthesisUtterance(message);
-utter.lang = "hi-IN"; utter.rate = 1;
-const voices = window.speechSynthesis.getVoices?.() || [];
-const hiVoice = voices.find(v => (v.lang || "").toLowerCase().startsWith("hi"));
-if (hiVoice) utter.voice = hiVoice;
+const utter = new SpeechSynthesisUtterance(FIRST20_VOICE_TEXT);
+utter.lang = "hi-IN";
 window.speechSynthesis.speak(utter);
 }
 } catch {}
-});
 }
-function playFunnyPromoSound() {
-try {
-const AudioCtx = window.AudioContext || window.webkitAudioContext;
-if (AudioCtx) {
-const ctx = new AudioCtx();
-if (ctx.state === "suspended") ctx.resume().catch(() => {});
-const now = ctx.currentTime;
-[
-{ f1: 580, f2: 240, t: 0.00, d: 0.16, type: "sawtooth" },
-{ f1: 420, f2: 180, t: 0.18, d: 0.18, type: "square" },
-{ f1: 360, f2: 150, t: 0.38, d: 0.25, type: "triangle" }
-].forEach(n => {
-const osc = ctx.createOscillator(), gain = ctx.createGain();
-osc.type = n.type;
-osc.frequency.setValueAtTime(n.f1, now + n.t);
-osc.frequency.exponentialRampToValueAtTime(n.f2, now + n.t + n.d);
-gain.gain.setValueAtTime(0.25, now + n.t);
-gain.gain.exponentialRampToValueAtTime(0.01, now + n.t + n.d);
-osc.connect(gain); gain.connect(ctx.destination);
-osc.start(now + n.t); osc.stop(now + n.t + n.d + 0.02);
-});
-}
-} catch {}
-playFirst20VoiceAlert(FIRST20_VOICE_TEXT);
-}
-
-function enqueueFirebasePush(item) {
-if (!item || !item.kind) return;
-const key = `${item.kind}:${item.id || ""}`;
-pendingPushQueue = pendingPushQueue.filter(x => `${x.kind}:${x.id || ""}` !== key);
-pendingPushQueue.push({ ...item, queuedAt: Date.now() });
-save(FB_PUSH_QUEUE_KEY, pendingPushQueue.slice(-100));
-}
-async function flushPendingFirebaseQueue() {
-if (flushingPushQueue || !navigator.onLine || !pendingPushQueue.length) return;
-flushingPushQueue = true;
-try {
-const remaining = [];
-for (const item of pendingPushQueue) {
-const ok = item.kind === "intake" && item.order ? await pushIntakeBookingToFirebase(item.order, true) : true;
-if (!ok) remaining.push(item);
-}
-pendingPushQueue = remaining;
-save(FB_PUSH_QUEUE_KEY, pendingPushQueue);
-} finally {
-flushingPushQueue = false;
-}
-}
-
-function showInstallGuideModal() {
-const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
-const msg = isStandalone
-? "App already installed / standalone mode mein chal raha hai."
-: isIos
-? "iPhone/iPad (Safari): Share (↑) → 'Add to Home Screen' tap karein."
-: "Android/Browser: Menu (⋮) → 'Install app' ya 'Add to Home screen' tap karein.";
-openDialogModal({ type: "prompt", title: "Install Dry at Home App", message: msg, defaultValue: window.location.href, confirmText: "Copy Link" })
-.then(val => { if (val !== null) navigator.clipboard?.writeText(window.location.href).then(() => showToast("App link copied!")); });
-}
-
-function initPwaManifestAndServiceWorker() {
-try {
-const iconSvg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#064e3b"/><path d="M96 34c0 0-14 6-14 18 0 7 7 12 14 12" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M48 82l48-24 48 24" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M54 82l-14 24 18 9 9-15v52h58v-52l9 15 18-9-14-24" stroke="#fff" stroke-width="8" stroke-linejoin="round" fill="none"/></svg>`);
-const manifest = {
-name: state.shop.name || "Dry at Home",
-short_name: "Dry at Home",
-start_url: "./",
-scope: "./",
-display: "standalone",
-background_color: "#f1f5f9",
-theme_color: "#0f766e",
-icons: [{ src: `data:image/svg+xml,${iconSvg}`, sizes: "192x192", type: "image/svg+xml", purpose: "any" }]
-};
-const manifestLink = $("pwa-manifest");
-if (manifestLink) {
-const prevHref = manifestLink.dataset.blobUrl;
-if (prevHref) URL.revokeObjectURL(prevHref);
-const mUrl = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" }));
-manifestLink.href = mUrl;
-manifestLink.dataset.blobUrl = mUrl;
-}
-} catch {}
-}
-
-const ensureOrderOtp = o => {
-if (!o) return "1234";
-if (!o.otp) { const n = (Number(String(o.id||"1234").replace(/\D+/g,"")||1234)*73+1047)%9000+1000; o.otp = String(n); }
-return String(o.otp);
-};
-
-const upiLinkForOrder = o => `upi://pay?pa=${encodeURIComponent(state.shop.upi||"9097037207@upi")}&pn=${encodeURIComponent(state.shop.name||"Dry at Home")}&am=${o.total}&cu=INR&tn=${encodeURIComponent("Order "+o.id)}`;
 
 const normalizeFirebaseUrl = raw => {
 let u = String(raw || "").trim().replace(/^"+|"+$/g,"").replace(/\/+$/,"").replace(/^HTTPS:\/\//i,"https://");
-const m = u.match(/\/database\/([^/]+)\/data/i);
-if (m) u = `https://${m[1]}.firebaseio.com`;
 return /^https?:\/\//i.test(u) && !u.includes("YOUR_DB_URL") ? u : DEFAULT_FIREBASE_DB_URL;
 };
 const getFirebaseUrl = () => normalizeFirebaseUrl(localStorage.getItem("dah_v6_firebase_url") || DEFAULT_FIREBASE_DB_URL);
 
-async function pullWalletsFromFirebase() {
-if (!navigator.onLine) return;
+async function ensureFirebaseAnonToken(forceRefresh = false) {
+const cached = load(FB_ANON_AUTH_KEY, null);
+const now = Date.now();
+if (!forceRefresh && cached && cached.idToken && cached.expiresAt > now + 60000) return cached.idToken;
+if (!navigator.onLine || !FIREBASE_API_KEY || FIREBASE_API_KEY.includes("YOUR_FIREBASE")) return "";
+if (anonTokenPromise) return anonTokenPromise;
+anonTokenPromise = (async () => {
 try {
-const r = await fetch(`${getFirebaseUrl()}/wallets.json`, { cache: "no-store" });
-if (!r.ok) return;
-const data = await r.json();
-if (!data || typeof data !== "object") return;
-Object.entries(data).forEach(([k, v]) => {
-if (!v || typeof v !== "object") return;
-const pKey = normalizePhoneKey(k);
-if (pKey.length < 10) return;
-walletMap[pKey] = Math.max(0, Number(v.balance || 0));
-if (v.profile && typeof v.profile === "object") {
-walletProfiles[pKey] = { ...(walletProfiles[pKey] || {}), ...v.profile, phone: pKey };
-}
+if (forceRefresh && cached && cached.refreshToken) {
+const rr = await fetch(`https://securetoken.googleapis.com/v1/token?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+method: "POST",
+headers: { "Content-Type": "application/x-www-form-urlencoded" },
+body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(cached.refreshToken)}`
 });
-save(WALLET_KEY, walletMap);
-save(WALLET_PROFILES_KEY, walletProfiles);
-renderRepeatedCustomer();
-if (unlockedHistoryPhoneKey) renderMyOrderHistory(unlockedHistoryPhoneKey, false);
-} catch {}
+if (rr.ok) {
+const rd = await rr.json();
+const next = { idToken: rd.id_token, refreshToken: rd.refresh_token || cached.refreshToken, uid: rd.user_id || cached.uid, expiresAt: now + (Number(rd.expires_in || 3600) * 1000) };
+save(FB_ANON_AUTH_KEY, next);
+return next.idToken;
+}
+}
+const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${encodeURIComponent(FIREBASE_API_KEY)}`, {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ returnSecureToken: true })
+});
+if (!r.ok) return "";
+const d = await r.json();
+const next = { idToken: d.idToken, refreshToken: d.refreshToken, uid: d.localId, expiresAt: now + (Number(d.expiresIn || 3600) * 1000) };
+save(FB_ANON_AUTH_KEY, next);
+return next.idToken;
+} catch {
+return "";
+} finally {
+anonTokenPromise = null;
+}
+})();
+return anonTokenPromise;
+}
+
+async function getFirebaseAuthQuery(forceRefresh = false) {
+try {
+const manualTok = String(localStorage.getItem("dah_v6_firebase_id_token") || localStorage.getItem("dah_v6_firebase_auth_token") || "").trim();
+const tok = manualTok || await ensureFirebaseAnonToken(forceRefresh);
+return tok ? `?auth=${encodeURIComponent(tok)}` : "";
+} catch {
+return "";
+}
+}
+
+function noteFirebaseAuthBlocked(scope) {
+authBackoffUntil = Date.now() + 120000;
+const now = Date.now();
+if (scope === "orders" && now - lastOrderSyncAuthWarnAt > 120000) {
+lastOrderSyncAuthWarnAt = now;
+ordersReadDisabledForSession = true;
+if (ordersStreamSource) { ordersStreamSource.close(); ordersStreamSource = null; }
+showToast("Offline tracking active (Firebase /orders read restricted).", "warn");
+} else if (scope === "shop" && now - lastShopSyncAuthWarnAt > 120000) {
+lastShopSyncAuthWarnAt = now;
+if (shopConfigStreamSource) { shopConfigStreamSource.close(); shopConfigStreamSource = null; }
+}
+}
+
+function enqueueFirebasePush(item) {
+if (!item || !item.kind) return;
+pendingPushQueue = pendingPushQueue.filter(x => `${x.kind}:${x.id || ""}` !== `${item.kind}:${item.id || ""}`);
+pendingPushQueue.push({ ...item, queuedAt: Date.now() });
+save(FB_PUSH_QUEUE_KEY, pendingPushQueue.slice(-100));
 }
 
 async function pushIntakeBookingToFirebase(ord, skipQueue = false) {
 if (!ord || !ord.id) return false;
-if (!navigator.onLine) {
+if (!navigator.onLine) { if (!skipQueue) enqueueFirebasePush({ kind: "intake", id: ord.id, order: ord }); return false; }
+const safeId = String(ord.id).replace(/[.#$[\]/]/g, "-");
+const payload = {
+orderId: String(ord.id).trim(), clientOrderId: String(ord.id).trim(),
+customerName: String(ord.name || "Customer").trim(), phone: String(ord.phone || "").trim(),
+pickupSlot: String(ord.slot || "Standard"), locality: String(ord.locality || ""),
+address: String(ord.address || ""), gps: String(ord.gps || ""),
+notes: String(ord.notes || ""), garmentNotes: ord.garmentNotes || {},
+items: (ord.items || []).map(i => `${i.name}x${i.qty}`).join(", "), itemsList: ord.items || [],
+total: Number(ord.total || 0), disc: Number(ord.disc || 0),
+walletUsed: Number(ord.walletUsed || 0), promoCode: String(ord.promoCode || ""),
+payMode: String(ord.payMode || ""), express: Boolean(ord.express),
+createdAt: Date.now(), source: "customer-pwa"
+};
+try {
+const authQ = await getFirebaseAuthQuery(false);
+let r = await fetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(safeId)}.json${authQ}`, {
+method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true
+});
+if (r.status === 401 || r.status === 403) {
+const refQ = await getFirebaseAuthQuery(true);
+if (refQ && refQ !== authQ) {
+r = await fetch(`${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(safeId)}.json${refQ}`, {
+method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), keepalive: true
+});
+}
+}
+if (r.ok) return true;
+if (!skipQueue) enqueueFirebasePush({ kind: "intake", id: ord.id, order: ord });
+return false;
+} catch {
 if (!skipQueue) enqueueFirebasePush({ kind: "intake", id: ord.id, order: ord });
 return false;
 }
-const safeId = String(ord.id).replace(/[.#$[\]/]/g, "-");
-const payload = {
-orderId: String(ord.id).trim(),
-clientOrderId: String(ord.id).trim(),
-customerName: String(ord.name || "Customer").trim(),
-phone: String(ord.phone || "").trim(),
-pickupSlot: String(ord.slot || "Standard"),
-locality: String(ord.locality || ""),
-address: String(ord.address || ""),
-gps: String(ord.gps || ""),
-notes: String(ord.notes || ""),
-garmentNotes: ord.garmentNotes || {},
-items: (ord.items || []).map(i => `${i.name}x${i.qty}`).join(", "),
-itemsList: ord.items || [],
-total: Number(ord.total || 0),
-disc: Number(ord.disc || 0),
-walletUsed: Number(ord.walletUsed || 0),
-walletEarned: Number(ord.walletEarned || 0),
-gstPct: Number(ord.gstPct || 0),
-gst: Number(ord.gst || 0),
-promoCode: String(ord.promoCode || ""),
-payMode: String(ord.payMode || ""),
-express: Boolean(ord.express),
-createdAt: Date.now(),
-source: "customer-pwa"
-};
-const baseUrl = `${getFirebaseUrl()}/bookings_intake/${encodeURIComponent(safeId)}.json`;
+}
+
+async function flushPendingFirebaseQueue() {
+if (flushingPushQueue || !navigator.onLine || !pendingPushQueue.length) return;
+flushingPushQueue = true;
 try {
-const r = await fetch(baseUrl, {
-method: "PUT",
-headers: { "Content-Type": "application/json" },
-body: JSON.stringify(payload),
-keepalive: true
+const rem = [];
+for (const item of pendingPushQueue) {
+const ok = item.kind === "intake" && item.order ? await pushIntakeBookingToFirebase(item.order, true) : (item.kind === "wallet_topup" && item.entry ? await pushWalletTopupToFirebase(item.entry, true) : true);
+if (!ok) rem.push(item);
+}
+pendingPushQueue = rem; save(FB_PUSH_QUEUE_KEY, pendingPushQueue);
+} finally { flushingPushQueue = false; }
+}
+
+async function pushWalletTopupToFirebase(entry, skipQueue = false) {
+if (!entry || !entry.id) return false;
+if (!navigator.onLine) { if (!skipQueue) enqueueFirebasePush({ kind: "wallet_topup", id: entry.id, entry }); return false; }
+const safeId = String(entry.id).replace(/[.#$[\]/]/g, "-");
+try {
+const authQ = await getFirebaseAuthQuery(false);
+let r = await fetch(`${getFirebaseUrl()}/wallet_topups/${encodeURIComponent(safeId)}.json${authQ}`, {
+method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry), keepalive: true
 });
-if (r.ok) return true;
-if (!skipQueue) {
-enqueueFirebasePush({ kind: "intake", id: ord.id, order: ord });
-showToast(`Booking sync error (${r.status}) — queued`, "warn");
-}
-return false;
-} catch {
-if (!skipQueue) {
-enqueueFirebasePush({ kind: "intake", id: ord.id, order: ord });
-showToast("Network issue — order queued for sync", "warn");
-}
-return false;
+if (r.status === 401 || r.status === 403) {
+const refQ = await getFirebaseAuthQuery(true);
+if (refQ && refQ !== authQ) {
+r = await fetch(`${getFirebaseUrl()}/wallet_topups/${encodeURIComponent(safeId)}.json${refQ}`, {
+method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry), keepalive: true
+});
 }
 }
-
-function applyStreamSnapshot(path, data) {
-const prevById = new Map(state.orders.map(o => [normalizeIdKey(o.orderId || o.id), o]));
-const clean = String(path||"/").replace(/^\/+|\/+$/g,"");
-if (!clean) {
-const arr = [];
-if (data && typeof data === "object") {
-for (const [k, v] of Object.entries(data)) {
-if (v && typeof v === "object") {
-const id = v.id || k; arr.push({ ...v, id });
-const m = String(id).match(/DAH-(\d+)/); if (m) state.orderSeq = Math.max(state.orderSeq, Number(m[1]));
+if (r.ok) {
+const pKey = normalizePhoneKey(entry.phone);
+if (pKey.length >= 10) {
+await fetch(`${getFirebaseUrl()}/wallets/${encodeURIComponent(pKey)}.json${authQ}`, {
+method: "PUT", headers: { "Content-Type": "application/json" },
+body: JSON.stringify({ phone: pKey, balance: getWalletBalance(pKey), updatedAt: Date.now(), lastRef: entry.id }),
+keepalive: true
+}).catch(() => {});
 }
-}
-}
-arr.sort((a,b) => Number((String(b.id).match(/DAH-(\d+)/)||[])[1]||0) - Number((String(a.id).match(/DAH-(\d+)/)||[])[1]||0));
-state.orders = arr;
-} else {
-const seg = clean.split("/"), ord = state.orders.find(x => orderIdAliases(x).includes(normalizeIdKey(seg[0])));
-if (seg.length === 1) {
-const i = state.orders.findIndex(x => orderIdAliases(x).includes(normalizeIdKey(seg[0])));
-if (!data) { if (i > -1) state.orders.splice(i,1); }
-else if (i > -1) state.orders[i] = { ...data, id: data.id || seg[0] };
-else state.orders.unshift({ ...data, id: data.id || seg[0] });
-} else if (ord) {
-let t = ord; for (let i=1;i<seg.length-1;i++) t = t[seg[i]] = t[seg[i]] || {};
-t[seg[seg.length-1]] = data;
-}
-}
-save("dah_v6_orders", state.orders); save("dah_v6_order_seq", state.orderSeq);
-syncAllOrdersToWallets();
-if (customerAlertsInitialized) {
-for (const o of state.orders) {
-const k = normalizeIdKey(o.orderId || o.id);
-const old = prevById.get(k);
-const sig = `${k}|${Number(o.stage || 0)}|${o.paid ? 1 : 0}`;
-if (old && Number(old.stage || 0) !== Number(o.stage || 0) && !alertedCustomerSigs.has(sig)) {
-alertedCustomerSigs.add(sig);
-playAlertBeep(660, 0.18);
-showToast(`🔔 Order ${o.orderId || o.id}: ${STAGES[Number(o.stage || 0)]}`);
-}
-}
-} else {
-customerAlertsInitialized = true;
-}
-renderTrackedOrder(false);
-if (unlockedHistoryPhoneKey) renderMyOrderHistory(unlockedHistoryPhoneKey, false);
-}
-
-function applyConfigSnapshot(cfg) {
-if (!cfg || typeof cfg !== "object") return;
-let changed = false;
-if (cfg.shop && typeof cfg.shop === "object") { state.shop = { ...state.shop, ...cfg.shop }; save("dah_v6_shop", state.shop); changed = true; }
-if (Array.isArray(cfg.garments) && cfg.garments.length) { state.garments = cfg.garments; save("dah_v7_garments", state.garments); changed = true; }
-if (Array.isArray(cfg.quotes) && cfg.quotes.length) { state.quotes = cfg.quotes; save("dah_v7_quotes", state.quotes); changed = true; }
-if (cfg.logo && typeof cfg.logo === "object") { state.logo = { ...state.logo, ...cfg.logo }; save("dah_v6_logo", state.logo); changed = true; }
-if (cfg.app_config && typeof cfg.app_config === "object") { applyGlobalAppConfig(cfg.app_config, true); }
-if (changed) {
-renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket();
-}
-}
-
-async function pullConfigFromFirebase() {
-if (!navigator.onLine) return;
-try {
-const [rCfg, rShop, rApp] = await Promise.all([
-fetch(`${getFirebaseUrl()}/config.json`, { cache:"no-store" }).catch(() => null),
-fetch(`${getFirebaseUrl()}/shop_config.json`, { cache:"no-store" }).catch(() => null),
-fetch(`${getFirebaseUrl()}/app_config.json`, { cache:"no-store" }).catch(() => null)
-]);
-if (rCfg && rCfg.ok) applyConfigSnapshot(await rCfg.json().catch(() => null));
-if (rShop && rShop.ok) {
-const s = await rShop.json().catch(() => null);
-if (s && typeof s === "object") applyConfigSnapshot({ shop: s });
-}
-if (rApp && rApp.ok) {
-const appData = await rApp.json().catch(() => null);
-if (appData && typeof appData === "object") applyGlobalAppConfig(appData, false);
+return true;
 }
 } catch {}
+if (!skipQueue) enqueueFirebasePush({ kind: "wallet_topup", id: entry.id, entry });
+return false;
+}
+
+function applyRemoteShopConfig(cfg, showNotice = false) {
+if (!cfg || typeof cfg !== "object") return false;
+const nextShop = {
+...state.shop,
+...(cfg.shop && typeof cfg.shop === "object" ? cfg.shop : {}),
+};
+if (cfg.name !== undefined) nextShop.name = cfg.name;
+if (cfg.sub !== undefined) nextShop.sub = cfg.sub;
+if (cfg.upi !== undefined) nextShop.upi = cfg.upi;
+if (cfg.gstPct !== undefined) nextShop.gstPct = cfg.gstPct;
+if (cfg.commPct !== undefined) nextShop.commPct = cfg.commPct;
+if (cfg.commMin !== undefined) nextShop.commMin = cfg.commMin;
+const changed = JSON.stringify(state.shop) !== JSON.stringify(nextShop);
+state.shop = nextShop;
+save("dah_v6_shop", state.shop);
+if (changed) {
+renderHeader();
+renderBasket();
+if ($("track-input") && $("track-input").value.trim()) renderTrackedOrder(false);
+if (showNotice) {
+const gstTxt = Number(state.shop.gstPct || 0) > 0 ? `GST ${state.shop.gstPct}%` : "GST Off";
+showToast(`⚙️ Shop updated: UPI ${state.shop.upi || "—"} • ${gstTxt}`);
+}
+}
+return changed;
+}
+
+async function pullShopConfigFromFirebase() {
+if (!navigator.onLine || Date.now() < authBackoffUntil) return;
+const suffix = await getFirebaseAuthQuery(false);
+const paths = ["shop_config.json", "app_config/shop.json"];
+for (const p of paths) {
+try {
+const r = await fetch(`${getFirebaseUrl()}/${p}${suffix}`, { cache: "no-store" });
+if (r.status === 401 || r.status === 403) {
+noteFirebaseAuthBlocked("shop");
+continue;
+}
+if (r.ok) {
+const d = await r.json();
+if (d && typeof d === "object") {
+const payload = (d.shop && typeof d.shop === "object") ? { ...d, ...d.shop } : d;
+if (payload.upi !== undefined || payload.gstPct !== undefined || payload.name !== undefined || payload.sub !== undefined) {
+applyRemoteShopConfig(payload, false);
+return;
+}
+}
+}
+} catch {}
+}
+}
+
+async function pullAppConfigFromFirebase() {
+if (!navigator.onLine || Date.now() < authBackoffUntil) return;
+try {
+const suffix = await getFirebaseAuthQuery(false);
+const r = await fetch(`${getFirebaseUrl()}/app_config.json${suffix}`, { cache: "no-store" });
+if (r.status === 401 || r.status === 403) {
+noteFirebaseAuthBlocked("app_config");
+return;
+}
+if (r.ok) {
+const d = await r.json();
+if (d && typeof d === "object") {
+applyGlobalAppConfig(d, false);
+if (d.shop || d.upi !== undefined || d.gstPct !== undefined) applyRemoteShopConfig(d, false);
+}
+}
+} catch {}
+}
+
+function mergeRemoteOrders(remoteData) {
+if (!remoteData || typeof remoteData !== "object") return false;
+const entries = Array.isArray(remoteData)
+? remoteData.map((v, i) => [String(i), v])
+: Object.entries(remoteData);
+const list = [];
+let changed = false;
+let stageChangedOrder = null;
+
+for (const [key, rawRem] of entries) {
+if (!rawRem || typeof rawRem !== "object") continue;
+const rem = { ...rawRem };
+if (!rem.id && !rem.orderId && key) { rem.id = key; rem.orderId = key; }
+list.push(rem);
+const remAliases = orderIdAliases(rem);
+if (!remAliases.length) continue;
+const idx = state.orders.findIndex(o => orderIdAliases(o).some(a => remAliases.includes(a)));
+if (idx > -1) {
+const cur = state.orders[idx];
+const merged = { ...cur, ...rem };
+const stageDiff = cur.stage !== merged.stage || cur.status !== merged.status;
+if (stageDiff || cur.rider !== merged.rider || Boolean(cur.paid) !== Boolean(merged.paid) || cur.riderLiveGps !== merged.riderLiveGps) {
+state.orders[idx] = merged;
+changed = true;
+if (stageDiff) stageChangedOrder = merged;
+}
+} else {
+state.orders.unshift(rem);
+changed = true;
+}
+}
+for (const rem of list) {
+if (rem && rem.phone && (String(rem.promoCode || "").toUpperCase().includes("FIRST20") || Number(rem.disc || 0) > 0)) {
+markFirst20Used(rem.phone);
+}
+}
+if (changed) {
+save("dah_v6_orders", state.orders);
+if (stageChangedOrder) {
+const stLabel = STAGES[stageChangedOrder.stage] || stageChangedOrder.status || "Updated";
+showToast(`📡 Order ${stageChangedOrder.orderId || stageChangedOrder.id} update: ${stLabel}`);
+}
+if ($("track-input") && $("track-input").value.trim()) renderTrackedOrder(false);
+const hp = ($("history-phone-input")?.value || "").trim();
+if (hp && !$("history-orders-list")?.innerHTML.includes("Privacy")) {
+if (unlockedHistoryPhoneKey === normalizePhoneKey(hp)) renderMyOrderHistory(hp, false);
+}
+}
+return changed;
 }
 
 async function pullOrdersFromFirebase() {
-if (!navigator.onLine) return;
+if (!navigator.onLine || ordersReadDisabledForSession || Date.now() < authBackoffUntil) return;
 try {
-const r = await fetch(`${getFirebaseUrl()}/orders.json`, { cache:"no-store" });
-if (r.ok) applyStreamSnapshot("/", await r.json());
+const suffix = await getFirebaseAuthQuery(false);
+const r = await fetch(`${getFirebaseUrl()}/orders.json${suffix}`, { cache: "no-store" });
+if (r.status === 401 || r.status === 403) {
+noteFirebaseAuthBlocked("orders");
+return;
+}
+if (r.ok) {
+const d = await r.json();
+if (d && typeof d === "object") mergeRemoteOrders(d);
+}
 } catch {}
 }
 
-function closeEventStreams() {
-if (orderStreamSource) { orderStreamSource.close(); orderStreamSource = null; }
-if (configStreamSource) { configStreamSource.close(); configStreamSource = null; }
+async function startFirebaseSync() {
+flushPendingFirebaseQueue().catch(() => {});
 if (appConfigStreamSource) { appConfigStreamSource.close(); appConfigStreamSource = null; }
+if (shopConfigStreamSource) { shopConfigStreamSource.close(); shopConfigStreamSource = null; }
+if (ordersStreamSource) { ordersStreamSource.close(); ordersStreamSource = null; }
+if (!navigator.onLine) return;
+
+await pullAppConfigFromFirebase();
+await pullShopConfigFromFirebase();
+if (!ordersReadDisabledForSession) await pullOrdersFromFirebase();
+
+if (Date.now() < authBackoffUntil) {
+if (!orderPollTimer) {
+orderPollTimer = setInterval(() => {
+flushPendingFirebaseQueue().catch(() => {});
+if (Date.now() >= authBackoffUntil) startFirebaseSync();
+}, 30000);
+}
+return;
 }
 
-function reconnectEventStreams() {
-if (!navigator.onLine) { closeEventStreams(); return; }
-closeEventStreams();
+const suffix = await getFirebaseAuthQuery(false);
 const base = getFirebaseUrl();
 
-const es = new EventSource(`${base}/orders.json`);
-orderStreamSource = es;
-const onEv = ev => { try { const p = JSON.parse(ev.data); applyStreamSnapshot(p.path, p.data); } catch {} };
-es.addEventListener("put", onEv);
-es.addEventListener("patch", onEv);
-es.onerror = () => { if (!navigator.onLine) es.close(); };
-
-const ces = new EventSource(`${base}/config.json`);
-configStreamSource = ces;
-ces.addEventListener("put", () => pullConfigFromFirebase());
-ces.addEventListener("patch", () => pullConfigFromFirebase());
-ces.onerror = () => { if (!navigator.onLine) ces.close(); };
-
-const aes = new EventSource(`${base}/app_config.json`);
-appConfigStreamSource = aes;
-const onAppEv = ev => {
+try {
+const es = new EventSource(`${base}/app_config.json${suffix}`);
+appConfigStreamSource = es;
+const onEv = ev => {
 try {
 const p = JSON.parse(ev.data);
 const nextCfg = (p && p.path === "/") ? p.data : (p && p.data && typeof p.data === "object" ? { ...state.appConfig, ...p.data } : null);
-if (nextCfg) applyGlobalAppConfig(nextCfg, true);
+if (nextCfg) {
+applyGlobalAppConfig(nextCfg, true);
+if (nextCfg.shop || nextCfg.upi !== undefined || nextCfg.gstPct !== undefined) applyRemoteShopConfig(nextCfg, true);
+}
 } catch {}
 };
-aes.addEventListener("put", onAppEv);
-aes.addEventListener("patch", onAppEv);
-aes.onerror = () => { if (!navigator.onLine) aes.close(); };
+es.addEventListener("put", onEv); es.addEventListener("patch", onEv);
+es.onerror = () => { if (!navigator.onLine) es.close(); };
+} catch {}
+
+try {
+const ses = new EventSource(`${base}/shop_config.json${suffix}`);
+shopConfigStreamSource = ses;
+const onShopEv = ev => {
+try {
+const p = JSON.parse(ev.data);
+if (!p || p.data === undefined || p.data === null) return;
+if (p.path === "/" && typeof p.data === "object") {
+applyRemoteShopConfig(p.data, true);
+} else {
+const cleanKey = String(p.path || "").replace(/^\/+|\/+$/g, "");
+if (cleanKey && !cleanKey.includes("/")) applyRemoteShopConfig({ [cleanKey]: p.data }, true);
+else pullShopConfigFromFirebase();
+}
+} catch {}
+};
+ses.addEventListener("put", onShopEv); ses.addEventListener("patch", onShopEv);
+ses.onerror = () => { if (!navigator.onLine) ses.close(); };
+} catch {}
+
+if (!ordersReadDisabledForSession) {
+try {
+const oes = new EventSource(`${base}/orders.json${suffix}`);
+ordersStreamSource = oes;
+const onOrdEv = ev => {
+try {
+const p = JSON.parse(ev.data);
+if (!p || p.data === undefined || p.data === null) return;
+if (p.path === "/") {
+mergeRemoteOrders(p.data);
+} else {
+const cleanKey = String(p.path || "").replace(/^\/+|\/+$/g, "");
+if (cleanKey && !cleanKey.includes("/") && typeof p.data === "object") {
+mergeRemoteOrders({ [cleanKey]: p.data });
+} else {
+pullOrdersFromFirebase();
+}
+}
+} catch {}
+};
+oes.addEventListener("put", onOrdEv); oes.addEventListener("patch", onOrdEv);
+oes.onerror = () => { if (!navigator.onLine) oes.close(); };
+} catch {}
 }
 
-function startFirebaseSync() {
-flushPendingFirebaseQueue().catch(() => {});
-pullOrdersFromFirebase();
-pullConfigFromFirebase();
-pullWalletsFromFirebase();
 if (orderPollTimer) clearInterval(orderPollTimer);
 orderPollTimer = setInterval(() => {
 flushPendingFirebaseQueue().catch(() => {});
-pullOrdersFromFirebase();
-pullConfigFromFirebase();
-pullWalletsFromFirebase();
-}, 8000);
-reconnectEventStreams();
+if (Date.now() < authBackoffUntil) return;
+pullAppConfigFromFirebase();
+pullShopConfigFromFirebase();
+if (!ordersReadDisabledForSession) pullOrdersFromFirebase();
+}, 15000);
 }
 
 function syncBottomNav() {
@@ -1213,15 +1228,14 @@ $("active-quote-author").textContent = `— ${q.author || "Dry at Home • Jamsh
 
 function getGarmentCat(g) {
 if (g && g.cat) return g.cat;
-for (const [k, arr] of Object.entries(FK_CAT_MAP)) {
-if (arr.includes(Number(g.id))) return k;
-}
+for (const [k, arr] of Object.entries(FK_CAT_MAP)) if (arr.includes(Number(g.id))) return k;
 return "all";
 }
+
 function renderCatalog() {
 const q = state.catalogQuery.trim().toLowerCase();
-const visibleGarments = state.garments.filter(g => !g.hidden);
-const list = (state.fkCat !== "all" ? visibleGarments.filter(g => getGarmentCat(g) === state.fkCat) : visibleGarments).filter(g => !q || g.en.toLowerCase().includes(q) || g.hi.toLowerCase().includes(q));
+const visible = state.garments.filter(g => !g.hidden);
+const list = (state.fkCat !== "all" ? visible.filter(g => getGarmentCat(g) === state.fkCat) : visible).filter(g => !q || g.en.toLowerCase().includes(q) || g.hi.toLowerCase().includes(q));
 $("garment-grid").innerHTML = list.length ? list.map(g => {
 const qty = (state.basket.find(b => b.id === g.id) || {}).qty || 0;
 return `<div class="g-card ${qty?"has-qty":""}"><div class="g-icon">${escapeHtml(g.icon)}</div><div class="g-name">${escapeHtml(state.lang==="hi"?g.hi:g.en)}</div><div class="g-price">₹${Number(g.price||0)}</div><div class="qty-bar"><button class="qty-btn" data-action="dec" data-id="${Number(g.id)}">−</button><strong>${qty}</strong><button class="qty-btn" data-action="inc" data-id="${Number(g.id)}">+</button></div></div>`;
@@ -1257,10 +1271,8 @@ $("basket-list").innerHTML = state.basket.length
 : `<p style="color:var(--muted);font-size:0.86rem;">Tap garments from catalog to add.</p>`;
 const b = calcBill(), rem = Math.max(0, MIN_ORDER_AMOUNT - (b.total + b.walletUsed));
 const wBox = $("wallet-redeem-box");
-if (wBox) {
-wBox.classList.toggle("hidden", b.walletAvail <= 0);
-if ($("wallet-balance-label")) $("wallet-balance-label").textContent = `🪙 Wallet Balance: ₹${b.walletAvail}`;
-}
+if (wBox) { wBox.classList.toggle("hidden", b.walletAvail <= 0); if ($("wallet-balance-label")) $("wallet-balance-label").textContent = `🪙 Wallet Balance: ₹${b.walletAvail}`; }
+if ($("wallet-topup-bal-badge")) $("wallet-topup-bal-badge").textContent = `Bal: ₹${b.walletAvail}`;
 $("bill-box").innerHTML = `
 <div class="summary-line"><span>Garment Subtotal</span><span>₹${b.baseSub}</span></div>
 ${b.expressFee?`<div class="summary-line" style="color:var(--accent);"><span>Express 24-Hr (+25%)</span><span>+₹${b.expressFee}</span></div>`:""}
@@ -1287,6 +1299,8 @@ wrap.innerHTML = rows.join("");
 syncBottomNav();
 }
 
+const upiLinkForOrder = o => `upi://pay?pa=${encodeURIComponent(state.shop.upi||"9097037207@upi")}&pn=${encodeURIComponent(state.shop.name||"Dry at Home")}&am=${o.total}&cu=INR&tn=${encodeURIComponent("Order "+o.id)}`;
+
 function renderUpiQr(ord) {
 const box = $("customer-upi-qr-box");
 if (!ord || ord.paid) { box.classList.add("hidden"); return; }
@@ -1299,28 +1313,26 @@ $("upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&
 }
 
 function renderTrackedOrder(showNotFound=false) {
-const rawQ = $("track-input").value.trim();
-const q = normalizeIdKey(rawQ);
+const rawQ = $("track-input").value.trim(), q = normalizeIdKey(rawQ);
 if (!q) return;
 const phoneKey = normalizePhoneKey(rawQ);
 const matches = state.orders.filter(o => orderIdAliases(o).includes(q) || (phoneKey.length >= 10 && normalizePhoneKey(o.phone) === phoneKey));
 if (!matches.length) {
-if (showNotFound) $("track-output").innerHTML = `<p style="color:var(--danger);margin-top:8px;font-size:0.86rem;">Order not found.</p>`;
+if (showNotFound) $("track-output").innerHTML = `<p style="color:var(--danger);margin-top:8px;font-size:0.86rem;">Order not found locally. WhatsApp ${escapeHtml(state.shop.upi ? "9097037207" : "support")} par Order ID bhej kar live status le sakte hain.</p>`;
 $("customer-upi-qr-box").classList.add("hidden"); return;
 }
 $("track-output").innerHTML = matches.map(ord => `
 <div style="margin-top:10px;padding:12px;background:var(--card-subtle);border-radius:11px;border:1px solid var(--border);">
 <div class="summary-line"><strong>${escapeHtml(ord.orderId || ord.id)} — ${escapeHtml(ord.name)}</strong><div style="display:flex;gap:6px;flex-wrap:wrap;">${ord.paid?`<span class="badge badge-ok">PAID</span>`:`<a href="${escapeHtml(upiLinkForOrder(ord))}" class="badge badge-warn" style="text-decoration:none;">💳 Pay ₹${Number(ord.total||0)}</a>`}<span class="badge">${escapeHtml(STAGES[ord.stage]||"Booked")}</span></div></div>
-<small>Rider: <strong>${escapeHtml(ord.rider)}</strong> | Slot: ${escapeHtml(ord.slot||"Standard")} | Payment: <strong>${escapeHtml(ord.payMode||"DUE")}</strong> | Total: ₹${Number(ord.total||0)}${ord.walletUsed?` (Wallet −₹${Number(ord.walletUsed)})`:""} | Wallet Bal: ₹${getWalletBalance(ord.phone)}${ord.riderLiveGpsUpdatedAt?` | GPS Sync: ${escapeHtml(new Date(Number(ord.riderLiveGpsUpdatedAt)).toLocaleTimeString("en-IN"))}`:""}</small>
+<small>Rider: <strong>${escapeHtml(ord.rider||"Unassigned")}</strong> | Slot: ${escapeHtml(ord.slot||"Standard")} | Total: ₹${Number(ord.total||0)} | Wallet Bal: ₹${getWalletBalance(ord.phone)}</small>
 <div class="stage-bar">${STAGES.map((s,i)=>`<div class="stage-step ${i<=ord.stage?"done":""}">${escapeHtml(s)}</div>`).join("")}</div>
-${ord.garmentNotes && Object.keys(ord.garmentNotes).length ? `<div style="margin-top:6px;font-size:0.76rem;color:#92400e;">🏷️ ${Object.entries(ord.garmentNotes).map(([k,v])=>`${escapeHtml(k)}: ${escapeHtml(v)}`).join(" | ")}</div>` : ""}
 </div>`).join("");
 renderUpiQr(matches[0]);
 const coords = (matches[0].riderLiveGps && matches[0].riderLiveGps.includes(",")) ? matches[0].riderLiveGps : ((matches[0].gps && matches[0].gps.includes(",")) ? matches[0].gps : "22.8046, 86.1855");
 const clean = coords.replace(/\s+/g,"");
 $("customer-map-box").classList.remove("hidden");
 $("customer-live-map").src = `https://maps.google.com/maps?q=${encodeURIComponent(clean)}&z=15&output=embed`;
-$("customer-map-caption").textContent = `Location: ${coords} (${matches[0].rider})`;
+$("customer-map-caption").textContent = `Location: ${coords}`;
 $("customer-ext-map").href = `https://www.google.com/maps?q=${encodeURIComponent(clean)}`;
 }
 
@@ -1331,7 +1343,7 @@ const hasWallet = pKey.length>=10 && (Boolean(walletProfiles[pKey]) || (pKey in 
 const listEl = $("history-orders-list"), badgeEl = $("history-count-badge"), gate = $("history-otp-gate"), passbook = $("history-wallet-passbook");
 if (!orders.length && !hasWallet) {
 badgeEl.textContent = "0 Orders"; gate.classList.add("hidden"); passbook.classList.add("hidden");
-listEl.innerHTML = `<p style="color:${pKey.length>=10?"var(--danger)":"var(--muted)"};font-size:0.8rem;">${pKey.length>=10?`Is number (${escapeHtml(pKey)}) se koi order ya wallet nahi mila.`:`10-digit mobile number dalein.`}</p>`;
+listEl.innerHTML = `<p style="color:${pKey.length>=10?"var(--danger)":"var(--muted)"};font-size:0.8rem;">${pKey.length>=10?`Is number (${escapeHtml(pKey)}) se koi order nahi mila.`:`10-digit mobile number dalein.`}</p>`;
 return;
 }
 if (requireOtp && orders.length && orders[0].otp && unlockedHistoryPhoneKey !== pKey) {
@@ -1340,47 +1352,40 @@ listEl.innerHTML = `<p style="color:var(--muted);font-size:0.8rem;">Privacy ke l
 }
 gate.classList.add("hidden");
 const wBal = getWalletBalance(pKey);
-const prof = walletProfiles[pKey] || {};
 badgeEl.textContent = `${orders.length} Order${orders.length===1?"":"s"} • Wallet ₹${wBal}`;
-const txs = walletLedger.filter(t => t.phone === pKey).slice(0, 6);
 passbook.classList.remove("hidden");
-passbook.innerHTML = `
-<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-<strong>🪙 Wallet Balance: ₹${wBal}</strong>
-<span style="color:#065f46;">${escapeHtml(prof.name || (orders[0] && orders[0].name) || "Customer")} • ${escapeHtml(prof.locality || "")}</span>
-</div>
-${txs.length ? `<div style="margin-top:6px;font-size:0.74rem;color:#064e3b;">${txs.map(t => `• ${t.type} ₹${t.amount} (${escapeHtml(t.note || t.source)})`).join(" | ")}</div>` : ""}`;
-listEl.innerHTML = orders.length ? orders.map((o,i) => `
+passbook.innerHTML = `<strong>🪙 Wallet Balance: ₹${wBal}</strong>`;
+listEl.innerHTML = orders.map((o,i) => `
 <div style="padding:10px 12px;margin-bottom:8px;background:var(--card-subtle);border:1px solid var(--border);border-radius:11px;">
-<div class="summary-line"><div><strong>${escapeHtml(o.orderId || o.id)}</strong> <small style="color:var(--muted);">${escapeHtml(o.date||"")}</small></div><div style="display:flex;gap:6px;"><span class="badge ${o.paid?"badge-ok":"badge-warn"}">${o.paid?"PAID":"DUE"}</span><span class="badge">${escapeHtml(STAGES[o.stage]||"Booked")}</span></div></div>
+<div class="summary-line"><div><strong>${escapeHtml(o.orderId || o.id)}</strong> <small style="color:var(--muted);">${escapeHtml(o.date||"")}</small></div><span class="badge">${escapeHtml(STAGES[o.stage]||"Booked")}</span></div>
 <div style="font-size:0.8rem;">${(o.items||[]).map(x=>`${escapeHtml(x.name)}×${Number(x.qty||1)}`).join(", ")}</div>
 <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:0.8rem;"><strong>₹${Number(o.total||0)}</strong><div style="display:flex;gap:6px;"><button type="button" class="btn-outline btn-sm" data-action="trackSpecificHistoryOrder" data-order-id="${escapeHtml(o.orderId || o.id)}">📡 Track</button><button type="button" class="btn-primary btn-sm" data-action="reorderFromHistory" data-hist-phone="${escapeHtml(pKey)}" data-hist-idx="${i}">🔁 Reorder</button></div></div>
-</div>`).join("") : `<p style="color:var(--muted);font-size:0.8rem;">Wallet active hai, abhi koi order nahi hua.</p>`;
+</div>`).join("");
 }
 
 function renderRepeatedCustomer() {
 const pKey = normalizePhoneKey($("cust-phone").value);
+if (state.promoApplied && pKey.length >= 10 && hasUsedFirst20(pKey)) {
+state.promoApplied = false;
+playFunnyPromoSound();
+showToast("😂 FIRST20 is number par pehle use ho chuka hai!", "error");
+}
 const matches = pKey.length>=10 ? state.orders.filter(o => normalizePhoneKey(o.phone)===pKey) : [];
 const prof = pKey.length>=10 ? walletProfiles[pKey] : null;
 const match = matches[0] || (prof ? { name: prof.name, locality: prof.locality, address: prof.address, gps: "" } : null);
 matchedSamePhoneCustomer = match || null;
 $("repeat-cust-wrap").classList.toggle("hidden", !match);
-if (match) {
-const wBal = getWalletBalance(pKey);
-$("same-no-autofill-label").textContent = matches.length
-? `✅ Repeat Customer (${matches.length} orders): ${match.name} • Wallet ₹${wBal}`
-: `🪙 Wallet Customer Found: ${match.name} • Wallet ₹${wBal}`;
-}
+if (match) $("same-no-autofill-label").textContent = `✅ Repeat Customer: ${match.name} • Wallet ₹${getWalletBalance(pKey)}`;
 renderBasket();
 }
 
 document.addEventListener("click", async e => {
 const btn = e.target.closest("[data-action]"); if (!btn) return;
 const act = btn.dataset.action;
-if (act==="fkJumpHome") { window.scrollTo({top:0,behavior:"smooth"}); }
-else if (act==="fkJumpBasket") { $("basket-list").scrollIntoView({behavior:"smooth"}); }
-else if (act==="fkJumpTrack") { $("track-input").focus(); }
-else if (act==="fkJumpHistory") { $("customer-history-box").scrollIntoView({behavior:"smooth"}); }
+if (act==="fkJumpHome") window.scrollTo({top:0,behavior:"smooth"});
+else if (act==="fkJumpBasket") $("basket-list").scrollIntoView({behavior:"smooth"});
+else if (act==="fkJumpTrack") $("track-input").focus();
+else if (act==="fkJumpHistory") $("customer-history-box").scrollIntoView({behavior:"smooth"});
 else if (act==="fkCat") { state.fkCat=btn.dataset.cat||"all"; document.querySelectorAll(".fk-cat-chip").forEach(c=>c.classList.toggle("active",c.dataset.cat===state.fkCat)); renderCatalog(); }
 else if (act==="toggleLang") { state.lang=state.lang==="en"?"hi":"en"; renderCatalog(); }
 else if (act==="inc"||act==="dec") {
@@ -1389,117 +1394,65 @@ if (!g) return;
 if (act==="inc") idx>-1?state.basket[idx].qty++:state.basket.push({id:g.id,name:g.en,price:g.price,qty:1});
 else if (idx>-1) { state.basket[idx].qty--; if (state.basket[idx].qty<=0) state.basket.splice(idx,1); }
 renderCatalog(); renderBasket();
-} else if (act==="fillPromo") {
-$("promo-code").value = btn.dataset.code || "FIRST20";
-document.querySelector('[data-action="applyPromo"]')?.click();
-} else if (act==="applyBundle") {
-const bundle = btn.dataset.bundle;
-const map = {
-office: [{id:1,qty:3},{id:2,qty:3}],
-winter: [{id:17,qty:1},{id:15,qty:1}],
-wedding: [{id:6,qty:1},{id:3,qty:1}]
-};
-const pick = map[bundle] || [];
-pick.forEach(p => {
-const g = state.garments.find(x => Number(x.id) === p.id);
-if (!g) return;
+} else if (act==="fillPromo") { $("promo-code").value = btn.dataset.code || "FIRST20"; document.querySelector('[data-action="applyPromo"]')?.click(); }
+else if (act==="applyBundle") {
+const map = { office:[{id:1,qty:3},{id:2,qty:3}], winter:[{id:17,qty:1},{id:15,qty:1}], wedding:[{id:6,qty:1},{id:3,qty:1}] };
+(map[btn.dataset.bundle]||[]).forEach(p => {
+const g = state.garments.find(x => Number(x.id) === p.id); if (!g) return;
 const idx = state.basket.findIndex(b => Number(b.id) === p.id);
-if (idx > -1) state.basket[idx].qty += p.qty;
-else state.basket.push({ id:g.id, name:g.en, price:g.price, qty:p.qty });
+if (idx > -1) state.basket[idx].qty += p.qty; else state.basket.push({ id:g.id, name:g.en, price:g.price, qty:p.qty });
 });
-renderCatalog(); renderBasket();
-showToast("🧺 Pack basket mein add ho gaya!");
-} else if (act==="clearBasket") { state.basket=[]; state.promoApplied=false; if ($("use-wallet-credit")) $("use-wallet-credit").checked = false; renderCatalog(); renderBasket(); }
+renderCatalog(); renderBasket(); showToast("🧺 Pack basket mein add ho gaya!");
+} else if (act==="clearBasket") { state.basket=[]; state.promoApplied=false; if ($("use-wallet-credit")) $("use-wallet-credit").checked=false; renderCatalog(); renderBasket(); }
 else if (act==="applyPromo") {
 const code = $("promo-code").value.trim().toUpperCase();
-if (code !== "FIRST20") {
-state.promoApplied = false;
-showToast("Invalid code", "warn");
-renderBasket();
-return;
-}
+if (code !== "FIRST20") { state.promoApplied=false; showToast("Invalid code","warn"); renderBasket(); return; }
 const pKey = normalizePhoneKey($("cust-phone").value);
-if (pKey.length < 10) {
-state.promoApplied = false;
-showToast("Pehle 10-digit mobile number dalein.", "warn");
-renderBasket();
-return;
-}
-if (hasUsedFirst20(pKey)) {
-state.promoApplied = false;
-playFunnyPromoSound();
-showToast("😂 Aap 1 time use kar chuke ho, ab kya bacche ki jaan loge?", "error");
-renderBasket();
-return;
-}
-state.promoApplied = true;
-showToast("🎉 FIRST20 applied! (20% OFF)");
-renderBasket();
-}
-else if (act==="pinGPS") navigator.geolocation && navigator.geolocation.getCurrentPosition(p=>$("cust-gps").value=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`);
+if (pKey.length < 10) { state.promoApplied=false; showToast("Pehle 10-digit mobile number dalein.","warn"); renderBasket(); return; }
+if (hasUsedFirst20(pKey)) { state.promoApplied=false; playFunnyPromoSound(); showToast("😂 Aap 1 time use kar chuke ho!","error"); renderBasket(); return; }
+state.promoApplied=true; showToast("🎉 FIRST20 applied! (20% OFF)"); renderBasket();
+} else if (act==="pinGPS") navigator.geolocation && navigator.geolocation.getCurrentPosition(p=>$("cust-gps").value=`${p.coords.latitude.toFixed(5)}, ${p.coords.longitude.toFixed(5)}`);
 else if (act==="applySamePhoneMatch" && matchedSamePhoneCustomer) {
 const m=matchedSamePhoneCustomer; $("cust-name").value=m.name||""; $("cust-address").value=m.address||""; $("cust-gps").value=m.gps||"";
 if (m.locality) $("cust-locality").value=m.locality; if (m.slot) $("cust-slot").value=m.slot;
 } else if (act==="confirmPickup"||act==="bookWhatsApp") {
 const b=calcBill(), name=$("cust-name").value.trim(), phone=$("cust-phone").value.trim();
 if (!state.basket.length) return showToast("Basket khali hai.","warn");
-if (state.promoApplied && hasUsedFirst20(phone)) {
-state.promoApplied = false;
-playFunnyPromoSound();
-renderBasket();
-return showToast("😂 Ye number se FIRST20 pehle use ho chuka hai!", "error");
-}
+if (state.promoApplied && hasUsedFirst20(phone)) { state.promoApplied=false; playFunnyPromoSound(); renderBasket(); return showToast("😂 FIRST20 pehle use ho chuka hai!","error"); }
 if ((b.total + b.walletUsed)<MIN_ORDER_AMOUNT) return showToast(`Min order ₹${MIN_ORDER_AMOUNT} zaroori hai.`,"error");
 if (!name||!phone) return showToast("Name aur Phone dalein.","warn");
 const payModeSel = ($("cust-pay-mode")?.value || "").trim();
-if (!payModeSel) { $("cust-pay-mode")?.focus(); return showToast("Please payment option select karein (Required).","warn"); }
+if (!payModeSel) { $("cust-pay-mode")?.focus(); return showToast("Please payment option select karein.","warn"); }
 state.orderSeq++; save("dah_v6_order_seq",state.orderSeq);
 const oid = `DAH-${state.orderSeq}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
-const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, riderLiveGps:"", riderLiveGpsUpdatedAt:0, riderLiveGpsUpdatedAtIso:"", address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), promoCode: state.promoApplied ? "FIRST20" : "", express:b.isExpress, paid:false, payMode:payModeSel, items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, walletEarned:0, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
+const ord = { id:oid, orderId:oid, clientOrderId:oid, date:new Date().toLocaleDateString("en-IN"), name, customer:name, phone, locality:$("cust-locality").value, slot:$("cust-slot").value, gps:$("cust-gps").value, address:$("cust-address").value.trim(), notes:$("cust-notes").value.trim(), garmentNotes:getDefectMap(), promoCode:state.promoApplied?"FIRST20":"", express:b.isExpress, paid:false, payMode:payModeSel, items:state.basket.map(i=>({name:i.name,qty:i.qty,price:i.price})), ...b, otp:String(Math.floor(1000+Math.random()*9000)), stage:0, status:STAGES[0], rider:"Unassigned", createdAt:Date.now() };
 state.orders.unshift(ord); state.lastOrderForSync=ord; save("dah_v6_orders",state.orders);
-ensureCustomerWallet({ phone, name, locality: ord.locality, address: ord.address, source: "ORDER_BOOKING" });
-if (b.walletUsed > 0) adjustWalletBalance(phone, -b.walletUsed, { name, locality: ord.locality, address: ord.address, source: "CUSTOMER_REDEEM", note: `Order ${oid}`, createdBy: "customer" });
+ensureCustomerWallet({ phone, name, locality:ord.locality, address:ord.address, source:"ORDER_BOOKING" });
+if (b.walletUsed > 0) adjustWalletBalance(phone, -b.walletUsed, { name, locality:ord.locality, address:ord.address, source:"REDEEM", note:`Order ${oid}` });
 if (state.promoApplied && ord.disc > 0) markFirst20Used(phone);
 pushIntakeBookingToFirebase(ord);
 broadcast("orders_updated");
-alertedCustomerSigs.add(`${normalizeIdKey(oid)}|0|0`);
 $("track-input").value=ord.id; renderTrackedOrder(false); $("btn-copy-sync").classList.remove("hidden");
-playAlertBeep(880, 0.22);
-showToast(`✅ Order ${ord.id} booked! Wallet synced.`);
+playAlertBeep(880, 0.22); showToast(`✅ Order ${ord.id} booked!`);
 if (act==="bookWhatsApp") {
-const itemsText = (ord.items || []).map(i => `${i.name} × ${i.qty}`).join(", ") || "Custom";
-const defectsText = ord.garmentNotes && Object.keys(ord.garmentNotes).length
-? Object.entries(ord.garmentNotes).map(([k,v]) => `${k}: ${v}`).join(" | ")
-: "";
-const lines = [
-`*${state.shop.name || "Dry at Home"} — Pickup Request*`,
-`Order ID: ${ord.id}`,
-`Name: ${name} (${phone})`,
-`Area: ${ord.locality || "Jamshedpur"} • Slot: ${ord.slot || "Standard"}`,
-ord.address ? `Address: ${ord.address}` : "",
-ord.gps ? `GPS: ${ord.gps}` : "",
-`Items: ${itemsText}`,
-ord.notes ? `Notes: ${ord.notes}` : "",
-defectsText ? `Garment Notes: ${defectsText}` : "",
-`Speed: ${ord.express ? "Express 24-Hr" : "Standard"} | Payment: ${payModeSel} | Total: ₹${ord.total} (DUE)`,
-`Pay via UPI: ${upiLinkForOrder(ord)}`
-].filter(Boolean);
-window.open(`https://wa.me/919097037207?text=${encodeURIComponent(lines.join("\n"))}`,"_blank");
+const itemsText = (ord.items||[]).map(i=>`${i.name} × ${i.qty}`).join(", ") || "Custom";
+const msg = `*${state.shop.name||"Dry at Home"} — Pickup Request*\nOrder ID: ${ord.id}\nName: ${name} (${phone})\nArea: ${ord.locality} • Slot: ${ord.slot}\nItems: ${itemsText}\nPayment: ${payModeSel} | Total: ₹${ord.total}`;
+window.open(`https://wa.me/919097037207?text=${encodeURIComponent(msg)}`,"_blank","noopener");
 }
-state.basket=[]; state.promoApplied=false; if ($("use-wallet-credit")) $("use-wallet-credit").checked = false; $("cust-notes").value=""; renderCatalog(); renderBasket(); renderRepeatedCustomer();
+state.basket=[]; state.promoApplied=false; if ($("use-wallet-credit")) $("use-wallet-credit").checked=false; $("cust-notes").value=""; renderCatalog(); renderBasket(); renderRepeatedCustomer();
 } else if (act==="copyLastSync") {
 const ord=state.lastOrderForSync||state.orders[0]; if(!ord) return;
 const code="DAH_SYNC:"+btoa(unescape(encodeURIComponent(JSON.stringify(ord))));
-navigator.clipboard?.writeText(code).then(()=>showToast("Sync code copied!")).catch(()=>openDialogModal({type:"prompt",title:"Sync Code",message:"Copy code below:",defaultValue:code,confirmText:"Done"}));
+navigator.clipboard?.writeText(code).then(()=>showToast("Sync code copied!"));
 } else if (act==="copyUpiId") navigator.clipboard?.writeText(state.shop.upi||"9097037207@upi").then(()=>showToast("UPI copied!"));
-else if (act==="trackOrder") renderTrackedOrder(true);
+else if (act==="trackOrder") { await pullOrdersFromFirebase(); renderTrackedOrder(true); }
 else if (act==="trackSpecificHistoryOrder") { $("track-input").value=btn.dataset.orderId; renderTrackedOrder(true); $("track-input").scrollIntoView({behavior:"smooth"}); }
 else if (act==="loadMyOrderHistory") renderMyOrderHistory($("history-phone-input").value||$("cust-phone").value, true);
 else if (act==="hideMyOrderHistory") { $("history-orders-list").innerHTML=""; $("history-otp-gate").classList.add("hidden"); $("history-wallet-passbook").classList.add("hidden"); $("history-count-badge").textContent="0 Orders"; }
 else if (act==="sendHistoryOtpWA") {
 const pKey=normalizePhoneKey($("history-phone-input").value), ord=state.orders.find(o=>normalizePhoneKey(o.phone)===pKey);
 if (!ord) return showToast("Order nahi mila.","warn");
-window.open(`https://wa.me/91${pKey}?text=${encodeURIComponent(`Dry at Home OTP for ${ord.id}: *${ensureOrderOtp(ord)}*`)}`,"_blank");
+window.open(`https://wa.me/91${pKey}?text=${encodeURIComponent(`Dry at Home OTP for ${ord.id}: *${ord.otp||"1234"}*`)}`,"_blank","noopener");
 } else if (act==="verifyHistoryOtp") {
 const pKey=normalizePhoneKey($("history-phone-input").value), ord=state.orders.find(o=>normalizePhoneKey(o.phone)===pKey);
 if (!ord || $("history-otp-input").value.trim()!==String(ord.otp)) return showToast("Galat OTP","error");
@@ -1512,19 +1465,55 @@ renderCatalog(); renderBasket(); showToast("Items basket mein add ho gaye!");
 } else if (act==="prevQuote") { quoteIndex--; renderQuotesWidget(); }
 else if (act==="nextQuote") { quoteIndex++; renderQuotesWidget(); }
 else if (act==="copyQuote") { const q=state.quotes[quoteIndex]||DEFAULT_QUOTES[0]; navigator.clipboard?.writeText(`“${q.text}” — ${q.author}`).then(()=>showToast("Quote copied!")); }
-else if (act==="installPWA") { if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;} else showInstallGuideModal(); }
+else if (act==="presetWalletAmt") {
+const addAmt = Number(btn.dataset.amt || 0);
+const cur = Number($("wallet-topup-amt")?.value || 0);
+if ($("wallet-topup-amt")) $("wallet-topup-amt").value = String(cur + addAmt);
+} else if (act==="generateWalletUpi") {
+const phone = ($("cust-phone")?.value || $("history-phone-input")?.value || "").trim();
+const pKey = normalizePhoneKey(phone);
+if (pKey.length < 10) { $("cust-phone")?.focus(); return showToast("Pehle 10-digit mobile number dalein.", "warn"); }
+const amt = Math.round(Number($("wallet-topup-amt")?.value || 0));
+if (!Number.isFinite(amt) || amt < 10) return showToast("Kam se kam ₹10 amount dalein.", "warn");
+const name = ($("cust-name")?.value || walletProfiles[pKey]?.name || "Customer").trim();
+ensureCustomerWallet({ phone: pKey, name, locality: $("cust-locality")?.value || "Kadma", address: $("cust-address")?.value || "", source: "UPI_TOPUP" });
+const ref = "WTOP-" + Date.now().toString(36).toUpperCase();
+const vpa = String(state.shop.upi || "9097037207@upi").trim();
+const payee = (state.shop.name || "Dry at Home").trim();
+const upiUrl = `upi://pay?pa=${encodeURIComponent(vpa)}&pn=${encodeURIComponent(payee)}&am=${encodeURIComponent(amt)}&cu=INR&tn=${encodeURIComponent("Wallet " + ref)}`;
+pendingWalletTopup = { id: ref, phone: pKey, name, amount: amt, vpa, upiUrl, createdAt: Date.now() };
+$("wallet-upi-qr-panel")?.classList.remove("hidden");
+if ($("wallet-upi-ref")) $("wallet-upi-ref").textContent = ref;
+if ($("wallet-upi-vpa")) $("wallet-upi-vpa").textContent = vpa;
+if ($("wallet-upi-amt-lbl")) $("wallet-upi-amt-lbl").textContent = `₹${amt}`;
+if ($("wallet-upi-intent")) $("wallet-upi-intent").href = upiUrl;
+if ($("wallet-upi-qr-img")) $("wallet-upi-qr-img").src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(upiUrl)}`;
+showToast(`📱 UPI QR ready for ₹${amt}`);
+} else if (act==="confirmWalletUpiAdd") {
+if (!pendingWalletTopup) return showToast("Pehle Generate UPI QR dabayein.", "warn");
+const utr = ($("wallet-upi-utr")?.value || "").trim();
+const entry = { ...pendingWalletTopup, utr, status: "PAID_SELF_DECLARED", confirmedAt: Date.now() };
+const nextBal = adjustWalletBalance(entry.phone, entry.amount, { name: entry.name, source: "UPI_TOPUP", note: utr ? `${entry.id} • UTR:${utr}` : entry.id });
+pushWalletTopupToFirebase(entry);
+broadcast("wallet_updated");
+pendingWalletTopup = null;
+if ($("wallet-upi-utr")) $("wallet-upi-utr").value = "";
+$("wallet-upi-qr-panel")?.classList.add("hidden");
+if ($("wallet-topup-amt")) $("wallet-topup-amt").value = "";
+if ($("use-wallet-credit")) $("use-wallet-credit").checked = true;
+renderRepeatedCustomer();
+renderBasket();
+playAlertBeep(960, 0.22);
+showToast(`✅ ₹${entry.amount} wallet mein add ho gaya! New Bal: ₹${nextBal}`);
+} else if (act==="installPWA") { if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;} else openDialogModal({type:"prompt",title:"Install Dry at Home",message:"Browser menu se Add to Home Screen karein.",defaultValue:window.location.href,confirmText:"Copy Link"}); }
 });
 
-document.addEventListener("change", e => {
-const el = e.target;
-if (el.id==="service-speed" || el.id==="use-wallet-credit") renderBasket();
-});
-
+document.addEventListener("change", e => { if (e.target.id==="service-speed" || e.target.id==="use-wallet-credit") renderBasket(); });
 $("catalog-search").addEventListener("input", e=>{state.catalogQuery=e.target.value;renderCatalog();});
 $("cust-phone").addEventListener("input", renderRepeatedCustomer);
-if (syncChannel) syncChannel.onmessage = ev => { if(ev.data&&(ev.data.type==="orders_updated"||ev.data.type==="config_updated"||ev.data.type==="wallets_updated"||ev.data.type==="app_config_updated")){state.orders=load("dah_v6_orders",state.orders);walletMap=load(WALLET_KEY,walletMap);walletProfiles=load(WALLET_PROFILES_KEY,walletProfiles);walletLedger=load(WALLET_LEDGER_KEY,walletLedger);if(ev.data.type==="app_config_updated"){applyGlobalAppConfig(load(APP_CONFIG_KEY,state.appConfig),true);}renderHeader();renderCatalog();renderBasket();renderTrackedOrder(false);} };
+if (syncChannel) syncChannel.onmessage = ev => { if(ev.data && ev.data.type==="app_config_updated"){ applyGlobalAppConfig(load(APP_CONFIG_KEY,state.appConfig),true); } else if(ev.data && ev.data.type==="shop_config_updated"){ applyRemoteShopConfig(load("dah_v6_shop",state.shop),true); } };
 
-const updateNetStatus = () => { const on=navigator.onLine; $("net-status").classList.toggle("offline",!on); $("net-status-text").textContent=on?"Online Sync":"Offline Ready"; if(on) startFirebaseSync(); else closeEventStreams(); };
+const updateNetStatus = () => { const on=navigator.onLine; $("net-status").classList.toggle("offline",!on); $("net-status-text").textContent=on?"Online Sync":"Offline Ready"; if(on) startFirebaseSync(); };
 window.addEventListener("online", updateNetStatus); window.addEventListener("offline", updateNetStatus);
 window.addEventListener("beforeinstallprompt", e=>{e.preventDefault();deferredPrompt=e;$("btn-install-app").classList.remove("hidden");});
 window.addEventListener("appinstalled", ()=>{$("btn-install-app").classList.add("hidden");showToast("App installed!");});
@@ -1534,8 +1523,13 @@ const dismissSplash = () => { if (!splashEl) return; splashEl.classList.add("spl
 $("dah-splash-skip")?.addEventListener("click", dismissSplash);
 setTimeout(dismissSplash, 2600);
 
-initPwaManifestAndServiceWorker();
-renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); updateNetStatus(); startFirebaseSync();
+try {
+const iconSvg = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#064e3b"/><path d="M96 34c0 0-14 6-14 18 0 7 7 12 14 12" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none"/></svg>`);
+const mUrl = URL.createObjectURL(new Blob([JSON.stringify({ name:state.shop.name, short_name:"Dry at Home", start_url:"./", display:"standalone", theme_color:"#0f766e", icons:[{src:`data:image/svg+xml,${iconSvg}`,sizes:"192x192",type:"image/svg+xml"}] })], { type:"application/manifest+json" }));
+if ($("pwa-manifest")) $("pwa-manifest").href = mUrl;
+} catch {}
+
+renderHeader(); renderQuotesWidget(); renderCatalog(); renderBasket(); updateNetStatus();
 })();
 </script>
 </body>
